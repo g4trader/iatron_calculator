@@ -269,6 +269,7 @@ enum SecurityEventType {
 }
 
 model User {
+  mentoryFormSubmissions MentoryFormSubmission[]
   mentoryRoles MentoryRoleGrant[]
   mentoryEnrollments MentoryEnrollment[]
   mentoryProgress MentoryLessonProgress[]
@@ -1297,4 +1298,33 @@ model ClinicalSourceVersion {
   importedAt DateTime @default(now())
   @@id([recordId, version])
   @@map("clinical_source_versions")
+}
+
+model MentoryFormVersion {
+  id String @id @default(cuid())
+  formKey String
+  version Int
+  status String @default("draft")
+  definition Json
+  createdAt DateTime @default(now())
+  publishedAt DateTime?
+  submissions MentoryFormSubmission[]
+  @@unique([formKey, version])
+  @@map("mentory_form_versions")
+}
+
+model MentoryFormSubmission {
+  id String @id @default(cuid())
+  versionId String
+  userId String
+  answers Json
+  revision Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  submittedAt DateTime?
+  version MentoryFormVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@unique([versionId, userId])
+  @@index([userId])
+  @@map("mentory_form_submissions")
 }
