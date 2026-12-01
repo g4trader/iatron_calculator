@@ -113,3 +113,7 @@ body[data-skin="light"] .mentory .mentor-final :is(td,th){color:var(--ink)!impor
 
 /* Shared header: identical administrative and student surface at every viewport. */
 .mentory .mentor-final.mentor-final.student-workspace .topbar{background:#0A1B33;color:#fff;border-color:#233B53;box-shadow:none}
+
+/* Student mobile navigation: fit all destinations on one row, including Help. */
+.mentory .mentor-final.mentor-final .bottom-nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.mentory .mentor-final.mentor-final .bottom-nav .nav-item{min-width:0;padding-inline:2px;white-space:nowrap;font-size:clamp(9px,2.7vw,11px)}
