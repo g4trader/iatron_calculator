@@ -30,7 +30,7 @@ function PcrDrugGrid({ items }: { items: PcrDrug[] }) {
               {item.dilution ? <p className="mt-1 text-xs font-semibold text-cyan-100">{item.dilution}</p> : null}
             </div>
             <div className="rounded-md bg-slate-900/80 px-3 py-2 text-left md:text-right">
-              <p className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">Volume</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">Volume</p>
               <p className="text-xl font-black text-emerald-300">{item.volume}</p>
             </div>
           </div>
@@ -231,7 +231,7 @@ export function PcrCalculatorApp({ embedded = false }: { embedded?: boolean } = 
       ) : null}
       <PcrPrintReport patientName={patientName} calculationDate={calculationDate} result={result} />
       <div className="pcr-calculator-surface no-print grid max-w-full min-w-0 gap-5 px-3 py-5 sm:px-6 lg:px-8">
-        <header className="min-w-0 rounded-xl border border-cyan-300/15 bg-slate-950/70 p-4 shadow-2xl shadow-black/20 sm:p-5">
+        {!embedded && <header className="min-w-0 rounded-xl border border-cyan-300/15 bg-slate-950/70 p-4 shadow-2xl shadow-black/20 sm:p-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div>
               <p className="inline-flex items-center gap-2 text-sm font-black text-cyan-200">
@@ -241,7 +241,7 @@ export function PcrCalculatorApp({ embedded = false }: { embedded?: boolean } = 
               <h1 className="mt-3 max-w-full break-words text-2xl font-black leading-tight text-white sm:text-3xl md:text-4xl">Entubação e PCR</h1>
             </div>
           </div>
-        </header>
+        </header>}
 
         <section className="min-w-0 rounded-xl border border-cyan-300/15 bg-slate-950/70 p-4 shadow-2xl shadow-black/20 sm:p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
