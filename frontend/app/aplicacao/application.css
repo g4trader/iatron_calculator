@@ -27,3 +27,20 @@
 .candidate-actions button:last-child{background:#C4F82A;color:#0A1B33;border-color:#C4F82A;flex:1}
 .candidate-actions button:disabled{opacity:.6}
 .candidate-page :is(a,button,input,textarea):focus-visible{outline:3px solid #22D3EE;outline-offset:3px}
+
+.candidate-panel{scroll-margin-top:20px}
+.candidate-success-icon{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#C4F82A;color:#0A1B33;font-size:34px;font-weight:800;margin-bottom:24px}
+.candidate-success-copy{display:grid;gap:12px;line-height:1.65;color:#DCE9F6}
+.candidate-success-copy p{margin:0}
+.candidate-next{background:#0A1B33;border-radius:12px;padding:18px;margin:24px 0}
+.candidate-success h3{font-size:18px;font-weight:700;margin:0 0 12px;color:#fff}
+.candidate-next ol{list-style:decimal;padding-left:22px;margin:0;line-height:1.6}
+.candidate-next li+li{margin-top:8px}
+.candidate-summary-note{font-size:13px;line-height:1.5;color:#DCE9F6;margin-bottom:16px}
+.candidate-summary{border:1px solid #587A9E;border-radius:10px;padding:14px;margin-bottom:10px}
+.candidate-summary summary{cursor:pointer;font-weight:650;line-height:1.4}
+.candidate-summary dl{margin:16px 0 0}
+.candidate-summary dl>div+div{border-top:1px solid #587A9E;margin-top:12px;padding-top:12px}
+.candidate-summary dt{font-size:13px;color:#DCE9F6}
+.candidate-summary dd{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.candidate-return{display:block;text-align:center;background:#C4F82A;color:#0A1B33!important;padding:15px;border-radius:10px;font-weight:750;text-decoration:none;margin-top:24px}
