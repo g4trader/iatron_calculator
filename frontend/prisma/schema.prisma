@@ -1344,6 +1344,7 @@ model MentoryApplication {
   version MentoryFormVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
   user User? @relation(fields: [userId], references: [id], onDelete: Restrict)
   events MentoryApplicationEvent[]
+  contacts MentoryApplicationContact[]
   @@index([status, createdAt])
   @@index([email])
   @@index([userId])
@@ -1360,4 +1361,18 @@ model MentoryApplicationEvent {
   application MentoryApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
   @@index([applicationId, createdAt])
   @@map("mentory_application_events")
+}
+
+model MentoryApplicationContact {
+  id String @id @default(cuid())
+  applicationId String
+  actorId String
+  kind String
+  body String
+  followUpAt DateTime?
+  createdAt DateTime @default(now())
+  application MentoryApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  @@index([applicationId, createdAt])
+  @@index([followUpAt])
+  @@map("mentory_application_contacts")
 }
