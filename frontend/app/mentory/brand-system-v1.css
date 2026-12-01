@@ -117,3 +117,10 @@ body[data-skin="light"] .mentory .mentor-final :is(td,th){color:var(--ink)!impor
 /* Student mobile navigation: fit all destinations on one row, including Help. */
 .mentory .mentor-final.mentor-final .bottom-nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .mentory .mentor-final.mentor-final .bottom-nav .nav-item{min-width:0;padding-inline:2px;white-space:nowrap;font-size:clamp(9px,2.7vw,11px)}
+
+/* Responsive commercial application directory. */
+.mentory .mentor-final .application-cards{display:none}
+.mentory .mentor-final .application-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto;gap:12px;align-items:end}
+.mentory .mentor-final .application-filters label{min-width:0;display:grid;gap:6px}
+.mentory .mentor-final .application-filters :is(input,select){width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:1100px){.mentory .mentor-final .application-table{display:none}.mentory .mentor-final .application-cards{display:grid;gap:12px}.mentory .mentor-final .application-card{min-width:0;border:1px solid #587A9E;border-radius:12px;padding:16px;background:#112D44}.mentory .mentor-final .application-card dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.mentory .mentor-final .application-card dt{font-size:.8rem;color:#B8CDE2}.mentory .mentor-final .application-card dd{margin:4px 0 0;overflow-wrap:anywhere}.mentory .mentor-final .application-card .btn{width:100%;justify-content:center}.mentory .mentor-final .application-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.mentory .mentor-final .application-filters label{grid-column:1/-1}}
