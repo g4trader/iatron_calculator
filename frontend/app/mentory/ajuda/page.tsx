@@ -4,7 +4,7 @@ import {prisma} from '@/lib/prisma';
 import {redirect} from 'next/navigation';
 export const dynamic='force-dynamic';
 const categories=['Conta e acesso','Aulas e materiais','Ferramentas clínicas','Assinatura e pagamento','Comunidade','Problema técnico','Dúvida educacional'];
-const faq=[['Como altero minha senha?','Acesse Minha conta e escolha Segurança e senha.'],['Onde encontro minhas aulas?','Acesse Meus módulos no menu da mentoria.'],['Onde consulto minha assinatura?','Abra Minha conta e escolha Minha assinatura.'],['Onde encontro as ferramentas clínicas?','Consulte o menu Bônus. A disponibilidade depende das suas licenças.'],['Como solicito ajuda?','Abra um chamado nesta página. Não envie informações que identifiquem pacientes.']];
+const faq=[['Como altero minha senha?','Acesse Minha conta e escolha Segurança e senha.'],['Onde encontro minhas aulas?','Acesse Meus módulos no menu da mentoria.'],['Onde consulto minha assinatura?','Abra Minha conta e escolha Minha assinatura.'],['Onde encontro as ferramentas clínicas?','Consulte o menu Ferramentas. A disponibilidade depende das suas licenças.'],['Como solicito ajuda?','Abra um chamado nesta página. Não envie informações que identifiquem pacientes.']];
 async function createTicket(form:FormData){
  'use server';
  const actor=await identity();
