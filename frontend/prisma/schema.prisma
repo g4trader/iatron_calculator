@@ -269,6 +269,11 @@ enum SecurityEventType {
 }
 
 model User {
+  mentoryTasks MentoryStudentTask[] @relation("MentoryTaskStudent")
+  mentoryTasksCreated MentoryStudentTask[] @relation("MentoryTaskCreator")
+  mentoryTasksAssigned MentoryStudentTask[] @relation("MentoryTaskAssignee")
+  mentoryTaskEvents MentoryStudentTaskEvent[] @relation("MentoryTaskEventActor")
+
   mentoryInteractions MentoryStudentInteraction[] @relation("MentoryInteractionStudent")
   mentoryInteractionsAuthored MentoryStudentInteraction[] @relation("MentoryInteractionAuthor")
 
@@ -1392,4 +1397,40 @@ model MentoryStudentInteraction {
   @@index([userId, createdAt])
   @@index([actorId])
   @@map("mentory_student_interactions")
+}
+
+model MentoryStudentTask {
+  id String @id @default(cuid())
+  userId String
+  creatorId String
+  assigneeId String
+  title String
+  body String
+  category String
+  priority String @default("NORMAL")
+  status String @default("PENDING")
+  dueAt DateTime
+  revision Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation("MentoryTaskStudent", fields: [userId], references: [id], onDelete: Restrict)
+  creator User @relation("MentoryTaskCreator", fields: [creatorId], references: [id], onDelete: Restrict)
+  assignee User @relation("MentoryTaskAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+  events MentoryStudentTaskEvent[]
+  @@index([userId, status, dueAt])
+  @@index([assigneeId, status, dueAt])
+  @@index([status, dueAt])
+  @@map("mentory_student_tasks")
+}
+model MentoryStudentTaskEvent {
+  id String @id @default(cuid())
+  taskId String
+  actorId String
+  fromStatus String?
+  toStatus String
+  createdAt DateTime @default(now())
+  task MentoryStudentTask @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  actor User @relation("MentoryTaskEventActor", fields: [actorId], references: [id], onDelete: Restrict)
+  @@index([taskId, createdAt])
+  @@map("mentory_student_task_events")
 }
