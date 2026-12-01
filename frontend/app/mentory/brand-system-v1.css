@@ -156,3 +156,17 @@ body[data-skin="light"] .mentory .mentor-final :is(td,th){color:var(--ink)!impor
 .mentory .mentor-final .detail-workspace .panel[id]{scroll-margin-top:100px}
 @media(max-width:1000px){.mentory .mentor-final .detail-workspace .detail-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.mentory .mentor-final .detail-workspace{gap:16px}.mentory .mentor-final .detail-workspace .panel{padding:16px}.mentory .mentor-final .detail-workspace .panel form{padding:12px}.mentory .mentor-final .detail-workspace .panel form .btn{width:100%;justify-content:center}.mentory .mentor-final .detail-workspace .detail-kpis>div{padding:12px}}
+
+/* Classroom and account detail rhythm; preserve player and access behavior. */
+.mentory .mentor-final .learning-layout{gap:24px;min-width:0;align-items:start}
+.mentory .mentor-final .learning-layout>div{min-width:0;display:grid;gap:16px;align-content:start}
+.mentory .mentor-final .classroom-heading h1{overflow-wrap:anywhere;line-height:1.2}
+.mentory .mentor-final .learning-layout .panel,.mentory .mentor-final .account-content{min-width:0;padding:clamp(16px,3vw,28px);border-radius:16px}
+.mentory .mentor-final .lesson-nav>div,.mentory .mentor-final .material-row>div{min-width:0;overflow-wrap:anywhere}
+.mentory .mentor-final .lesson-actions{display:flex;flex-wrap:wrap;gap:12px}
+.mentory .mentor-final .account-layout{gap:24px;min-width:0;align-items:start}
+.mentory .mentor-final .account-content{display:grid;gap:16px;align-content:start;overflow-wrap:anywhere}
+.mentory .mentor-final .account-content .subscription-grid{gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.mentory .mentor-final .account-content .subscription-grid>div{min-width:0;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--canvas)}
+.mentory .mentor-final .account-content .subscription-grid strong{display:block;margin-top:6px;line-height:1.4}
+@media(max-width:640px){.mentory .mentor-final .learning-layout,.mentory .mentor-final .account-layout{gap:16px}.mentory .mentor-final .lesson-actions>*{flex:1 1 140px;text-align:center}.mentory .mentor-final .account-content .subscription-grid{grid-template-columns:1fr}}
