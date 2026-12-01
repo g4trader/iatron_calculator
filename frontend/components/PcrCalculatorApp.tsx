@@ -91,7 +91,7 @@ function PcrPrintDrugTable({ title, items }: { title: string; items: PcrDrug[] }
               <td>{item.presentation}</td>
               <td>{item.dose}</td>
               <td><strong>{item.volume}</strong>{item.ui100 ? ` (${item.ui100} UI)` : ""}</td>
-              <td>{item.dilution ?? item.note ?? "-"}</td>
+              <td>{[item.dilution,item.note].filter(Boolean).join(" · ") || "-"}</td>
             </tr>
           ))}
         </tbody>
@@ -147,6 +147,7 @@ function PcrPrintReport({
       <PcrPrintDrugTable title="Agentes de reversão" items={result.reversal} />
       <PcrPrintDrugTable title="Outras drogas úteis" items={result.usefulDrugs} />
 
+      <section className="print-report-section"><h2>Alertas importantes</h2><ul>{result.warnings.map((warning,index)=><li key={index}>{warning}</li>)}</ul></section>
       <div className="print-report-alert">
         Ferramenta de apoio ao cálculo. Conferir dose, apresentação, concentração, protocolo institucional e avaliação clínica antes da administração.
       </div>
@@ -158,14 +159,22 @@ export function PcrCalculatorApp({ embedded = false }: { embedded?: boolean } = 
   const [values, setValues] = useState<CalculationRequest>({ pesoKg: Number.NaN, idadeAnos: Number.NaN, idadeMeses: Number.NaN });
   const [patientName, setPatientName] = useState("");
   const [calculationDate, setCalculationDate] = useState("");
-  const [result, setResult] = useState<PcrCalculationResponse | null>(null);
+  const [storedResult, setResult] = useState<PcrCalculationResponse | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
   const [showCalculating, setShowCalculating] = useState(false);
   const requestIdRef = useRef(0);
   const errors = useMemo(() => validate(values), [values]);
   const canCalculate = Object.keys(errors).length === 0;
-  const calculationStatus = isCalculating || (canCalculate && !result) ? "calculating" : result && canCalculate ? "calculated" : "fill";
+  const result = canCalculate && !isCalculating && !apiError && storedResult && storedResult.input.pesoKg === values.pesoKg && storedResult.input.idadeAnos === values.idadeAnos && storedResult.input.idadeMeses === values.idadeMeses ? storedResult : null;
+  const calculationStatus = !apiError && (isCalculating || (canCalculate && !result)) ? "calculating" : result ? "calculated" : "fill";
+  const changeValues = (next: CalculationRequest) => {
+    requestIdRef.current += 1;
+    setResult(null);
+    setApiError(null);
+    setIsCalculating(false);
+    setValues(next);
+  };
 
   useEffect(() => {
     setCalculationDate(new Date().toISOString().slice(0, 10));
@@ -194,7 +203,10 @@ export function PcrCalculatorApp({ embedded = false }: { embedded?: boolean } = 
     setIsCalculating(true);
     try {
       const response = await calculatePcr(values);
-      if (requestIdRef.current === requestId) setResult(response);
+      if (requestIdRef.current === requestId) {
+        if (response.input.pesoKg !== values.pesoKg || response.input.idadeAnos !== values.idadeAnos || response.input.idadeMeses !== values.idadeMeses) throw new Error("Resultado incompatível com os dados informados. Confira os parâmetros.");
+        setResult(response);
+      }
     } catch (error) {
       if (requestIdRef.current === requestId) {
         setApiError(error instanceof Error ? error.message : "Erro inesperado ao calcular.");
@@ -277,7 +289,7 @@ export function PcrCalculatorApp({ embedded = false }: { embedded?: boolean } = 
               </label>
             </div>
 
-            <InputForm values={values} errors={errors} onChange={setValues} calculationStatus={calculationStatus} embedded />
+            <InputForm values={values} errors={errors} onChange={changeValues} calculationStatus={calculationStatus} embedded />
           </div>
         </section>
 
@@ -347,5 +359,5 @@ export function PcrCalculatorApp({ embedded = false }: { embedded?: boolean } = 
       </div>
     </>
   );
-  return embedded ? <div className="mentory-clinical"><div className="no-print clinical-print"><PrintButton iconOnly /></div>{content}</div> : <CalculatorShell active="pcr" headerActions={<PrintButton iconOnly />}>{content}</CalculatorShell>;
+  return embedded ? <div className="mentory-clinical"><div className="no-print clinical-print"><PrintButton iconOnly disabled={!result} /></div>{content}</div> : <CalculatorShell active="pcr" headerActions={<PrintButton iconOnly disabled={!result} />}>{content}</CalculatorShell>;
 }
