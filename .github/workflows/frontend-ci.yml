@@ -65,7 +65,7 @@ jobs:
           npm run test:pricing
           npm run test:admin
           npm run test:admin-operations
-          node --test --import tsx tests/mentory-form-engine.test.ts
+          node --test --import tsx tests/mentory-form-engine.test.ts tests/mentory-application-status.test.ts
 
       - name: Build
         run: npm run build
