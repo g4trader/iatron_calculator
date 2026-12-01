@@ -185,3 +185,15 @@ body[data-skin="light"] .mentory .mentor-final :is(td,th){color:var(--ink)!impor
 .mentory .mentor-final .clinical-manual output{overflow-wrap:anywhere;line-height:1.6;font-weight:600}
 @media(max-width:640px){.mentory .mentor-final .clinical-grid{gap:16px}.mentory .mentor-final .clinical-card{padding:18px}.mentory .mentor-final .mentory-clinical .pcr-calculator-surface{gap:16px}}
 }
+
+/* Learning and management workspace rhythm. */
+.mentory .mentor-final .workspace-main:not(.detail-workspace){min-width:0}
+.mentory .mentor-final :is(.dashboard-grid,.module-grid,.module-list){gap:20px;min-width:0}
+.mentory .mentor-final .dashboard-grid>.panel{min-width:0;padding:clamp(18px,3vw,28px);border-radius:16px}
+.mentory .mentor-final.mentor-final .student-module{padding:20px;border-radius:16px;min-width:0}
+.mentory .mentor-final .student-module summary>span,.mentory .mentor-final .lesson-row>div{min-width:0;overflow-wrap:anywhere}
+.mentory .mentor-final .student-module .lesson-row{padding-block:14px;gap:12px}
+.mentory .mentor-final .section-row{gap:12px;flex-wrap:wrap}
+.mentory .mentor-final.mentor-final.admin-workspace .workspace-main:not(.detail-workspace)> .panel{margin-block:0 20px;padding:clamp(16px,3vw,26px);border-radius:16px;min-width:0}
+.mentory .mentor-final.admin-workspace :is(.editor-lesson-row,.editor-material-row){min-width:0;overflow-wrap:anywhere}
+@media(max-width:800px){.mentory .mentor-final :is(.dashboard-grid,.module-grid,.module-list){gap:16px}.mentory .mentor-final.mentor-final .student-module{padding:16px}.mentory .mentor-final .material-row{flex-wrap:wrap;gap:12px}.mentory .mentor-final .material-row>div{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}}
