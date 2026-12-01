@@ -3,7 +3,8 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { identity, premium } from '@/lib/mentory/server';
 import { MentoryError } from '@/lib/mentory/domain';
-import { validateAnswers, type FormVersion } from '@/lib/mentory/form-engine';
+import {applicationPrefill} from '@/lib/mentory/application-prefill';
+import { validateAnswers, type Answer, type FormVersion } from '@/lib/mentory/form-engine';
 export const dynamic = 'force-dynamic';
 const reply = (body: unknown, status = 200) => NextResponse.json(body, {status, headers:{'Cache-Control':'no-store'}});
 function failure(e: unknown) {
@@ -24,7 +25,9 @@ export async function GET() {
     const submission=await prisma.mentoryFormSubmission.findUnique({where:{versionId_userId:{versionId:version.id,userId:actor.id}},select:{answers:true,revision:true,submittedAt:true}});
     const profile=submission?null:await prisma.user.findUnique({where:{id:actor.id},select:{name:true,email:true,whatsapp:true}});
     const questions=(version.definition as unknown as FormVersion).questions;
-    const defaults:Record<string,string>={};
+    const application=submission?null:await prisma.mentoryApplication.findFirst({where:{userId:actor.id,status:'ENROLLED',version:{formKey:'application'}},orderBy:[{createdAt:'desc'},{id:'desc'}],select:{answers:true,version:{select:{definition:true}}}});
+    const source=(application?.version.definition as unknown as FormVersion|undefined)?.questions;
+    const defaults:Record<string,Answer>=application&&Array.isArray(source)?applicationPrefill(application.answers,source,questions):{};
     if(profile)for(const key of ['name','email','whatsapp'] as const){const value=profile[key];if(typeof value==='string'&&value.trim()&&questions.some(q=>q.id===key&&q.kind==='text'))defaults[key]=value;}
     return reply({versionId:version.id,version:version.version,definition:version.definition,submission,defaults});
   } catch(e) {return failure(e);}
