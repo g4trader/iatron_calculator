@@ -1,22 +1,39 @@
 import Shell from '@/components/mentory/Shell';
-import {pageIdentity} from '@/lib/mentory/server';
+import {pageIdentity,identity} from '@/lib/mentory/server';
 import {prisma} from '@/lib/prisma';
 import {redirect,notFound} from 'next/navigation';
-import {applicationLabels,isApplicationStatus} from '@/lib/mentory/application-status';
+import {applicationLabels,isApplicationStatus,allowedApplicationTransitions,canTransitionApplication} from '@/lib/mentory/application-status';
 import type {Question} from '@/lib/mentory/form-engine';
 export const dynamic='force-dynamic';
 const label=(s:string)=>isApplicationStatus(s)?applicationLabels[s]:s;
 const date=(d:Date)=>d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
 const titles=['Identificação e contato','Perfil profissional','Desafios e disponibilidade','Motivação e conclusão'];
-export default async function Candidate({params}:{params:Promise<{id:string}>}){
+export default async function Candidate({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{result?:string}>}){
  const actor=await pageIdentity();if(!actor.admin)redirect('/mentory/aprender?access=denied');
- const {id}=await params;
- const row=await prisma.mentoryApplication.findUnique({where:{id},select:{id:true,email:true,status:true,createdAt:true,updatedAt:true,answers:true,userId:true,version:{select:{version:true,definition:true}},events:{orderBy:[{createdAt:'desc'},{id:'desc'}],take:100,select:{id:true,actorId:true,fromStatus:true,toStatus:true,createdAt:true}}}});
+ const {id}=await params;const feedback=(await searchParams).result;
+ const row=await prisma.mentoryApplication.findUnique({where:{id},select:{id:true,email:true,status:true,revision:true,createdAt:true,updatedAt:true,answers:true,userId:true,version:{select:{version:true,definition:true}},events:{orderBy:[{createdAt:'desc'},{id:'desc'}],take:100,select:{id:true,actorId:true,fromStatus:true,toStatus:true,createdAt:true}}}});
  if(!row)notFound();
+ const options=allowedApplicationTransitions(row.status).filter(s=>s!=='ENROLLED');
+ async function move(form:FormData){
+  'use server';
+  const admin=await identity();if(!admin.admin)redirect('/mentory/aprender?access=denied');
+  const target=form.get('status');const revision=Number(form.get('revision'));
+  const base='/mentory/admin/candidaturas/'+encodeURIComponent(id);
+  if(!isApplicationStatus(target)||target==='ENROLLED'||!Number.isSafeInteger(revision)||revision<0)redirect(base+'?result=invalid');
+  const changed=await prisma.$transaction(async tx=>{
+   const current=await tx.mentoryApplication.findUnique({where:{id},select:{status:true,revision:true}});
+   if(!current||current.revision!==revision||!canTransitionApplication(current.status,target))return false;
+   const update=await tx.mentoryApplication.updateMany({where:{id,revision,status:current.status},data:{status:target,revision:{increment:1}}});
+   if(update.count!==1)return false;
+   await tx.mentoryApplicationEvent.create({data:{applicationId:id,actorId:admin.id,fromStatus:current.status,toStatus:target}});
+   return true;
+  });
+  redirect(base+'?result='+(changed?'saved':'conflict'));
+ }
  const def=row.version.definition as {questions?:(Question&{section?:number})[]};
  const questions=Array.isArray(def?.questions)?def.questions.filter(q=>q&&typeof q.id==='string'&&typeof q.label==='string'&&q.sensitive!==true&&q.id!=='case'):[];
  const answers=row.answers as Record<string,unknown>;
  const render=(q:Question)=>{const v=answers[q.id];if(q.kind==='consent')return v===true?'Confirmado':v===false?'Não confirmado':'Não informado';if(q.kind==='single')return typeof v==='string'&&q.options?.includes(v)?v:'Não informado';if(q.kind==='multiple')return Array.isArray(v)?v.filter(x=>typeof x==='string'&&q.options?.includes(x)).join('; ')||'Não informado':'Não informado';if(q.kind==='scale')return typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=5?String(v):'Não informado';return q.kind==='text'&&typeof v==='string'?v:'Não informado';};
  const groups=titles.map((title,i)=>({title,questions:questions.filter(q=>q.section===i+1)}));const other=questions.filter(q=>!Number.isInteger(q.section)||Number(q.section)<1||Number(q.section)>4);if(other.length)groups.push({title:'Outras respostas',questions:other});
- return <Shell editor={actor.editor} admin={actor.admin} name={actor.name} email={actor.email}><div className="page-heading"><a href="/mentory/admin/candidaturas">Voltar às candidaturas</a><span className="eyebrow">GESTÃO COMERCIAL</span><h1>{typeof answers.name==='string'?answers.name:row.email}</h1><p>{row.email} · {label(row.status)}</p></div><section className="panel"><h2>Visão geral</h2><p>Recebida em {date(row.createdAt)}</p><p>Atualizada em {date(row.updatedAt)}</p><p>Questionário versão {row.version.version}</p><p>Protocolo: {row.id}</p>{row.userId?<a href={'/mentory/admin/usuarios/'+encodeURIComponent(row.userId)}>Ver cadastro vinculado</a>:<p>Sem conta vinculada.</p>}</section><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,320px),1fr))',gap:16}}>{groups.filter(g=>g.questions.length).map(g=><section className="panel" key={g.title}><h2>{g.title}</h2><dl>{g.questions.map(q=><div key={q.id} style={{margin:'12px 0'}}><dt style={{fontWeight:600}}>{q.label}</dt><dd style={{margin:0,whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{render(q)}</dd></div>)}</dl></section>)}</div><section className="panel"><p>Relatos clínicos sensíveis não são exibidos nesta visão comercial.</p></section><section className="panel"><h2>Histórico de status</h2>{!row.events.length&&<p>Nenhuma movimentação registrada.</p>}{row.events.map(e=><div key={e.id} style={{padding:'12px 0'}}><strong>{label(e.fromStatus)} → {label(e.toStatus)}</strong><p>{date(e.createdAt)} · Responsável: {e.actorId}</p></div>)}{row.events.length===100&&<p>Exibindo as 100 movimentações mais recentes.</p>}</section></Shell>;
+ return <Shell editor={actor.editor} admin={actor.admin} name={actor.name} email={actor.email}><div className="page-heading"><a href="/mentory/admin/candidaturas">Voltar às candidaturas</a><span className="eyebrow">GESTÃO COMERCIAL</span><h1>{typeof answers.name==='string'?answers.name:row.email}</h1><p>{row.email} · {label(row.status)}</p></div><section className="panel"><h2>Visão geral</h2><p>Recebida em {date(row.createdAt)}</p><p>Atualizada em {date(row.updatedAt)}</p><p>Questionário versão {row.version.version}</p><p>Protocolo: {row.id}</p>{row.userId?<a href={'/mentory/admin/usuarios/'+encodeURIComponent(row.userId)}>Ver cadastro vinculado</a>:<p>Sem conta vinculada.</p>}</section><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,320px),1fr))',gap:16}}>{groups.filter(g=>g.questions.length).map(g=><section className="panel" key={g.title}><h2>{g.title}</h2><dl>{g.questions.map(q=><div key={q.id} style={{margin:'12px 0'}}><dt style={{fontWeight:600}}>{q.label}</dt><dd style={{margin:0,whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{render(q)}</dd></div>)}</dl></section>)}</div><section className="panel"><p>Relatos clínicos sensíveis não são exibidos nesta visão comercial.</p></section><section className="panel"><h2>Movimentação comercial</h2>{feedback&&<p role="status">{feedback==='saved'?'Status atualizado.':'Movimentação não realizada. Confira o status atual.'}</p>}{options.length>0?<form action={move}><input type="hidden" name="revision" value={row.revision}/><label>Próximo status<select name="status" required defaultValue=""><option value="" disabled>Selecione</option>{options.map(s=><option key={s} value={s}>{applicationLabels[s]}</option>)}</select></label><button className="btn btn-primary" type="submit">Registrar movimentação</button></form>:<p>Nenhuma movimentação disponível.</p>}{row.status==='APPROVED'&&<p>A matrícula exige confirmação independente de contratação e acesso.</p>}</section><section className="panel"><h2>Histórico de status</h2>{!row.events.length&&<p>Nenhuma movimentação registrada.</p>}{row.events.map(e=><div key={e.id} style={{padding:'12px 0'}}><strong>{label(e.fromStatus)} → {label(e.toStatus)}</strong><p>{date(e.createdAt)} · Responsável: {e.actorId}</p></div>)}{row.events.length===100&&<p>Exibindo as 100 movimentações mais recentes.</p>}</section></Shell>;
 }
