@@ -1,0 +1,3 @@
+# Referência GCP para Calendar
+Fonte: ativarinfra.md, atualização 23/10/2026, arquivo enviado em 26/11/2026.
+Projeto existente: stg1-508713; número 832112125521; conta GCP operacional@southmedia.com.br. Billing ativo na última validação documentada. Reutilizar projeto e conta existentes, conforme decisão do usuário. Não criar projeto nem trocar conta. Verificar estado atual da Calendar API e OAuth no console antes de alterar qualquer configuração. A conta GCP não determina a agenda individual do administrador. Não reutilizar credenciais de service accounts para acessar calendários pessoais. Nenhuma configuração GCP alterada nesta etapa.
