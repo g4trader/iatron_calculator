@@ -1,0 +1,211 @@
+{
+  "key": "application",
+  "version": 1,
+  "status": "draft",
+  "source": "https://docs.google.com/document/d/1t9-ZGzA8xKLhfqM9svG18aBhbDoGLw7j_9OGOGaxZ_c",
+  "introduction": [
+    "A PED EXPERT MENTORY é uma mentoria em urgência e emergência pediátrica conduzida pelo Dr. Aristóteles Pires. ",
+    "A entrada para a mentoria não é aberta, pois selecionamos os mentorados por perfil: médicos que atuam em cenário de urgência, já sentiram o peso de decidir sem ter certeza, estão dispostos a investir na carreira e vão sustentar o compromisso de estudo semanal.",
+    "Esta aplicação leva de 4 a 6 minutos. É o primeiro passo da seleção, por isso responda com precisão — a partir dela, avaliamos se você tem o perfil desta turma.",
+    "Se você for selecionado para a próxima etapa, nossa equipe entrará em contato após a avaliação com o convite para a conversa de seleção."
+  ],
+  "questions": [
+    {
+      "id": "name",
+      "label": "Nome completo",
+      "kind": "text",
+      "required": true,
+      "section": 1
+    },
+    {
+      "id": "email",
+      "label": "E-mail",
+      "kind": "text",
+      "required": true,
+      "section": 1
+    },
+    {
+      "id": "whatsapp",
+      "label": "WhatsApp",
+      "kind": "text",
+      "required": true,
+      "section": 1
+    },
+    {
+      "id": "crm",
+      "label": "CRM e estado onde está registrado",
+      "kind": "text",
+      "required": true,
+      "section": 1
+    },
+    {
+      "id": "city",
+      "label": "Cidade e estado onde você atua",
+      "kind": "text",
+      "required": true,
+      "section": 1
+    },
+    {
+      "id": "graduation",
+      "label": "Há quanto tempo você se formou?",
+      "kind": "single",
+      "required": false,
+      "section": 2,
+      "options": [
+        "Menos de 2 anos",
+        "2 a 5 anos",
+        "5 a 10 anos",
+        "10 a 20 anos",
+        "Mais de 20 anos"
+      ]
+    },
+    {
+      "id": "occupation",
+      "label": "Qual é a sua ocupação atual?",
+      "kind": "single",
+      "required": false,
+      "section": 2,
+      "options": [
+        "Residente de pediatria",
+        "Residente de outra especialidade com plantão pediátrico",
+        "Generalista com plantão pediátrico",
+        "Pediatra",
+        "Intensivista pediátrico"
+      ]
+    },
+    {
+      "id": "shifts",
+      "label": "Quantos plantões pediátricos você faz por mês?",
+      "kind": "single",
+      "required": false,
+      "section": 2,
+      "options": [
+        "Nenhum",
+        "1 a 4",
+        "5 a 8",
+        "9 a 12",
+        "Mais de 12"
+      ]
+    },
+    {
+      "id": "workplace",
+      "label": "Onde você atende hoje?",
+      "kind": "single",
+      "required": false,
+      "section": 2,
+      "options": [
+        "Pronto-socorro / sala vermelha",
+        "Enfermaria pediátrica",
+        "UTI pediátrica",
+        "Ambulatório",
+        "Transporte / SAMU",
+        "Não atendo em urgência hoje"
+      ]
+    },
+    {
+      "id": "difficulty",
+      "label": "Qual é a sua maior dificuldade hoje no atendimento pediátrico?",
+      "kind": "single",
+      "required": false,
+      "section": 3,
+      "options": [
+        "Calcular doses com segurança",
+        "Dominar via aérea",
+        "Conduzir o paciente grave na sala vermelha",
+        "Reconhecer precocemente o paciente que vai deteriorar",
+        "Decidir rápido sem exames complementares",
+        "Outro"
+      ]
+    },
+    {
+      "id": "barriers",
+      "label": "O que te impediu até agora de resolver isso?",
+      "kind": "single",
+      "required": false,
+      "section": 3,
+      "options": [
+        "Falta de tempo",
+        "Custo",
+        "Não encontrei uma metodologia que funcione",
+        "Não encontrei um mentor com prática real de plantão",
+        "Falta de direcionamento — não sei por onde começar",
+        "Outro"
+      ]
+    },
+    {
+      "id": "other_details",
+      "label": "Se marcou Outro, descreva sua dificuldade ou barreira.",
+      "kind": "text",
+      "required": false,
+      "section": 3
+    },
+    {
+      "id": "hours",
+      "label": "Quanto tempo por semana você consegue dedicar à mentoria?",
+      "kind": "single",
+      "required": false,
+      "section": 3,
+      "options": [
+        "1 a 2 horas",
+        "2 a 3 horas",
+        "3 a 4 horas",
+        "Mais de 4 horas"
+      ]
+    },
+    {
+      "id": "investment",
+      "label": "Qual faixa de investimento você consegue sustentar para esta formação?",
+      "kind": "single",
+      "required": false,
+      "section": 3,
+      "options": [
+        "Até R$ 4.000",
+        "R$ 4.000 a R$ 8.000",
+        "Acima de R$ 8.000",
+        "Preciso conversar sobre condições de pagamento"
+      ]
+    },
+    {
+      "id": "case",
+      "label": "Descreva uma situação recente do seu plantão em que você não teve certeza da conduta. O que aconteceu e o que você fez na hora?",
+      "kind": "text",
+      "required": false,
+      "section": 4,
+      "sensitive": true
+    },
+    {
+      "id": "motivation",
+      "label": "Porque você deve entrar na PED EXPERT MENTORY?",
+      "kind": "text",
+      "required": false,
+      "section": 4
+    },
+    {
+      "id": "origin",
+      "label": "Como você chegou até a mentoria?",
+      "kind": "single",
+      "required": false,
+      "section": 4,
+      "options": [
+        "Indicação de um mentorado",
+        "Indicação de um colega",
+        "Instagram",
+        "Busca no Google"
+      ]
+    },
+    {
+      "id": "authorization",
+      "label": "Li a Política de Privacidade e autorizo o uso dos dados e o contato pelos canais informados para avaliar minha candidatura.",
+      "kind": "consent",
+      "required": true,
+      "section": 4
+    }
+  ],
+  "confirmation": [
+    "Recebemos sua aplicação. Obrigado por responder ao formulário. ",
+    "Sua resposta entrou na fila de avaliação desta turma. Você receberá um retorno após a avaliação, por e-mail e pelo WhatsApp que você informou."
+  ],
+  "reviewRequired": [
+    "Validar política de privacidade e tratamento de relatos clínicos antes da publicação"
+  ]
+}
