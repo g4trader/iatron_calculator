@@ -61,7 +61,8 @@ export default function PedExpertMentoryPage() {
               <h1>Decisões clínicas<br/>mais seguras,<br/><em>na prática.</em></h1>
               <p className="mentory-hero-description">Mentoria para médicos que buscam atualização, raciocínio clínico e mais confiança na condução dos casos do dia a dia.</p>
               <div className="mentory-actions">
-                <a className="mentory-cta" href="/cadastro">Quero participar da comunidade <span aria-hidden="true">→</span></a>
+                <Link className="mentory-cta" href="/aplicacao">Quero me candidatar à mentoria <span aria-hidden="true">→</span></Link>
+                <Link className="mentory-outline" href="/cadastro">Participar da comunidade gratuita</Link>
                 <a className="mentory-outline" href="#sobre"><span className="mentory-play-small">▶</span> Conheça o programa</a>
               </div>
             </div>
@@ -109,6 +110,7 @@ export default function PedExpertMentoryPage() {
           </div>
         </div>
       </section>
+      <section className="mentory-bottom-cta mentory-application-cta"><div className="mentory-container"><h2>Dê o próximo passo na sua evolução profissional.</h2><p>Apresente seu perfil para nossa equipe avaliar sua candidatura. O preenchimento não gera compromisso financeiro.</p><Link href="/aplicacao" className="mentory-cta">Quero me candidatar à mentoria →</Link></div></section>
       <section id="depoimentos" className="mentory-bottom-cta">
         <div className="mentory-container">
           <h2>Já faz parte da Ped Expert Mentory?</h2>
