@@ -1,0 +1,29 @@
+.candidate-page{min-height:100vh;background:#0A1B33;color:#fff;padding:clamp(24px,5vw,64px) 18px;font-family:system-ui,sans-serif}
+.candidate-page *{box-sizing:border-box}
+.candidate-shell{max-width:760px;margin:auto}
+.candidate-brand{display:block;width:210px;max-width:75%;height:auto;margin-bottom:32px}
+.candidate-page .candidate-kicker{font-size:12px;letter-spacing:2px;color:#9DC5ED;font-weight:700;margin:0 0 12px}
+.candidate-page h1{font-size:clamp(30px,5vw,44px);font-weight:750;line-height:1.12;letter-spacing:-.8px;margin:0 0 20px;color:#fff}
+.candidate-intro{display:grid;gap:16px;margin:0 0 28px;color:#DCE9F6;font-size:16px;line-height:1.65}
+.candidate-intro p{margin:0}
+.candidate-intro p:first-child{font-size:18px;font-weight:600;color:#fff}
+.candidate-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.candidate-meta span{border:1px solid #587A9E;border-radius:99px;padding:6px 12px;font-size:12px;color:#DCE9F6}
+.candidate-panel{background:#123A6B;border:1px solid #587A9E;border-radius:18px;padding:clamp(18px,4vw,32px)}
+.candidate-step{font-size:13px;font-weight:650;color:#DCE9F6;margin:0 0 10px}
+.candidate-page progress{appearance:none;width:100%;height:7px;border:0;border-radius:99px;overflow:hidden;background:#0A1B33;display:block;margin-bottom:24px}
+.candidate-page progress::-webkit-progress-bar{background:#0A1B33;border-radius:99px}
+.candidate-page progress::-webkit-progress-value{background:#C4F82A;border-radius:99px}
+.candidate-page progress::-moz-progress-bar{background:#C4F82A;border-radius:99px}
+.candidate-panel h2{font-size:24px;font-weight:700;line-height:1.2;margin:0 0 16px;color:#fff}
+.candidate-notice{font-size:13px;line-height:1.55;background:#0A1B33;border-radius:10px;padding:12px;margin:0 0 24px;color:#DCE9F6}
+.candidate-notice p{margin:0 0 8px}.candidate-notice p:last-child{margin:0}
+.candidate-panel legend{font-size:16px;line-height:1.45;margin-bottom:10px}
+.candidate-panel :is(input[type=radio],input[type=checkbox]){appearance:auto;accent-color:#C4F82A;width:20px;height:20px;min-width:20px;max-width:20px;margin:2px 0 0;flex:none}
+.candidate-option{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;line-height:1.5}
+.candidate-panel :is(input:not([type=radio]):not([type=checkbox]),textarea){font-size:16px;border:1px solid #587A9E}
+.candidate-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.candidate-actions button{min-height:48px;border-radius:10px;padding:12px 20px;font-weight:700;border:1px solid #587A9E;background:#0A1B33;color:#fff}
+.candidate-actions button:last-child{background:#C4F82A;color:#0A1B33;border-color:#C4F82A;flex:1}
+.candidate-actions button:disabled{opacity:.6}
+.candidate-page :is(a,button,input,textarea):focus-visible{outline:3px solid #22D3EE;outline-offset:3px}
