@@ -1,5 +1,5 @@
 import type {Answer,Question} from './form-engine';
-export function applicationPrefill(answers:unknown,source:Question[],target:Question[]):Record<string,Answer>{
+export function applicationPrefill(answers:unknown,source:readonly Question[],target:readonly Question[]):Record<string,Answer>{
  const out:Record<string,Answer>={};
  if(!answers||typeof answers!=='object'||Array.isArray(answers))return out;
  const values=answers as Record<string,unknown>;
