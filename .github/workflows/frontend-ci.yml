@@ -59,6 +59,7 @@ jobs:
           npm run test:commercial
           node --test --import tsx tests/clinical-products.test.ts
           npm run test:clinical-arithmetic
+          node --test --import tsx tests/pcr-fallback.test.ts tests/pcr-result-guard.test.ts
           npm run test:clinical-review
           npm run test:admin-licenses
           npm run test:billing
