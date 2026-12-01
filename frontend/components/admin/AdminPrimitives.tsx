@@ -21,10 +21,10 @@ export function AdminPageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-      <div>
+    <div className="flex min-w-0 flex-col gap-4 border-b border-slate-700/70 pb-5 md:flex-row md:items-end md:justify-between">
+      <div className="min-w-0">
         {eyebrow ? <p className="text-sm font-black text-cyan-200">{eyebrow}</p> : null}
-        <h1 className="mt-2 text-3xl font-black text-white md:text-4xl">{title}</h1>
+        <h1 className="mt-2 break-words text-2xl font-bold tracking-tight text-white md:text-4xl">{title}</h1>
         {description ? <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-400">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
@@ -34,10 +34,10 @@ export function AdminPageHeader({
 
 export function KpiCard({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div className="rounded-xl border border-cyan-300/10 bg-slate-950/75 p-5 shadow-2xl shadow-black/20">
+    <div className="min-w-0 rounded-xl border border-slate-700/70 bg-slate-950/75 p-3 md:p-5">
       <p className="text-sm font-semibold text-slate-400">{label}</p>
-      <p className="mt-3 text-3xl font-black text-white">{value}</p>
-      {hint ? <p className="mt-2 text-xs leading-5 text-slate-500">{hint}</p> : null}
+      <p className="mt-2 break-words text-lg font-bold tracking-tight text-cyan-100 md:text-2xl">{value}</p>
+      {hint ? <p className="mt-2 break-words text-xs leading-5 text-slate-400">{hint}</p> : null}
     </div>
   );
 }
@@ -48,10 +48,10 @@ export function DataTable<T extends { id: string }>({ columns, rows, empty }: { 
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-cyan-300/10 bg-slate-950/75">
+    <div className="min-w-0 overflow-hidden rounded-xl border border-cyan-300/10 bg-slate-950/75">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-cyan-300/10 text-left text-sm">
-          <thead className="bg-slate-900/70 text-xs uppercase tracking-[0.18em] text-slate-500">
+        <table className="w-full min-w-max divide-y divide-cyan-300/10 text-left text-sm">
+          <thead className="bg-slate-900/70 text-xs uppercase tracking-[0.12em] text-slate-400">
             <tr>
               {columns.map((column) => (
                 <th key={column.key} className={`px-4 py-3 font-black ${column.className ?? ""}`}>{column.header}</th>
@@ -129,12 +129,12 @@ export function AuditTimeline({
   return (
     <div className="rounded-xl border border-cyan-300/10 bg-slate-950/75">
       {events.map((event) => (
-        <div key={event.id} className="grid gap-2 border-b border-cyan-300/10 p-4 last:border-b-0 md:grid-cols-[1fr_auto]">
+        <div key={event.id} className="grid min-w-0 gap-2 border-b border-cyan-300/10 p-4 last:border-b-0 md:grid-cols-[1fr_auto]">
           <div>
             <p className="font-black text-white">{event.action}</p>
             <p className="mt-1 text-sm text-slate-400">{event.resourceType} · {event.actor?.email ?? event.actor?.name ?? "sistema"}</p>
           </div>
-          <div className="flex items-center gap-3 md:justify-end">
+          <div className="flex flex-wrap items-center gap-3 md:justify-end">
             <StatusBadge status={event.outcome} />
             <span className="text-sm text-slate-500">{event.createdAt.toLocaleString("pt-BR")}</span>
           </div>
