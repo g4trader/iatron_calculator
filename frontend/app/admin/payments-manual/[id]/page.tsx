@@ -22,7 +22,7 @@ function reasonInput() {
       required
       minLength={8}
       placeholder="Motivo obrigatório"
-      className="h-9 min-w-52 rounded-md border border-cyan-300/10 bg-slate-950 px-3 text-xs font-semibold text-slate-200 outline-none transition placeholder:text-slate-700 focus:border-cyan-300/50"
+      className="h-9 w-full min-w-0 sm:w-auto sm:min-w-52 rounded-md border border-cyan-300/10 bg-slate-950 px-3 text-xs font-semibold text-slate-200 outline-none transition placeholder:text-slate-700 focus:border-cyan-300/50"
     />
   );
 }
@@ -34,7 +34,7 @@ function stepUpInput() {
       type="password"
       required
       placeholder="Senha atual para step-up"
-      className="h-9 min-w-48 rounded-md border border-rose-300/20 bg-slate-950 px-3 text-xs font-bold text-rose-100 outline-none transition placeholder:text-slate-700 focus:border-rose-300/50"
+      className="h-9 w-full min-w-0 sm:w-auto sm:min-w-48 rounded-md border border-rose-300/20 bg-slate-950 px-3 text-xs font-bold text-rose-100 outline-none transition placeholder:text-slate-700 focus:border-rose-300/50"
     />
   );
 }
@@ -132,7 +132,7 @@ export default async function AdminManualPaymentDetailPage({
   const canReleaseLicense = payment.status === ManualPaymentStatus.CONFIRMED && !payment.licenseId && Boolean(payment.userId);
 
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-5 md:gap-8">
       <AdminPageHeader
         eyebrow="Pagamento manual"
         title="Detalhe e liberação"
@@ -143,56 +143,56 @@ export default async function AdminManualPaymentDetailPage({
       {query?.message ? <div className="rounded-xl border border-emerald-300/20 bg-emerald-300/10 p-4 text-sm font-bold text-emerald-100">{query.message}</div> : null}
       {query?.error ? <div className="rounded-xl border border-rose-300/20 bg-rose-300/10 p-4 text-sm font-bold text-rose-100">{query.error}</div> : null}
 
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard label="Status" value={<StatusBadge status={MANUAL_PAYMENT_STATUS_LABELS[payment.status]} />} hint="Estado financeiro operacional." />
         <KpiCard label="Valor" value={formatCentsBRL(payment.amountCents)} hint={MANUAL_PAYMENT_METHOD_LABELS[payment.method]} />
         <KpiCard label="Pago em" value={formatDate(payment.paidAt)} hint="Data informada pelo operador." />
         <KpiCard label="Licença" value={payment.license ? payment.license.status : "Não liberada"} hint={payment.license?.licenseKey ?? payment.license?.id ?? "Sem vínculo"} />
       </div>
 
-      <section className="grid gap-4 rounded-xl border border-cyan-300/10 bg-slate-950/75 p-5">
+      <section className="grid min-w-0 gap-4 rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4 md:p-6">
         <h2 className="text-xl font-black text-white">Contexto operacional</h2>
         <div className="grid gap-4 text-sm md:grid-cols-2 xl:grid-cols-3">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-600">Cliente</p>
-            <p className="mt-2 font-bold text-slate-200">{payment.user?.email ?? payment.user?.name ?? "Sem usuário"}</p>
-            <p className="mt-1 text-xs text-slate-500">{payment.userId ?? "-"}</p>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Cliente</p>
+            <p className="mt-2 break-words font-bold text-slate-200">{payment.user?.email ?? payment.user?.name ?? "Sem usuário"}</p>
+            <p className="mt-1 break-all text-xs text-slate-400">{payment.userId ?? "-"}</p>
           </div>
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-600">Organização</p>
-            <p className="mt-2 font-bold text-slate-200">{payment.organization?.name ?? "Individual"}</p>
-            <p className="mt-1 text-xs text-slate-500">{payment.organizationId ?? "-"}</p>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Organização</p>
+            <p className="mt-2 break-words font-bold text-slate-200">{payment.organization?.name ?? "Individual"}</p>
+            <p className="mt-1 break-all text-xs text-slate-400">{payment.organizationId ?? "-"}</p>
           </div>
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-600">Comprovante</p>
-            <p className="mt-2 font-bold text-slate-200">{payment.proofReference ?? "Sem referência textual"}</p>
-            <p className="mt-1 text-xs text-slate-500">{payment.externalReference ?? "Sem referência externa"} · {payment.attachments.length} anexo(s)</p>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Comprovante</p>
+            <p className="mt-2 break-words font-bold text-slate-200">{payment.proofReference ?? "Sem referência textual"}</p>
+            <p className="mt-1 break-all text-xs text-slate-400">{payment.externalReference ?? "Sem referência externa"} · {payment.attachments.length} anexo(s)</p>
           </div>
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-600">Motivo</p>
-            <p className="mt-2 font-bold text-slate-200">{payment.reason}</p>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Motivo</p>
+            <p className="mt-2 break-words font-bold text-slate-200">{payment.reason}</p>
           </div>
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-600">Operadores</p>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Operadores</p>
             <p className="mt-2 text-slate-300">Criado por {payment.createdBy.email ?? payment.createdBy.name ?? "admin"}</p>
             <p className="text-slate-500">Confirmado por {payment.confirmedBy?.email ?? payment.confirmedBy?.name ?? "-"}</p>
             <p className="text-slate-500">Conciliado por {payment.reconciledBy?.email ?? payment.reconciledBy?.name ?? "-"}</p>
           </div>
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-600">Datas</p>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Datas</p>
             <p className="mt-2 text-slate-300">Criado: {formatDate(payment.createdAt)}</p>
             <p className="text-slate-500">Confirmado: {formatDate(payment.confirmedAt)}</p>
             <p className="text-slate-500">Conciliado: {formatDate(payment.reconciledAt)}</p>
           </div>
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-600">Conciliação</p>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Conciliação</p>
             <p className="mt-2 text-slate-300">{payment.reconciliationReference ?? "Sem referência interna"}</p>
             <p className="text-slate-500">{payment.reconciliationNote ?? "Sem observação de conciliação"}</p>
           </div>
         </div>
       </section>
 
-      <section className="grid gap-4 rounded-xl border border-cyan-300/10 bg-slate-950/75 p-5">
+      <section className="grid min-w-0 gap-4 rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4 md:p-6">
         <div>
           <h2 className="text-xl font-black text-white">Comprovante privado</h2>
           <p className="mt-2 text-sm leading-6 text-slate-400">Anexe evidências sem expor arquivo publicamente. O acesso de abertura gera URL temporária e evento de auditoria.</p>
@@ -206,7 +206,7 @@ export default async function AdminManualPaymentDetailPage({
         />
       </section>
 
-      <section className="grid gap-4 rounded-xl border border-cyan-300/10 bg-slate-950/75 p-5">
+      <section className="grid min-w-0 gap-4 rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4 md:p-6">
         <div>
           <h2 className="text-xl font-black text-white">Ações auditadas</h2>
           <p className="mt-2 text-sm leading-6 text-slate-400">Ações críticas exigem motivo e step-up. Pagamento pendente não libera licença.</p>
@@ -224,7 +224,7 @@ export default async function AdminManualPaymentDetailPage({
               {presetSelect()}
               {reasonInput()}
               {stepUpInput()}
-              <input name="note" placeholder="Nota interna da licença" className="h-9 min-w-44 rounded-md border border-cyan-300/10 bg-slate-950 px-3 text-xs font-semibold text-slate-200 outline-none transition placeholder:text-slate-700 focus:border-cyan-300/50" />
+              <input name="note" placeholder="Nota interna da licença" className="h-9 w-full min-w-0 sm:w-auto sm:min-w-44 rounded-md border border-cyan-300/10 bg-slate-950 px-3 text-xs font-semibold text-slate-200 outline-none transition placeholder:text-slate-700 focus:border-cyan-300/50" />
               <button type="submit" disabled={!canReleaseLicense} className="h-9 rounded-md bg-cyan-300 px-3 text-xs font-black text-slate-950 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-40">Liberar licença</button>
             </form>
           ) : null}
@@ -239,7 +239,7 @@ export default async function AdminManualPaymentDetailPage({
         </div>
       </section>
 
-      <section className="grid gap-4">
+      <section className="grid min-w-0 gap-4 rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4 md:p-6">
         <h2 className="text-xl font-black text-white">Auditoria</h2>
         <AuditTimeline events={auditEvents} />
       </section>
