@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 function meta(label: string, value: string | null | undefined) {
   return (
     <div className="rounded-xl border border-cyan-300/10 bg-slate-950/75 p-4">
-      <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-600">{label}</p>
+      <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-400">{label}</p>
       <p className="mt-2 break-words text-sm font-bold text-slate-200">{value ?? "-"}</p>
     </div>
   );
@@ -51,7 +51,7 @@ export default async function AdminCustomerDetailPage({
   const securityEvents = user?.securityEvents ?? [];
 
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-5 md:gap-8">
       <AdminPageHeader
         eyebrow="Cliente"
         title={detail.row.name}
@@ -62,14 +62,14 @@ export default async function AdminCustomerDetailPage({
       {query?.message ? <div className="rounded-xl border border-emerald-300/20 bg-emerald-300/10 p-4 text-sm font-bold text-emerald-100">{query.message}</div> : null}
       {query?.error ? <div className="rounded-xl border border-rose-300/20 bg-rose-300/10 p-4 text-sm font-bold text-rose-100">{query.error}</div> : null}
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard label="Health score" value={detail.row.healthScore} hint={`Faixa atual: ${detail.row.risk}`} />
         <KpiCard label="Plano" value={detail.row.plan} hint="Plano primário atual." />
         <KpiCard label="Assinatura" value={<StatusBadge status={detail.row.subscriptionStatus} />} hint="Status comercial primário." />
         <KpiCard label="Licença" value={<StatusBadge status={detail.row.licenseStatus} />} hint="Status de licença primária." />
       </div>
 
-      <section className="grid gap-4">
+      <section className="grid min-w-0 gap-4 rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4 md:p-6">
         <h2 className="text-xl font-black text-white">Dados principais</h2>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {meta("Tipo", customerType)}
@@ -83,7 +83,7 @@ export default async function AdminCustomerDetailPage({
         </div>
       </section>
 
-      <section className="grid gap-4 rounded-xl border border-cyan-300/10 bg-slate-950/75 p-5">
+      <section className="grid min-w-0 gap-4 rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4 md:p-6">
         <div>
           <h2 className="text-xl font-black text-white">Nota interna administrativa</h2>
           <p className="mt-2 text-sm leading-6 text-slate-400">A nota é registrada como `AdminAuditEvent` e não deve conter informações sensíveis desnecessárias.</p>
@@ -102,8 +102,8 @@ export default async function AdminCustomerDetailPage({
         </form>
       </section>
 
-      <div className="grid gap-4 xl:grid-cols-2">
-        <section className="grid gap-4">
+      <div className="grid min-w-0 gap-5 xl:grid-cols-2">
+        <section className="grid min-w-0 gap-4 rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4 md:p-6">
           <h2 className="text-xl font-black text-white">Organizações e membros</h2>
           <DataTable
             rows={members.map((membership) => ({ ...membership, id: membership.id }))}
@@ -116,7 +116,7 @@ export default async function AdminCustomerDetailPage({
           />
         </section>
 
-        <section className="grid gap-4">
+        <section className="grid min-w-0 gap-4 rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4 md:p-6">
           <h2 className="text-xl font-black text-white">Assinaturas e licenças</h2>
           <DataTable
             rows={subscriptions}
@@ -141,8 +141,8 @@ export default async function AdminCustomerDetailPage({
         </section>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
-        <section className="grid gap-4">
+      <div className="grid min-w-0 gap-5 xl:grid-cols-2">
+        <section className="grid min-w-0 gap-4 rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4 md:p-6">
           <h2 className="text-xl font-black text-white">Histórico de uso</h2>
           <DataTable
             rows={usage}
@@ -155,7 +155,7 @@ export default async function AdminCustomerDetailPage({
           />
         </section>
 
-        <section className="grid gap-4">
+        <section className="grid min-w-0 gap-4 rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4 md:p-6">
           <h2 className="text-xl font-black text-white">Sessões recentes</h2>
           <DataTable
             rows={sessions}
@@ -169,8 +169,8 @@ export default async function AdminCustomerDetailPage({
         </section>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
-        <section className="grid gap-4">
+      <div className="grid min-w-0 gap-5 xl:grid-cols-2">
+        <section className="grid min-w-0 gap-4 rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4 md:p-6">
           <h2 className="text-xl font-black text-white">Eventos de segurança</h2>
           <DataTable
             rows={securityEvents}
@@ -183,7 +183,7 @@ export default async function AdminCustomerDetailPage({
           />
         </section>
 
-        <section className="grid gap-4">
+        <section className="grid min-w-0 gap-4 rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4 md:p-6">
           <h2 className="text-xl font-black text-white">Tickets/observações internas</h2>
           <DataTable
             rows={detail.notes}
@@ -197,7 +197,7 @@ export default async function AdminCustomerDetailPage({
         </section>
       </div>
 
-      <section className="grid gap-4">
+      <section className="grid min-w-0 gap-4 rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4 md:p-6">
         <h2 className="text-xl font-black text-white">Ações administrativas disponíveis</h2>
         <div className="grid gap-3 md:grid-cols-3">
           <Link href={`/admin/licenses?q=${encodeURIComponent(detail.row.id)}`} className="rounded-xl border border-cyan-300/10 bg-slate-950/75 p-4 font-black text-cyan-100 transition hover:bg-cyan-300/10">Gerenciar licenças</Link>
