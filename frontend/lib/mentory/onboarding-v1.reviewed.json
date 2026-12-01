@@ -1,0 +1,404 @@
+{
+  "key": "onboarding",
+  "version": 1,
+  "status": "draft",
+  "questions": [
+    {
+      "id": "name",
+      "label": "Nome completo",
+      "kind": "text",
+      "required": true,
+      "section": 1
+    },
+    {
+      "id": "email",
+      "label": "E-mail que você usa para acessar a plataforma",
+      "kind": "text",
+      "required": true,
+      "section": 1
+    },
+    {
+      "id": "whatsapp",
+      "label": "WhatsApp",
+      "kind": "text",
+      "required": true,
+      "section": 1
+    },
+    {
+      "id": "city",
+      "label": "Cidade e estado onde você atua",
+      "kind": "text",
+      "required": true,
+      "section": 1
+    },
+    {
+      "id": "crm",
+      "label": "CRM e estado",
+      "kind": "text",
+      "required": true,
+      "section": 1
+    },
+    {
+      "id": "nickname",
+      "label": "Como você prefere ser chamado na comunidade?",
+      "kind": "text",
+      "required": false,
+      "section": 1
+    },
+    {
+      "id": "graduation",
+      "label": "Há quanto tempo você se formou em medicina?",
+      "kind": "single",
+      "required": false,
+      "options": [
+        "Menos de 1 ano",
+        "1 a 2 anos",
+        "2 a 5 anos",
+        "5 a 10 anos",
+        "10 a 20 anos",
+        "Mais de 20 anos"
+      ],
+      "section": 2
+    },
+    {
+      "id": "occupation",
+      "label": "Qual é a sua situação profissional atual?",
+      "kind": "single",
+      "required": false,
+      "options": [
+        "Residente de pediatria",
+        "Residente de outra especialidade com plantão pediátrico",
+        "Generalista com plantão pediátrico",
+        "Pediatra com atuação em urgência",
+        "Pediatra com atuação em enfermaria ou ambulatório",
+        "Intensivista pediátrico",
+        "Outro"
+      ],
+      "section": 2
+    },
+    {
+      "id": "shifts",
+      "label": "Quantos plantões pediátricos você faz por mês?",
+      "kind": "single",
+      "required": false,
+      "options": [
+        "Nenhum no momento",
+        "1 a 4",
+        "5 a 8",
+        "9 a 12",
+        "Mais de 12"
+      ],
+      "section": 2
+    },
+    {
+      "id": "workplace",
+      "label": "Onde você atende hoje?",
+      "kind": "multiple",
+      "required": false,
+      "options": [
+        "Pronto-socorro / sala vermelha",
+        "Sala de emergência pediátrica",
+        "Enfermaria pediátrica",
+        "UTI pediátrica",
+        "Ambulatório",
+        "Transporte / SAMU",
+        "Não atendo em urgência hoje"
+      ],
+      "section": 2
+    },
+    {
+      "id": "patient",
+      "label": "Qual é o perfil predominante do seu paciente?",
+      "kind": "single",
+      "required": false,
+      "options": [
+        "Neonatos e lactentes",
+        "Pré-escolares",
+        "Escolares e adolescentes",
+        "Perfil misto, sem predominância",
+        "Não se aplica"
+      ],
+      "section": 2
+    },
+    {
+      "id": "resources",
+      "label": "Qual é o principal recurso disponível no seu local de atuação?",
+      "kind": "single",
+      "required": false,
+      "options": [
+        "Pronto-socorro com UTI e suporte completo",
+        "Pronto-socorro hospitalar sem UTI pediátrica",
+        "Unidade básica ou ambulatório",
+        "Atuo com recursos limitados"
+      ],
+      "section": 2
+    },
+    {
+      "id": "insecurity",
+      "label": "Onde você sente mais insegurança hoje?",
+      "kind": "multiple",
+      "required": false,
+      "options": [
+        "Reconhecer o paciente grave que vai deteriorar",
+        "Calcular doses e diluir medicações",
+        "Dominar via aérea",
+        "Acesso vascular difícil",
+        "Conduzir a sala vermelha"
+      ],
+      "section": 3
+    },
+    {
+      "id": "case",
+      "label": "Descreva um caso recente em que você não teve certeza da conduta. O que aconteceu, o que você fez na hora e o que você faria diferente hoje?",
+      "kind": "text",
+      "required": false,
+      "sensitive": true,
+      "section": 3
+    },
+    {
+      "id": "near_miss",
+      "label": "Qual erro ou quase-erro aconteceu no seu plantão nos últimos seis meses e ainda te incomoda?",
+      "kind": "text",
+      "required": false,
+      "sensitive": true,
+      "section": 3
+    },
+    {
+      "id": "avoid",
+      "label": "Existe algum tema que você evita conduzir e prefere passar para outro médico?",
+      "kind": "text",
+      "required": false,
+      "sensitive": true,
+      "section": 3
+    },
+    {
+      "id": "confidence",
+      "label": "Em qual nota você classifica sua segurança hoje para conduzir um paciente grave sozinho?",
+      "kind": "scale",
+      "required": false,
+      "section": 3
+    },
+    {
+      "id": "target",
+      "label": "Que nota você espera ter no fim da mentoria?",
+      "kind": "scale",
+      "required": false,
+      "section": 3
+    },
+    {
+      "id": "barriers",
+      "label": "O que mais atrapalha o seu estudo hoje?",
+      "kind": "multiple",
+      "required": false,
+      "options": [
+        "Falta de tempo por causa da carga de plantão",
+        "Cansaço e rotina imprevisível",
+        "Não sei por onde começar",
+        "Conteúdo disperso, sem sequência",
+        "Falta de um mentor para tirar dúvidas",
+        "Falta de casos reais para treinar",
+        "Falta de constância",
+        "Outro"
+      ],
+      "section": 4
+    },
+    {
+      "id": "study_time",
+      "label": "Em que momento do seu dia você costuma estudar?",
+      "kind": "multiple",
+      "required": false,
+      "options": [
+        "Manhã",
+        "Tarde",
+        "Noite",
+        "Madrugada, depois do plantão",
+        "Fim de semana",
+        "Não tenho horário fixo"
+      ],
+      "section": 4
+    },
+    {
+      "id": "format",
+      "label": "Qual formato de conteúdo funciona melhor para você?",
+      "kind": "multiple",
+      "required": false,
+      "options": [
+        "Aula expositiva com slides",
+        "Discussão de caso clínico",
+        "Simulação de conduta, passo a passo",
+        "Resumo curto para consultar no plantão",
+        "Podcast ou áudio para ouvir no deslocamento",
+        "Material escrito com fluxograma"
+      ],
+      "section": 4
+    },
+    {
+      "id": "video",
+      "label": "Qual duração de vídeo você consegue assistir de uma vez?",
+      "kind": "single",
+      "required": false,
+      "options": [
+        "Até 10 minutos",
+        "10 a 20 minutos",
+        "20 a 40 minutos",
+        "Mais de 40 minutos"
+      ],
+      "section": 4
+    },
+    {
+      "id": "change",
+      "label": "O que você quer estar fazendo diferente no plantão ao final da mentoria?",
+      "kind": "text",
+      "required": false,
+      "section": 4
+    },
+    {
+      "id": "career",
+      "label": "Onde você quer estar profissionalmente em dois anos?",
+      "kind": "single",
+      "required": false,
+      "options": [
+        "Consolidado como generalista de pronto-socorro",
+        "Entrando ou concluindo residência de pediatria",
+        "Atuação em emergência pediátrica de referência",
+        "Gestão de unidade ou coordenação de plantão",
+        "Outro"
+      ],
+      "section": 4
+    },
+    {
+      "id": "first_topic",
+      "label": "Qual tema você gostaria que fosse tratado logo no início da mentoria?",
+      "kind": "text",
+      "required": false,
+      "section": 4
+    },
+    {
+      "id": "low_value",
+      "label": "Existe algum tema que você considera pouco útil e prefere que não ocupe tempo?",
+      "kind": "text",
+      "required": false,
+      "section": 4
+    },
+    {
+      "id": "value",
+      "label": "O que faria esta mentoria valer cada centavo para você?",
+      "kind": "text",
+      "required": false,
+      "section": 4
+    },
+    {
+      "id": "hours",
+      "label": "Quantas horas por semana você consegue dedicar de fato à mentoria?",
+      "kind": "single",
+      "required": false,
+      "options": [
+        "1 a 2 horas",
+        "2 a 3 horas",
+        "3 a 4 horas",
+        "Mais de 4 horas"
+      ],
+      "section": 5
+    },
+    {
+      "id": "live",
+      "label": "Você pretende participar dos encontros ao vivo?",
+      "kind": "single",
+      "required": false,
+      "options": [
+        "Sim, sempre que possível",
+        "Sim, mas com frequência irregular por causa dos plantões",
+        "Prefiro assistir às gravações",
+        "Ainda não sei"
+      ],
+      "section": 5
+    },
+    {
+      "id": "live_time",
+      "label": "Qual período funciona melhor para os encontros ao vivo?",
+      "kind": "multiple",
+      "required": false,
+      "options": [
+        "Manhã",
+        "Tarde",
+        "Noite, em dia de semana",
+        "Sábado pela manhã",
+        "Domingo",
+        "Flexível"
+      ],
+      "section": 5
+    },
+    {
+      "id": "case_group",
+      "label": "Você se sente confortável em trazer casos seus para discussão em grupo?",
+      "kind": "single",
+      "required": false,
+      "options": [
+        "Sim, sem problema",
+        "Sim, mas prefiro apresentar de forma anônima",
+        "Prefiro apenas ouvir os casos dos outros",
+        "Prefiro discutir em particular com o mentor"
+      ],
+      "section": 5
+    },
+    {
+      "id": "groups",
+      "label": "Você participa de grupos de discussão clínica hoje?",
+      "kind": "single",
+      "required": false,
+      "options": [
+        "Sim, com frequência",
+        "Sim, mas só leio",
+        "Não participo",
+        "Já participei e saí"
+      ],
+      "section": 5
+    },
+    {
+      "id": "communication",
+      "label": "Como você prefere se comunicar com a equipe?",
+      "kind": "single",
+      "required": false,
+      "options": [
+        "WhatsApp",
+        "E-mail",
+        "Plataforma da mentoria",
+        "Tanto faz"
+      ],
+      "section": 5
+    },
+    {
+      "id": "extra",
+      "label": "Algo mais que você gostaria que o Dr. Aristóteles soubesse antes do primeiro encontro?",
+      "kind": "text",
+      "required": false,
+      "sensitive": true,
+      "section": 5
+    },
+    {
+      "id": "authorization",
+      "label": "Li a Política de Privacidade e estou ciente de que minhas respostas serão utilizadas para personalizar e acompanhar minha jornada na mentoria.",
+      "kind": "consent",
+      "required": true,
+      "section": 5
+    },
+    {
+      "id": "contact_preference_consent",
+      "label": "Autorizo contatos opcionais sobre atividades da mentoria pelo e-mail e WhatsApp informados.",
+      "kind": "consent",
+      "required": false,
+      "section": 5
+    },
+    {
+      "id": "anonymous_case_consent",
+      "label": "Autorizo o compartilhamento de casos que eu apresentar, exclusivamente de forma anonimizada, nos encontros da mentoria.",
+      "kind": "consent",
+      "required": false,
+      "section": 5
+    }
+  ],
+  "source": "https://docs.google.com/document/d/1KDaWq4PA7VLQ9CVuvzh_b0qGbmdz6jgh",
+  "reviewRequired": [
+    "Validar política de privacidade e tratamento de relatos clínicos antes da publicação"
+  ]
+}
