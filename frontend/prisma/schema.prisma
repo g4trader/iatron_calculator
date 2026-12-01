@@ -269,6 +269,7 @@ enum SecurityEventType {
 }
 
 model User {
+  mentoryApplications MentoryApplication[]
   mentoryFormSubmissions MentoryFormSubmission[]
   mentoryRoles MentoryRoleGrant[]
   mentoryEnrollments MentoryEnrollment[]
@@ -1308,6 +1309,7 @@ model MentoryFormVersion {
   definition Json
   createdAt DateTime @default(now())
   publishedAt DateTime?
+  applications MentoryApplication[]
   submissions MentoryFormSubmission[]
   @@unique([formKey, version])
   @@map("mentory_form_versions")
@@ -1327,4 +1329,35 @@ model MentoryFormSubmission {
   @@unique([versionId, userId])
   @@index([userId])
   @@map("mentory_form_submissions")
+}
+
+model MentoryApplication {
+  id String @id @default(cuid())
+  versionId String
+  userId String?
+  email String
+  answers Json
+  status String @default("NEW")
+  revision Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  version MentoryFormVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  user User? @relation(fields: [userId], references: [id], onDelete: Restrict)
+  events MentoryApplicationEvent[]
+  @@index([status, createdAt])
+  @@index([email])
+  @@index([userId])
+  @@map("mentory_applications")
+}
+
+model MentoryApplicationEvent {
+  id String @id @default(cuid())
+  applicationId String
+  actorId String
+  fromStatus String
+  toStatus String
+  createdAt DateTime @default(now())
+  application MentoryApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  @@index([applicationId, createdAt])
+  @@map("mentory_application_events")
 }
