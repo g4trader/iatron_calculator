@@ -7,6 +7,7 @@ import { InputForm } from "@/components/InputForm";
 import { PrintButton } from "@/components/PrintButton";
 import { ResultSection } from "@/components/ResultSection";
 import { AlertBanner, MetricCard, SmartAccordion } from "@/components/design-system";
+import { currentPcrResult, matchesPcrInput } from "@/lib/pcr-result-guard";
 import { calculatePcr } from "@/lib/api";
 import type { CalculationRequest, PcrCalculationResponse, PcrDrug, PcrMetric } from "@/types/calculations";
 
@@ -166,7 +167,7 @@ export function PcrCalculatorApp({ embedded = false }: { embedded?: boolean } = 
   const requestIdRef = useRef(0);
   const errors = useMemo(() => validate(values), [values]);
   const canCalculate = Object.keys(errors).length === 0;
-  const result = canCalculate && !isCalculating && !apiError && storedResult && storedResult.input.pesoKg === values.pesoKg && storedResult.input.idadeAnos === values.idadeAnos && storedResult.input.idadeMeses === values.idadeMeses ? storedResult : null;
+  const result = currentPcrResult(storedResult, values, isCalculating, apiError);
   const calculationStatus = !apiError && (isCalculating || (canCalculate && !result)) ? "calculating" : result ? "calculated" : "fill";
   const changeValues = (next: CalculationRequest) => {
     requestIdRef.current += 1;
@@ -204,7 +205,7 @@ export function PcrCalculatorApp({ embedded = false }: { embedded?: boolean } = 
     try {
       const response = await calculatePcr(values);
       if (requestIdRef.current === requestId) {
-        if (response.input.pesoKg !== values.pesoKg || response.input.idadeAnos !== values.idadeAnos || response.input.idadeMeses !== values.idadeMeses) throw new Error("Resultado incompatível com os dados informados. Confira os parâmetros.");
+        if (!matchesPcrInput(response.input, values)) throw new Error("Resultado incompatível com os dados informados. Confira os parâmetros.");
         setResult(response);
       }
     } catch (error) {
