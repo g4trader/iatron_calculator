@@ -22,7 +22,11 @@ export async function GET() {
   try {
     const {actor,version}=await current();
     const submission=await prisma.mentoryFormSubmission.findUnique({where:{versionId_userId:{versionId:version.id,userId:actor.id}},select:{answers:true,revision:true,submittedAt:true}});
-    return reply({versionId:version.id,version:version.version,definition:version.definition,submission});
+    const profile=submission?null:await prisma.user.findUnique({where:{id:actor.id},select:{name:true,email:true,whatsapp:true}});
+    const questions=(version.definition as unknown as FormVersion).questions;
+    const defaults:Record<string,string>={};
+    if(profile)for(const key of ['name','email','whatsapp'] as const){const value=profile[key];if(typeof value==='string'&&value.trim()&&questions.some(q=>q.id===key&&q.kind==='text'))defaults[key]=value;}
+    return reply({versionId:version.id,version:version.version,definition:version.definition,submission,defaults});
   } catch(e) {return failure(e);}
 }
 export async function POST(req: NextRequest) {
