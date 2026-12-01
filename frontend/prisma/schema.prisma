@@ -269,6 +269,9 @@ enum SecurityEventType {
 }
 
 model User {
+  mentoryInteractions MentoryStudentInteraction[] @relation("MentoryInteractionStudent")
+  mentoryInteractionsAuthored MentoryStudentInteraction[] @relation("MentoryInteractionAuthor")
+
   mentoryApplications MentoryApplication[]
   mentoryFormSubmissions MentoryFormSubmission[]
   mentoryRoles MentoryRoleGrant[]
@@ -1375,4 +1378,18 @@ model MentoryApplicationContact {
   @@index([applicationId, createdAt])
   @@index([followUpAt])
   @@map("mentory_application_contacts")
+}
+
+model MentoryStudentInteraction {
+  id String @id @default(cuid())
+  userId String
+  actorId String
+  kind String
+  body String
+  createdAt DateTime @default(now())
+  user User @relation("MentoryInteractionStudent", fields: [userId], references: [id], onDelete: Restrict)
+  actor User @relation("MentoryInteractionAuthor", fields: [actorId], references: [id], onDelete: Restrict)
+  @@index([userId, createdAt])
+  @@index([actorId])
+  @@map("mentory_student_interactions")
 }
