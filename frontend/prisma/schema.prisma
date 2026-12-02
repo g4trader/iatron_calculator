@@ -1556,6 +1556,8 @@ model MentoryCommercialReceivable {
 }
 
 model MentoryCommercialReceipt {
+  reconciliation MentoryCommercialReconciliation?
+  reversal MentoryCommercialReversal?
   id String @id @default(cuid())
   receivableId String
   actorId String
@@ -1568,4 +1570,25 @@ model MentoryCommercialReceipt {
   @@index([receivableId, paidAt])
   @@index([paidAt])
   @@map("mentory_commercial_receipts")
+}
+
+model MentoryCommercialReconciliation {
+  receiptId String @id
+  actorId String
+  reference String @unique
+  createdAt DateTime @default(now())
+  receipt MentoryCommercialReceipt @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  @@map("mentory_commercial_reconciliations")
+}
+
+model MentoryCommercialReversal {
+  receiptId String @id
+  actorId String
+  reason String
+  reference String @unique
+  reversedAt DateTime
+  createdAt DateTime @default(now())
+  receipt MentoryCommercialReceipt @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  @@index([reversedAt])
+  @@map("mentory_commercial_reversals")
 }
