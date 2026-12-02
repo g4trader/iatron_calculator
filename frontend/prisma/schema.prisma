@@ -1340,6 +1340,7 @@ model MentoryFormSubmission {
 }
 
 model MentoryApplication {
+  proposals MentoryCommercialProposal[]
   id String @id @default(cuid())
   versionId String
   userId String?
@@ -1498,4 +1499,21 @@ model MentoryCommercialCondition {
   @@id([code, version])
   @@index([productCode, active])
   @@map("mentory_commercial_conditions")
+}
+
+model MentoryCommercialProposal {
+  id String @id @default(cuid())
+  applicationId String
+  actorId String
+  snapshot Json
+  totalCents Int
+  status String @default("DRAFT")
+  validUntil DateTime
+  revision Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  application MentoryApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  @@index([applicationId, createdAt])
+  @@index([status, validUntil])
+  @@map("mentory_commercial_proposals")
 }
