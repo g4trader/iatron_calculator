@@ -14,3 +14,9 @@ Vendas contratadas, recebimentos, saldo a receber, vencidos, ticket médio, evol
 
 ## Pendências de validação
 Preço de tabela, renovação, formas de pagamento, parcelamento, juros, vigência da campanha, descontos excepcionais e regras de cancelamento. Auditar PlanCatalog/PlanPrice e ManualPayment existentes antes de criar entidades redundantes. Nenhuma alteração operacional ou financeira autorizada por este documento.
+
+## Confirmação comercial — 2026-12-02 18:51 UTC
+Usuário confirmou preço de tabela BRL 6000 e lançamento BRL 3600, desconto 40%. Renovação e condições de pagamento continuam indefinidas.
+
+## Auditoria estrutural do catálogo existente
+PlanCatalog possui código enum Plan único; PlanPrice possui unicidade por catálogo e ciclo, sem histórico de ofertas simultâneas. License possui clinicalProduct e relação ManualPayment, mas MentorySubscription não possui vínculo direto com ManualPayment. Portanto preservar catálogo de planos e licenças existente; propor catálogo comercial versionado complementar, com associação explícita aos produtos de acesso, sem reutilizar preço de assinatura como recebimento. Não alterar schema existente até definir integridade dos contratos e migração.
