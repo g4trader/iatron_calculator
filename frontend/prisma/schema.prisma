@@ -1445,6 +1445,7 @@ model MentoryCommercialProduct {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   prices MentoryCommercialPrice[]
+  conditions MentoryCommercialCondition[]
   @@map("mentory_commercial_products")
 }
 
@@ -1471,7 +1472,30 @@ model MentoryCommercialOffer {
   active Boolean @default(false)
   createdAt DateTime @default(now())
   price MentoryCommercialPrice @relation(fields: [productCode, priceVersion], references: [productCode, version], onDelete: Restrict)
+  conditions MentoryCommercialCondition[]
+  @@unique([code, version, productCode])
   @@id([code, version])
   @@index([productCode, priceVersion])
   @@map("mentory_commercial_offers")
+}
+
+model MentoryCommercialCondition {
+  code String
+  version Int
+  productCode String
+  offerCode String?
+  offerVersion Int?
+  method String
+  maxInstallments Int
+  minEntryCents Int @default(0)
+  interestBps Int @default(0)
+  startsAt DateTime @default(now())
+  endsAt DateTime?
+  active Boolean @default(false)
+  createdAt DateTime @default(now())
+  product MentoryCommercialProduct @relation(fields: [productCode], references: [code], onDelete: Restrict)
+  offer MentoryCommercialOffer? @relation(fields: [offerCode, offerVersion, productCode], references: [code, version, productCode], onDelete: Restrict)
+  @@id([code, version])
+  @@index([productCode, active])
+  @@map("mentory_commercial_conditions")
 }
