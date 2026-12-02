@@ -1434,3 +1434,44 @@ model MentoryStudentTaskEvent {
   @@index([taskId, createdAt])
   @@map("mentory_student_task_events")
 }
+
+model MentoryCommercialProduct {
+  code String @id
+  name String
+  description String?
+  accessMonths Int
+  currency String @default("BRL")
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  prices MentoryCommercialPrice[]
+  @@map("mentory_commercial_products")
+}
+
+model MentoryCommercialPrice {
+  productCode String
+  version Int
+  amountCents Int
+  effectiveAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  product MentoryCommercialProduct @relation(fields: [productCode], references: [code], onDelete: Restrict)
+  offers MentoryCommercialOffer[]
+  @@id([productCode, version])
+  @@map("mentory_commercial_prices")
+}
+
+model MentoryCommercialOffer {
+  code String
+  version Int
+  productCode String
+  priceVersion Int
+  amountCents Int
+  startsAt DateTime?
+  endsAt DateTime?
+  active Boolean @default(false)
+  createdAt DateTime @default(now())
+  price MentoryCommercialPrice @relation(fields: [productCode, priceVersion], references: [productCode, version], onDelete: Restrict)
+  @@id([code, version])
+  @@index([productCode, priceVersion])
+  @@map("mentory_commercial_offers")
+}
