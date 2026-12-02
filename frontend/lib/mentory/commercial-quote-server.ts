@@ -1,6 +1,7 @@
 import type {Prisma} from '@prisma/client';
 import {prisma} from '@/lib/prisma';
 import {pageIdentity} from '@/lib/mentory/server';
+import {validateServiceComposition} from './commercial-service-composition';
 import {calculateCommercialQuote} from './commercial-quote';
 export async function simulateCommercialQuote(code:string,version:number,entryCents:number,installments:number){
  const actor=await pageIdentity();if(!actor.admin||!Number.isSafeInteger(version)||version<1)return null;
@@ -13,9 +14,12 @@ async function resolveQuote(tx:Prisma.TransactionClient,code:string,version:numb
  if(c.offer&&(!c.offer.active||c.offer.price.effectiveAt>now||c.offer.startsAt&&c.offer.startsAt>now||c.offer.endsAt&&c.offer.endsAt<=now))return null;
  const price=c.offer?.price??await tx.mentoryCommercialPrice.findFirst({where:{productCode:c.productCode,effectiveAt:{lte:now}},orderBy:{version:'desc'}});
  if(!price)return null;
+ const composition=await tx.mentoryCommercialComposition.findFirst({where:{productCode:c.productCode},orderBy:{version:'desc'},include:{services:true}});
+ const services=validateServiceComposition(composition?.services.map(s=>s.serviceCode));
+ if(!composition||!services)return null;
  const amountCents=c.offer?.amountCents??price.amountCents;
  if(amountCents>price.amountCents)return null;
- try{return {productName:c.product.name,productCode:c.productCode,priceVersion:price.version,listCents:price.amountCents,offerCode:c.offerCode,offerVersion:c.offerVersion,conditionCode:c.code,conditionVersion:c.version,method:c.method,...calculateCommercialQuote({amountCents,entryCents,installments,minEntryCents:c.minEntryCents,maxInstallments:c.maxInstallments,interestBps:c.interestBps})};}catch{return null;}
+ try{return {productName:c.product.name,productCode:c.productCode,compositionVersion:composition.version,services,accessMonths:c.product.accessMonths,currency:c.product.currency,priceVersion:price.version,listCents:price.amountCents,offerCode:c.offerCode,offerVersion:c.offerVersion,conditionCode:c.code,conditionVersion:c.version,method:c.method,...calculateCommercialQuote({amountCents,entryCents,installments,minEntryCents:c.minEntryCents,maxInstallments:c.maxInstallments,interestBps:c.interestBps})};}catch{return null;}
 
 }
 
