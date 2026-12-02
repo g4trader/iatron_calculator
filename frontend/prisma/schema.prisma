@@ -1447,6 +1447,7 @@ model MentoryCommercialProduct {
   updatedAt DateTime @updatedAt
   prices MentoryCommercialPrice[]
   conditions MentoryCommercialCondition[]
+  compositions MentoryCommercialComposition[]
   @@map("mentory_commercial_products")
 }
 
@@ -1593,3 +1594,22 @@ model MentoryCommercialReversal {
   @@map("mentory_commercial_reversals")
 }
 
+
+model MentoryCommercialComposition {
+  productCode String
+  version Int
+  createdAt DateTime @default(now())
+  product MentoryCommercialProduct @relation(fields: [productCode], references: [code], onDelete: Restrict)
+  services MentoryCommercialCompositionService[]
+  @@id([productCode, version])
+  @@map("mentory_commercial_compositions")
+}
+
+model MentoryCommercialCompositionService {
+  productCode String
+  version Int
+  serviceCode String
+  composition MentoryCommercialComposition @relation(fields: [productCode, version], references: [productCode, version], onDelete: Restrict)
+  @@id([productCode, version, serviceCode])
+  @@map("mentory_commercial_composition_services")
+}
