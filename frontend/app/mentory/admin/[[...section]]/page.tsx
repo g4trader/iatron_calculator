@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { notFound, redirect } from 'next/navigation';
+import ExecutiveDashboard from '@/components/mentory/ExecutiveDashboard';
 import Shell from '@/components/mentory/Shell';
 import Admin, { AdminData } from '@/components/mentory/Admin';
 import { pageIdentity, adminData, type Identity } from '@/lib/mentory/server';
@@ -14,6 +15,7 @@ export default async function AdminPage({ params, searchParams }: { params: Prom
   if (!['', 'conteudo', 'alunos', 'assinaturas'].includes(section)) notFound();
   if(!actor.editor && !(actor.enrollmentManager && section === 'alunos')) redirect('/mentory/aprender?access=denied');
   if ((section === 'assinaturas' && !actor.admin) || (section === 'alunos' && !actor.enrollmentManager)) redirect('/mentory/admin');
+  if (!section) return <Shell editor={actor.editor} admin={actor.admin} name={actor.name} email={actor.email}><Suspense fallback={<div className="panel" aria-busy="true">Carregando indicadores…</div>}><ExecutiveDashboard actor={actor}/></Suspense></Shell>;
   const search = await searchParams;
   const filter = { query: (search.q || '').slice(0, 200), status: search.status || '', page: Math.max(1, Math.min(100000, Number.parseInt(search.page || '1', 10) || 1)) };
   return <Shell editor admin={actor.admin} name={actor.name} email={actor.email}><div className="page-heading"><span className="eyebrow">ADMINISTRAÇÃO Ped Expert Mentory</span><h1>{{ '': 'Visão geral', conteudo: 'Gestão de conteúdo', alunos: 'Gestão de usuários', assinaturas: 'Assinaturas' }[section]}</h1><p>Organize a experiência de aprendizagem com segurança.</p></div><Suspense fallback={<div className="panel" aria-busy="true"><p role="status">Carregando dados…</p></div>}><AdminContent actor={actor} filter={filter} section={section}/></Suspense></Shell>;
