@@ -32,3 +32,18 @@ export async function createCommercialProposal(applicationId:string,code:string,
  return proposal.id;
  },{isolationLevel:'Serializable'});}catch(e){if(typeof e==='object'&&e!==null&&'code' in e&&e.code==='P2034')return null;throw e;}
 }
+
+import {canTransitionProposal} from './commercial-proposal-status';
+export async function transitionCommercialProposal(id:string,revision:number,to:string){
+ const actor=await pageIdentity();
+ if(!actor.admin||!Number.isSafeInteger(revision)||revision<0)return false;
+ try{return await prisma.$transaction(async tx=>{
+ const p=await tx.mentoryCommercialProposal.findUnique({where:{id},include:{application:{select:{status:true}}}});
+ if(!p||p.revision!==revision||!canTransitionProposal(p.status,to,p.validUntil,new Date()))return false;
+ if(['SENT','ACCEPTED'].includes(to)&&['REJECTED','WITHDRAWN','ENROLLED'].includes(p.application.status))return false;
+ const changed=await tx.mentoryCommercialProposal.updateMany({where:{id,revision,status:p.status},data:{status:to,revision:{increment:1}}});
+ if(changed.count!==1)return false;
+ await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_PROPOSAL_STATUS_CHANGED',entityId:id,metadata:{from:p.status,to,revision:revision+1}}});
+ return true;
+ },{isolationLevel:'Serializable'});}catch(e){if(typeof e==='object'&&e!==null&&'code' in e&&e.code==='P2034')return false;throw e;}
+}
