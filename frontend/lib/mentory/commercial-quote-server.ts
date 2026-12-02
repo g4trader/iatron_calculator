@@ -1,9 +1,12 @@
+import type {Prisma} from '@prisma/client';
 import {prisma} from '@/lib/prisma';
 import {pageIdentity} from '@/lib/mentory/server';
 import {calculateCommercialQuote} from './commercial-quote';
 export async function simulateCommercialQuote(code:string,version:number,entryCents:number,installments:number){
  const actor=await pageIdentity();if(!actor.admin||!Number.isSafeInteger(version)||version<1)return null;
- return prisma.$transaction(async tx=>{
+ return prisma.$transaction(tx=>resolveQuote(tx,code,version,entryCents,installments),{isolationLevel:'RepeatableRead'});
+}
+async function resolveQuote(tx:Prisma.TransactionClient,code:string,version:number,entryCents:number,installments:number){
  const now=new Date();
  const c=await tx.mentoryCommercialCondition.findUnique({where:{code_version:{code,version}},include:{product:true,offer:{include:{price:true}}}});
  if(!c?.active||!c.product.active||c.startsAt>now||c.endsAt&&c.endsAt<=now)return null;
@@ -13,5 +16,19 @@ export async function simulateCommercialQuote(code:string,version:number,entryCe
  const amountCents=c.offer?.amountCents??price.amountCents;
  if(amountCents>price.amountCents)return null;
  try{return {productName:c.product.name,productCode:c.productCode,priceVersion:price.version,listCents:price.amountCents,offerCode:c.offerCode,offerVersion:c.offerVersion,conditionCode:c.code,conditionVersion:c.version,method:c.method,...calculateCommercialQuote({amountCents,entryCents,installments,minEntryCents:c.minEntryCents,maxInstallments:c.maxInstallments,interestBps:c.interestBps})};}catch{return null;}
- },{isolationLevel:'RepeatableRead'});
+
+}
+
+export async function createCommercialProposal(applicationId:string,code:string,version:number,entryCents:number,installments:number,validUntil:Date){
+ const actor=await pageIdentity();
+ if(!actor.admin||!Number.isSafeInteger(version)||version<1||!Number.isFinite(validUntil.getTime())||validUntil<=new Date())return null;
+ try{return await prisma.$transaction(async tx=>{
+ const application=await tx.mentoryApplication.findUnique({where:{id:applicationId},select:{id:true,status:true}});
+ if(!application||['REJECTED','WITHDRAWN','ENROLLED'].includes(application.status))return null;
+ const quote=await resolveQuote(tx,code,version,entryCents,installments);
+ if(!quote)return null;
+ const proposal=await tx.mentoryCommercialProposal.create({data:{applicationId,actorId:actor.id,snapshot:quote,totalCents:quote.totalCents,validUntil}});
+ await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_PROPOSAL_CREATED',entityId:proposal.id,metadata:{applicationId,totalCents:quote.totalCents}}});
+ return proposal.id;
+ },{isolationLevel:'Serializable'});}catch(e){if(typeof e==='object'&&e!==null&&'code' in e&&e.code==='P2034')return null;throw e;}
 }
