@@ -1539,6 +1539,7 @@ model MentoryCommercialContract {
 }
 
 model MentoryCommercialReceivable {
+  receipts MentoryCommercialReceipt[]
   id String @id @default(cuid())
   contractId String
   sequence Int
@@ -1552,4 +1553,19 @@ model MentoryCommercialReceivable {
   @@unique([contractId, sequence])
   @@index([status, dueAt])
   @@map("mentory_commercial_receivables")
+}
+
+model MentoryCommercialReceipt {
+  id String @id @default(cuid())
+  receivableId String
+  actorId String
+  amountCents Int
+  method String
+  reference String @unique
+  paidAt DateTime
+  createdAt DateTime @default(now())
+  receivable MentoryCommercialReceivable @relation(fields: [receivableId], references: [id], onDelete: Restrict)
+  @@index([receivableId, paidAt])
+  @@index([paidAt])
+  @@map("mentory_commercial_receipts")
 }
