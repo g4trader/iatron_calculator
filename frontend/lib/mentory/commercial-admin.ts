@@ -41,16 +41,18 @@ export async function createCommercialOffer(productCode:string,code:string,amoun
  },{isolationLevel:'Serializable'});}catch(e){if(typeof e==='object'&&e!==null&&'code' in e&&(e.code==='P2002'||e.code==='P2034'))return false;throw e;}
 }
 
-export async function createCommercialCondition(productCode:string,code:string,method:string,maxInstallments:number,minEntryCents:number,interestBps:number){
+export async function createCommercialCondition(productCode:string,code:string,method:string,maxInstallments:number,minEntryCents:number,interestBps:number,offerCode:string|null=null,offerVersion:number|null=null){
  const actor=await pageIdentity();
  if(!actor.admin||!/^[A-Z][A-Z0-9_]{1,39}$/.test(code)||!['PIX','CREDIT_CARD','BOLETO','BANK_TRANSFER'].includes(method)||!Number.isInteger(maxInstallments)||maxInstallments<1||maxInstallments>120||!Number.isSafeInteger(minEntryCents)||minEntryCents<0||minEntryCents>2147483647||!Number.isInteger(interestBps)||interestBps<0||interestBps>10000)return false;
  try{return await prisma.$transaction(async tx=>{
  const product=await tx.mentoryCommercialProduct.findUnique({where:{code:productCode}});
  const previous=await tx.mentoryCommercialCondition.findFirst({where:{code},orderBy:{version:'desc'}});
  if(!product?.active||previous&&previous.productCode!==productCode)return false;
+ if((offerCode===null)!==(offerVersion===null))return false;
+ if(offerCode!==null&&!(await tx.mentoryCommercialOffer.findFirst({where:{code:offerCode,version:offerVersion!,productCode}})))return false;
  const version=(previous?.version??0)+1;
- await tx.mentoryCommercialCondition.create({data:{code,version,productCode,method,maxInstallments,minEntryCents,interestBps,active:false}});
- await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_CONDITION_CREATED',entityId:code,metadata:{version,productCode,method,maxInstallments,minEntryCents,interestBps}}});return true;
+ await tx.mentoryCommercialCondition.create({data:{code,version,productCode,offerCode,offerVersion,method,maxInstallments,minEntryCents,interestBps,active:false}});
+ await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_CONDITION_CREATED',entityId:code,metadata:{version,productCode,offerCode,offerVersion,method,maxInstallments,minEntryCents,interestBps}}});return true;
  },{isolationLevel:'Serializable'});}catch(e){if(typeof e==='object'&&e!==null&&'code' in e&&(e.code==='P2002'||e.code==='P2034'))return false;throw e;}
 }
 export async function deactivateCommercialCondition(code:string,version:number){
@@ -60,4 +62,19 @@ export async function deactivateCommercialCondition(code:string,version:number){
  if(changed.count!==1)return false;
  await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_CONDITION_DEACTIVATED',entityId:code,metadata:{version}}});return true;
  });
+}
+
+export async function activateCommercialCondition(code:string,version:number){
+ const actor=await pageIdentity();if(!actor.admin||!Number.isSafeInteger(version)||version<1)return false;
+ try{return await prisma.$transaction(async tx=>{
+ const condition=await tx.mentoryCommercialCondition.findFirst({where:{code,version},include:{product:true,offer:true}});
+ const now=new Date();
+ if(!condition||condition.active||!condition.product.active||condition.startsAt>now||condition.endsAt&&condition.endsAt<=now||condition.interestBps!==0)return false;
+ if(condition.offer&&(!condition.offer.active||condition.offer.startsAt&&condition.offer.startsAt>now||condition.offer.endsAt&&condition.offer.endsAt<=now))return false;
+ const price=condition.offer?.amountCents??(await tx.mentoryCommercialPrice.findFirst({where:{productCode:condition.productCode,effectiveAt:{lte:now}},orderBy:{version:'desc'}}))?.amountCents;
+ if(price===undefined||condition.minEntryCents>price)return false;
+ await tx.mentoryCommercialCondition.updateMany({where:{code,active:true},data:{active:false}});
+ await tx.mentoryCommercialCondition.update({where:{code_version:{code,version}},data:{active:true}});
+ await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_CONDITION_ACTIVATED',entityId:code,metadata:{version}}});return true;
+ },{isolationLevel:'Serializable'});}catch(e){if(typeof e==='object'&&e!==null&&'code' in e&&e.code==='P2034')return false;throw e;}
 }
