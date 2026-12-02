@@ -269,6 +269,7 @@ enum SecurityEventType {
 }
 
 model User {
+  commercialSubscriptions MentoryCommercialSubscription[]
   mentoryTasks MentoryStudentTask[] @relation("MentoryTaskStudent")
   mentoryTasksCreated MentoryStudentTask[] @relation("MentoryTaskCreator")
   mentoryTasksAssigned MentoryStudentTask[] @relation("MentoryTaskAssignee")
@@ -1521,6 +1522,7 @@ model MentoryCommercialProposal {
 }
 
 model MentoryCommercialContract {
+  commercialSubscription MentoryCommercialSubscription?
   receivables MentoryCommercialReceivable[]
   id String @id @default(cuid())
   proposalId String @unique
@@ -1596,6 +1598,7 @@ model MentoryCommercialReversal {
 
 
 model MentoryCommercialComposition {
+  subscriptions MentoryCommercialSubscription[]
   productCode String
   version Int
   createdAt DateTime @default(now())
@@ -1606,10 +1609,43 @@ model MentoryCommercialComposition {
 }
 
 model MentoryCommercialCompositionService {
+  grants MentoryCommercialServiceGrant[]
   productCode String
   version Int
   serviceCode String
   composition MentoryCommercialComposition @relation(fields: [productCode, version], references: [productCode, version], onDelete: Restrict)
   @@id([productCode, version, serviceCode])
   @@map("mentory_commercial_composition_services")
+}
+
+model MentoryCommercialSubscription {
+  id String @id @default(cuid())
+  userId String
+  contractId String @unique
+  productCode String
+  compositionVersion Int
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt DateTime @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  contract MentoryCommercialContract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  composition MentoryCommercialComposition @relation(fields: [productCode, compositionVersion], references: [productCode, version], onDelete: Restrict)
+  grants MentoryCommercialServiceGrant[]
+  @@unique([id, productCode, compositionVersion])
+  @@index([userId, endsAt])
+  @@map("mentory_commercial_subscriptions")
+}
+model MentoryCommercialServiceGrant {
+  subscriptionId String
+  productCode String
+  compositionVersion Int
+  serviceCode String
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt DateTime @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  subscription MentoryCommercialSubscription @relation(fields: [subscriptionId, productCode, compositionVersion], references: [id, productCode, compositionVersion], onDelete: Restrict)
+  service MentoryCommercialCompositionService @relation(fields: [productCode, compositionVersion, serviceCode], references: [productCode, version, serviceCode], onDelete: Restrict)
+  @@id([subscriptionId, serviceCode])
+  @@map("mentory_commercial_service_grants")
 }
