@@ -1502,6 +1502,7 @@ model MentoryCommercialCondition {
 }
 
 model MentoryCommercialProposal {
+  contract MentoryCommercialContract?
   id String @id @default(cuid())
   applicationId String
   actorId String
@@ -1516,4 +1517,22 @@ model MentoryCommercialProposal {
   @@index([applicationId, createdAt])
   @@index([status, validUntil])
   @@map("mentory_commercial_proposals")
+}
+
+model MentoryCommercialContract {
+  id String @id @default(cuid())
+  proposalId String @unique
+  actorId String
+  snapshot Json
+  totalCents Int
+  currency String @default("BRL")
+  status String @default("FORMALIZED")
+  formalizedAt DateTime @default(now())
+  evidenceReference String
+  revision Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  proposal MentoryCommercialProposal @relation(fields: [proposalId], references: [id], onDelete: Restrict)
+  @@index([status, formalizedAt])
+  @@map("mentory_commercial_contracts")
 }
