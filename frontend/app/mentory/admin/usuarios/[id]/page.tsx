@@ -41,7 +41,7 @@ export default async function StudentProfile({params,searchParams}:{params:Promi
  const assignees=await eligibleTaskAssignees();
  const tasks=await prisma.mentoryStudentTask.findMany({where:{userId:id},orderBy:[{dueAt:"asc"},{id:"asc"}],take:50,include:{assignee:{select:{name:true,email:true}},events:{orderBy:{createdAt:"desc"},take:10,include:{actor:{select:{name:true,email:true}}}}}});
  const delegationLogs=await prisma.mentoryAuditLog.findMany({where:{entityId:{in:tasks.map(t=>t.id)},action:{in:['TASK_DELEGATED','TASK_REASSIGNED']}},orderBy:{timestamp:'desc'},take:500,include:{actor:{select:{name:true,email:true}}}});
- const delegationIds=[...new Set(delegationLogs.flatMap(e=>{const m=e.metadata as {previousAssigneeId?:string;assigneeId?:string}|null;return [m?.previousAssigneeId,m?.assigneeId].filter((x):x is string=>typeof x==='string');}))];
+ const delegationIds=Array.from(new Set(delegationLogs.flatMap(e=>{const m=e.metadata as {previousAssigneeId?:string;assigneeId?:string}|null;return [m?.previousAssigneeId,m?.assigneeId].filter((x):x is string=>typeof x==='string');})));
  const delegationUsers=await prisma.user.findMany({where:{id:{in:delegationIds}},select:{id:true,name:true,email:true}});
  const delegationName=(id:unknown)=>{const u=delegationUsers.find(x=>x.id===id);return u?.name||u?.email||'Administrador não identificado';};
  const taskLabels:Record<string,string>={PENDING:"Pendente",IN_PROGRESS:"Em andamento",COMPLETED:"Concluída",CANCELLED:"Cancelada",ONBOARDING:"Onboarding",FOLLOW_UP:"Acompanhamento",RENEWAL:"Renovação",SUPPORT:"Suporte",ENGAGEMENT:"Engajamento",LOW:"Baixa",NORMAL:"Normal",HIGH:"Alta",URGENT:"Urgente"};
