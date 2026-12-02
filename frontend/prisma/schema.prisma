@@ -1520,6 +1520,7 @@ model MentoryCommercialProposal {
 }
 
 model MentoryCommercialContract {
+  receivables MentoryCommercialReceivable[]
   id String @id @default(cuid())
   proposalId String @unique
   actorId String
@@ -1535,4 +1536,20 @@ model MentoryCommercialContract {
   proposal MentoryCommercialProposal @relation(fields: [proposalId], references: [id], onDelete: Restrict)
   @@index([status, formalizedAt])
   @@map("mentory_commercial_contracts")
+}
+
+model MentoryCommercialReceivable {
+  id String @id @default(cuid())
+  contractId String
+  sequence Int
+  amountCents Int
+  dueAt DateTime
+  status String @default("OPEN")
+  revision Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  contract MentoryCommercialContract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  @@unique([contractId, sequence])
+  @@index([status, dueAt])
+  @@map("mentory_commercial_receivables")
 }
