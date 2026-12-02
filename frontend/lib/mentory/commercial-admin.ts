@@ -40,3 +40,24 @@ export async function createCommercialOffer(productCode:string,code:string,amoun
  await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_OFFER_CREATED',entityId:code,metadata:{version,productCode,priceVersion:price.version,amountCents,endsAt:endsAt?.toISOString()??null}}});return true;
  },{isolationLevel:'Serializable'});}catch(e){if(typeof e==='object'&&e!==null&&'code' in e&&(e.code==='P2002'||e.code==='P2034'))return false;throw e;}
 }
+
+export async function createCommercialCondition(productCode:string,code:string,method:string,maxInstallments:number,minEntryCents:number,interestBps:number){
+ const actor=await pageIdentity();
+ if(!actor.admin||!/^[A-Z][A-Z0-9_]{1,39}$/.test(code)||!['PIX','CREDIT_CARD','BOLETO','BANK_TRANSFER'].includes(method)||!Number.isInteger(maxInstallments)||maxInstallments<1||maxInstallments>120||!Number.isSafeInteger(minEntryCents)||minEntryCents<0||minEntryCents>2147483647||!Number.isInteger(interestBps)||interestBps<0||interestBps>10000)return false;
+ try{return await prisma.$transaction(async tx=>{
+ const product=await tx.mentoryCommercialProduct.findUnique({where:{code:productCode}});
+ const previous=await tx.mentoryCommercialCondition.findFirst({where:{code},orderBy:{version:'desc'}});
+ if(!product?.active||previous&&previous.productCode!==productCode)return false;
+ const version=(previous?.version??0)+1;
+ await tx.mentoryCommercialCondition.create({data:{code,version,productCode,method,maxInstallments,minEntryCents,interestBps,active:false}});
+ await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_CONDITION_CREATED',entityId:code,metadata:{version,productCode,method,maxInstallments,minEntryCents,interestBps}}});return true;
+ },{isolationLevel:'Serializable'});}catch(e){if(typeof e==='object'&&e!==null&&'code' in e&&(e.code==='P2002'||e.code==='P2034'))return false;throw e;}
+}
+export async function deactivateCommercialCondition(code:string,version:number){
+ const actor=await pageIdentity();if(!actor.admin||!Number.isSafeInteger(version)||version<1)return false;
+ return prisma.$transaction(async tx=>{
+ const changed=await tx.mentoryCommercialCondition.updateMany({where:{code,version,active:true},data:{active:false}});
+ if(changed.count!==1)return false;
+ await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_CONDITION_DEACTIVATED',entityId:code,metadata:{version}}});return true;
+ });
+}
