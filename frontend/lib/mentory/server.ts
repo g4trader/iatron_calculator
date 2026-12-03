@@ -6,6 +6,7 @@ import { auth } from '@/auth';
 import { validateCurrentUserSession } from '@/lib/session-control';
 import { prisma } from '@/lib/prisma';
 import { activeAccess, MentoryError } from './domain';
+import { hasCommercialEntitlement } from './commercial-entitlements';
 
 // Deduplicate within one RSC request only. Every navigation rechecks revocation
 // and current role grants; no cross-request cache of authorization or contracts.
@@ -34,6 +35,7 @@ export async function subscriptionFor(userId: string) {
   return prisma.mentorySubscription.findFirst({ where: { userId }, orderBy: { expiresAt: 'desc' } });
 }
 export async function premium(actor: Identity) {
+  if (await hasCommercialEntitlement(actor.id, 'MENTORY')) return;
   if (!actor.student) throw new MentoryError(403, 'Sua conta ainda não possui matrícula Ped Expert Mentory.');
   const enrollment = await prisma.mentoryEnrollment.findFirst({ where: { userId: actor.id, status: 'ACTIVE', subscription: { status: 'ACTIVE', startedAt: { lte: new Date() }, expiresAt: { gt: new Date() } } }, include: { subscription: true } });
   if (!enrollment || !activeAccess(enrollment.subscription)) throw new MentoryError(403, 'Acesso indisponível ou expirado. Consulte sua assinatura para renovar.');
