@@ -17,9 +17,11 @@ async function resolveQuote(tx:Prisma.TransactionClient,code:string,version:numb
  const composition=await tx.mentoryCommercialComposition.findFirst({where:{productCode:c.productCode},orderBy:{version:'desc'},include:{services:true}});
  const services=validateServiceComposition(composition?.services.map(s=>s.serviceCode));
  if(!composition||!services)return null;
+ const serviceTerms=composition.services.map(s=>({serviceCode:s.serviceCode,durationMode:s.durationMode,durationMonths:s.durationMode==='FOLLOW_PRODUCT'?c.product.accessMonths:s.durationMonths}));
+ if(serviceTerms.some(s=>!['FOLLOW_PRODUCT','FIXED_MONTHS'].includes(s.durationMode)||s.durationMonths===null||!Number.isInteger(s.durationMonths)||s.durationMonths<1||s.durationMonths>120))return null;
  const amountCents=c.offer?.amountCents??price.amountCents;
  if(amountCents>price.amountCents)return null;
- try{return {productName:c.product.name,productCode:c.productCode,compositionVersion:composition.version,services,accessMonths:c.product.accessMonths,currency:c.product.currency,priceVersion:price.version,listCents:price.amountCents,offerCode:c.offerCode,offerVersion:c.offerVersion,conditionCode:c.code,conditionVersion:c.version,method:c.method,...calculateCommercialQuote({amountCents,entryCents,installments,minEntryCents:c.minEntryCents,maxInstallments:c.maxInstallments,interestBps:c.interestBps})};}catch{return null;}
+ try{return {productName:c.product.name,productCode:c.productCode,compositionVersion:composition.version,services,serviceTerms,accessMonths:c.product.accessMonths,currency:c.product.currency,priceVersion:price.version,listCents:price.amountCents,offerCode:c.offerCode,offerVersion:c.offerVersion,conditionCode:c.code,conditionVersion:c.version,method:c.method,...calculateCommercialQuote({amountCents,entryCents,installments,minEntryCents:c.minEntryCents,maxInstallments:c.maxInstallments,interestBps:c.interestBps})};}catch{return null;}
 
 }
 
