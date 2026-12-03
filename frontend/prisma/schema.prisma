@@ -1630,7 +1630,7 @@ model MentoryCommercialSubscription {
   renewalOfId String? @unique
   renewalOf MentoryCommercialSubscription? @relation("SubscriptionRenewal", fields: [renewalOfId], references: [id], onDelete: Restrict)
   successor MentoryCommercialSubscription? @relation("SubscriptionRenewal")
-  renewalProposals MentoryCommercialProposal[]
+  renewalProposals MentoryCommercialProposal[] @relation("RenewalProposals")
   id String @id @default(cuid())
   userId String
   contractId String @unique
