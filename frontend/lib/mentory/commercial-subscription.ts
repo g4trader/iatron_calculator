@@ -15,7 +15,7 @@ export async function activateCommercialSubscription(contractId:string,userId:st
  const user=await tx.user.findUnique({where:{id:userId},select:{email:true,emailVerified:true}});
  if(!user?.emailVerified||!user.email)return null;
  const p=contract.proposal;
- if(p.customerId?p.customerId!==userId:!p.application||user.email.trim().toLowerCase()!==p.application.email.trim().toLowerCase())return null;
+ if(p.customerId?p.customerId!==userId:!p.application||(p.application.userId!==null&&p.application.userId!==userId)||user.email.trim().toLowerCase()!==p.application.email.trim().toLowerCase())return null;
  const s=contract.snapshot;
  if(!s||typeof s!=='object'||Array.isArray(s)||typeof s.productCode!=='string'||typeof s.compositionVersion!=='number'||!Number.isSafeInteger(s.compositionVersion)||s.compositionVersion<1||typeof s.accessMonths!=='number'||!Number.isSafeInteger(s.accessMonths)||s.accessMonths<1||s.accessMonths>120)return null;
  const services=validateServiceComposition(s.services);
