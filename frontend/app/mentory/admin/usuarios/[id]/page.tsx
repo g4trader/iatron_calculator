@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {hasCommercialEntitlement} from '@/lib/mentory/commercial-entitlements';
 import {createStudentTask,transitionStudentTask,eligibleTaskAssignees,reassignStudentTask} from '@/lib/mentory/tasks';
 import {taskStatuses,canTransitionTask} from '@/lib/mentory/task-status';
 import type {Question} from '@/lib/mentory/form-engine';
@@ -51,7 +52,7 @@ export default async function StudentProfile({params,searchParams}:{params:Promi
  const commercialSubscriptions=await prisma.mentoryCommercialSubscription.findMany({where:{userId:id},orderBy:{createdAt:'desc'},take:50,include:{grants:true,contract:{select:{status:true,totalCents:true,currency:true}}}});
  const now=Date.now();
  const grantActive=(s:typeof commercialSubscriptions[number],g:typeof commercialSubscriptions[number]['grants'][number])=>s.contract.status==='FORMALIZED'&&!s.revokedAt&&s.startsAt.getTime()<=now&&!g.revokedAt&&g.startsAt.getTime()<=now&&g.endsAt.getTime()>now;
- const whatsappEligible=commercialSubscriptions.some(s=>s.grants.some(g=>g.serviceCode==='WHATSAPP_CLOSED'&&grantActive(s,g)));
+ const whatsappEligible=await hasCommercialEntitlement(id,'WHATSAPP_CLOSED');
  const serviceLabels:Record<string,string>={MENTORY:'Mentoria',PCR:'Folha PCR',WHATSAPP_CLOSED:'WhatsApp fechado'};
  const active=contracts.filter(s=>s.status==='ACTIVE'&&s.startedAt.getTime()<=now&&s.expiresAt.getTime()>now);
  const nextExpiry=active.length?Math.min(...active.map(s=>s.expiresAt.getTime())):null;
