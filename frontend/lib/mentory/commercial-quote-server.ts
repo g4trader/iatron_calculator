@@ -25,16 +25,18 @@ async function resolveQuote(tx:Prisma.TransactionClient,code:string,version:numb
 
 }
 
-export async function createCommercialProposal(applicationId:string,code:string,version:number,entryCents:number,installments:number,validUntil:Date){
+export async function createCommercialProposal(applicationId:string|null,code:string,version:number,entryCents:number,installments:number,validUntil:Date,customerId:string|null=null){
  const actor=await pageIdentity();
  if(!actor.admin||!Number.isSafeInteger(version)||version<1||!Number.isFinite(validUntil.getTime())||validUntil<=new Date())return null;
  try{return await prisma.$transaction(async tx=>{
- const application=await tx.mentoryApplication.findUnique({where:{id:applicationId},select:{id:true,status:true}});
- if(!application||['REJECTED','WITHDRAWN','ENROLLED'].includes(application.status))return null;
+ if(Boolean(applicationId)===Boolean(customerId))return null;
+ const application=applicationId?await tx.mentoryApplication.findUnique({where:{id:applicationId},select:{id:true,status:true}}):null;
+ if(applicationId&&(!application||['REJECTED','WITHDRAWN','ENROLLED'].includes(application.status)))return null;
+ if(customerId&&!await tx.user.findUnique({where:{id:customerId},select:{id:true}}))return null;
  const quote=await resolveQuote(tx,code,version,entryCents,installments);
  if(!quote)return null;
- const proposal=await tx.mentoryCommercialProposal.create({data:{applicationId,actorId:actor.id,snapshot:quote,totalCents:quote.totalCents,validUntil}});
- await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_PROPOSAL_CREATED',entityId:proposal.id,metadata:{applicationId,totalCents:quote.totalCents}}});
+ const proposal=await tx.mentoryCommercialProposal.create({data:{applicationId,customerId,actorId:actor.id,snapshot:quote,totalCents:quote.totalCents,validUntil}});
+ await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_PROPOSAL_CREATED',entityId:proposal.id,metadata:{applicationId,customerId,totalCents:quote.totalCents}}});
  return proposal.id;
  },{isolationLevel:'Serializable'});}catch(e){if(typeof e==='object'&&e!==null&&'code' in e&&e.code==='P2034')return null;throw e;}
 }
@@ -46,7 +48,7 @@ export async function transitionCommercialProposal(id:string,revision:number,to:
  try{return await prisma.$transaction(async tx=>{
  const p=await tx.mentoryCommercialProposal.findUnique({where:{id},include:{application:{select:{status:true}}}});
  if(!p||p.revision!==revision||!canTransitionProposal(p.status,to,p.validUntil,new Date()))return false;
- if(['SENT','ACCEPTED'].includes(to)&&['REJECTED','WITHDRAWN','ENROLLED'].includes(p.application.status))return false;
+ if(['SENT','ACCEPTED'].includes(to)&&p.application&&['REJECTED','WITHDRAWN','ENROLLED'].includes(p.application.status))return false;
  const changed=await tx.mentoryCommercialProposal.updateMany({where:{id,revision,status:p.status},data:{status:to,revision:{increment:1}}});
  if(changed.count!==1)return false;
  await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_PROPOSAL_STATUS_CHANGED',entityId:id,metadata:{from:p.status,to,revision:revision+1}}});
