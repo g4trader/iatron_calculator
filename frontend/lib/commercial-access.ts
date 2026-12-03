@@ -291,6 +291,8 @@ export async function getCommercialEntitlement(userId: string): Promise<Commerci
 export async function requirePremiumAccess(userId: string, feature: CommercialFeature) {
   if (feature === "calculator_pcr") {
     const now = new Date();
+    const grant = await prisma.mentoryCommercialServiceGrant.findFirst({where:{serviceCode:"PCR",startsAt:{lte:now},endsAt:{gt:now},revokedAt:null,subscription:{userId,startsAt:{lte:now},revokedAt:null,contract:{status:"FORMALIZED"}}},orderBy:{endsAt:"desc"},select:{endsAt:true}});
+    if(grant) return {...emptyEntitlement(),hasAccess:true,blockReason:null,accountType:"INDIVIDUAL" as const,plan:"PROFESSIONAL" as const,status:SubscriptionStatus.ACTIVE,currentPeriodEnd:grant.endsAt,licenseStatus:LicenseStatus.ACTIVE,seatsPurchased:1,seatsUsed:1};
     const licenses = await prisma.license.findMany({where:{userId,clinicalProduct:"pcr",status:LicenseStatus.ACTIVE,organizationId:null,subscriptionId:null}});
     const license = licenses.find(l=>isProductLicenseValid(l,"pcr",now));
     if(license) return {...emptyEntitlement(),hasAccess:true,blockReason:null,accountType:"INDIVIDUAL" as const,plan:"PROFESSIONAL" as const,status:SubscriptionStatus.ACTIVE,currentPeriodEnd:license.endsAt,licenseStatus:LicenseStatus.ACTIVE,seatsPurchased:1,seatsUsed:1};
