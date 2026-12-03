@@ -269,6 +269,7 @@ enum SecurityEventType {
 }
 
 model User {
+  commercialProposals MentoryCommercialProposal[]
   commercialSubscriptions MentoryCommercialSubscription[]
   mentoryTasks MentoryStudentTask[] @relation("MentoryTaskStudent")
   mentoryTasksCreated MentoryStudentTask[] @relation("MentoryTaskCreator")
@@ -1506,7 +1507,9 @@ model MentoryCommercialCondition {
 model MentoryCommercialProposal {
   contract MentoryCommercialContract?
   id String @id @default(cuid())
-  applicationId String
+  applicationId String?
+  customerId String?
+  customer User? @relation(fields: [customerId], references: [id], onDelete: Restrict)
   actorId String
   snapshot Json
   totalCents Int
@@ -1515,7 +1518,8 @@ model MentoryCommercialProposal {
   revision Int @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  application MentoryApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  application MentoryApplication? @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  @@index([customerId, createdAt])
   @@index([applicationId, createdAt])
   @@index([status, validUntil])
   @@map("mentory_commercial_proposals")
