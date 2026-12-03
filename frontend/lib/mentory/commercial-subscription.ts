@@ -3,9 +3,7 @@ import {prisma} from '@/lib/prisma';
 import {pageIdentity} from '@/lib/mentory/server';
 import {validateServiceComposition,type CommercialService} from './commercial-service-composition';
 
-function addMonths(start:Date,months:number){
- const end=new Date(start);const day=end.getUTCDate();end.setUTCDate(1);end.setUTCMonth(end.getUTCMonth()+months);const last=new Date(end);last.setUTCMonth(last.getUTCMonth()+1,0);end.setUTCDate(Math.min(day,last.getUTCDate()));return end;
-}
+import {renewalPeriod} from './commercial-renewal-period';
 export async function activateCommercialSubscription(contractId:string,userId:string,confirmed:boolean){
  const actor=await pageIdentity();
  if(!actor.admin||!confirmed)return null;
@@ -23,18 +21,29 @@ export async function activateCommercialSubscription(contractId:string,userId:st
  const stored=validateServiceComposition(composition?.services.map(x=>x.serviceCode));
  if(!services||!stored||services.join(',')!==stored.join(','))return null;
  if(!composition||!Array.isArray(s.serviceTerms)||s.serviceTerms.length!==services.length)return null;
- const start=new Date();
+ const now=new Date();
+ const previous=p.renewalOfId?await tx.mentoryCommercialSubscription.findFirst({where:{id:p.renewalOfId,userId,productCode:s.productCode,revokedAt:null,successor:null,contract:{status:'FORMALIZED'}},include:{grants:true}}):null;
+ if(p.renewalOfId&&(!previous||s.productCode!=='MENTORY'||p.customerId!==userId))return null;
+ // Until changed compositions and revoked benefits have an approved renewal policy, fail closed.
+ if(previous&&(previous.grants.some(g=>g.revokedAt!==null)||previous.grants.map(g=>g.serviceCode).sort().join(',')!==[...services].sort().join(',')))return null;
+ const period=renewalPeriod(now,previous?.endsAt??null,s.accessMonths);
+ if(!period)return null;
  const grants=[];
  for(const term of composition.services){
  const months=term.durationMode==='FOLLOW_PRODUCT'?s.accessMonths:term.durationMode==='FIXED_MONTHS'?term.durationMonths:null;
  if(months===null||!Number.isInteger(months)||months<1||months>120)return null;
  const matching=s.serviceTerms.filter(t=>t&&typeof t==='object'&&!Array.isArray(t)&&t.serviceCode===term.serviceCode&&t.durationMode===term.durationMode&&t.durationMonths===months);
  if(matching.length!==1)return null;
- grants.push({serviceCode:term.serviceCode,productCode:s.productCode,compositionVersion:s.compositionVersion,startsAt:start,endsAt:addMonths(start,months)});
+ const prior=previous?.grants.find(g=>g.serviceCode===term.serviceCode);
+ const benefit=renewalPeriod(now,prior?.endsAt??null,months);
+ if(!benefit)return null;
+ // Reject mismatched start dates until independent renewal timing is approved.
+ if(benefit.startsAt.getTime()!==period.startsAt.getTime())return null;
+ grants.push({serviceCode:term.serviceCode,productCode:s.productCode,compositionVersion:s.compositionVersion,...benefit});
  }
- const subscription=await tx.mentoryCommercialSubscription.create({data:{userId,contractId,productCode:s.productCode,compositionVersion:s.compositionVersion,startsAt:start,endsAt:addMonths(start,s.accessMonths)}});
+ const subscription=await tx.mentoryCommercialSubscription.create({data:{userId,contractId,productCode:s.productCode,compositionVersion:s.compositionVersion,renewalOfId:p.renewalOfId,...period}});
  await tx.mentoryCommercialServiceGrant.createMany({data:grants.map(g=>({...g,subscriptionId:subscription.id}))});
- await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_SUBSCRIPTION_ACTIVATED',entityId:subscription.id,metadata:{contractId,userId,services,compositionVersion:s.compositionVersion}}});
+ await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:previous?'COMMERCIAL_SUBSCRIPTION_RENEWED':'COMMERCIAL_SUBSCRIPTION_ACTIVATED',entityId:subscription.id,metadata:{contractId,userId,services,compositionVersion:s.compositionVersion,renewalOfId:p.renewalOfId}}});
  return subscription.id;
  },{isolationLevel:'Serializable'});}catch(e){if(typeof e==='object'&&e!==null&&'code' in e&&['P2002','P2034'].includes(String(e.code)))return null;throw e;}
 }
