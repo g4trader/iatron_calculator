@@ -1505,6 +1505,8 @@ model MentoryCommercialCondition {
 }
 
 model MentoryCommercialProposal {
+  renewalOfId String?
+  renewalOf MentoryCommercialSubscription? @relation("RenewalProposals", fields: [renewalOfId], references: [id], onDelete: Restrict)
   contract MentoryCommercialContract?
   id String @id @default(cuid())
   applicationId String?
@@ -1625,6 +1627,10 @@ model MentoryCommercialCompositionService {
 }
 
 model MentoryCommercialSubscription {
+  renewalOfId String? @unique
+  renewalOf MentoryCommercialSubscription? @relation("SubscriptionRenewal", fields: [renewalOfId], references: [id], onDelete: Restrict)
+  successor MentoryCommercialSubscription? @relation("SubscriptionRenewal")
+  renewalProposals MentoryCommercialProposal[]
   id String @id @default(cuid())
   userId String
   contractId String @unique
