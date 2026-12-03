@@ -8,7 +8,7 @@ export async function formalizeCommercialContract(proposalId:string,revision:num
  if(!actor.admin||!confirmed||!Number.isSafeInteger(revision)||revision<0||evidence.length<3||evidence.length>500)return null;
  try{return await prisma.$transaction(async tx=>{
  const proposal=await tx.mentoryCommercialProposal.findUnique({where:{id:proposalId},include:{contract:true,application:{select:{status:true}}}});
- if(!proposal||proposal.status!=='ACCEPTED'||proposal.revision!==revision||proposal.contract||['REJECTED','WITHDRAWN'].includes(proposal.application.status))return null;
+ if(!proposal||proposal.status!=='ACCEPTED'||proposal.revision!==revision||proposal.contract||(proposal.application&&['REJECTED','WITHDRAWN'].includes(proposal.application.status)))return null;
  const snapshot=proposal.snapshot;
  if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot)||snapshot.totalCents!==proposal.totalCents||proposal.totalCents<=0)return null;
  const receivables=buildReceivables(snapshot,proposal.totalCents,dueDates);
