@@ -25,7 +25,7 @@ async function resolveQuote(tx:Prisma.TransactionClient,code:string,version:numb
 
 }
 
-export async function createCommercialProposal(applicationId:string|null,code:string,version:number,entryCents:number,installments:number,validUntil:Date,customerId:string|null=null){
+export async function createCommercialProposal(applicationId:string|null,code:string,version:number,entryCents:number,installments:number,validUntil:Date,customerId:string|null=null,renewalOfId:string|null=null){
  const actor=await pageIdentity();
  if(!actor.admin||!Number.isSafeInteger(version)||version<1||!Number.isFinite(validUntil.getTime())||validUntil<=new Date())return null;
  try{return await prisma.$transaction(async tx=>{
@@ -35,8 +35,13 @@ export async function createCommercialProposal(applicationId:string|null,code:st
  if(customerId&&!await tx.user.findUnique({where:{id:customerId},select:{id:true}}))return null;
  const quote=await resolveQuote(tx,code,version,entryCents,installments);
  if(!quote)return null;
- const proposal=await tx.mentoryCommercialProposal.create({data:{applicationId,customerId,actorId:actor.id,snapshot:quote,totalCents:quote.totalCents,validUntil}});
- await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_PROPOSAL_CREATED',entityId:proposal.id,metadata:{applicationId,customerId,totalCents:quote.totalCents}}});
+ if(renewalOfId){
+ if(!customerId||applicationId||quote.productCode!=='MENTORY')return null;
+ const previous=await tx.mentoryCommercialSubscription.findFirst({where:{id:renewalOfId,userId:customerId,productCode:quote.productCode,revokedAt:null,successor:null,contract:{status:'FORMALIZED'}},select:{id:true}});
+ if(!previous)return null;
+ }
+ const proposal=await tx.mentoryCommercialProposal.create({data:{applicationId,customerId,renewalOfId,actorId:actor.id,snapshot:quote,totalCents:quote.totalCents,validUntil}});
+ await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_PROPOSAL_CREATED',entityId:proposal.id,metadata:{applicationId,customerId,renewalOfId,totalCents:quote.totalCents}}});
  return proposal.id;
  },{isolationLevel:'Serializable'});}catch(e){if(typeof e==='object'&&e!==null&&'code' in e&&e.code==='P2034')return null;throw e;}
 }
