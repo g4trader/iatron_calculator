@@ -1609,6 +1609,8 @@ model MentoryCommercialComposition {
 }
 
 model MentoryCommercialCompositionService {
+  durationMode String @default("UNCONFIGURED")
+  durationMonths Int?
   grants MentoryCommercialServiceGrant[]
   productCode String
   version Int
