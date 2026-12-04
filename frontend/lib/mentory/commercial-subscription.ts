@@ -35,10 +35,9 @@ export async function activateCommercialSubscription(contractId:string,userId:st
  const matching=s.serviceTerms.filter(t=>t&&typeof t==='object'&&!Array.isArray(t)&&t.serviceCode===term.serviceCode&&t.durationMode===term.durationMode&&t.durationMonths===months);
  if(matching.length!==1)return null;
  const prior=previous?.grants.find(g=>g.serviceCode===term.serviceCode);
- const benefit=renewalPeriod(now,prior?.endsAt??null,months);
+ const benefit=renewalPeriod(period.startsAt,prior?.endsAt??null,months);
  if(!benefit)return null;
- // Reject mismatched start dates until independent renewal timing is approved.
- if(benefit.startsAt.getTime()!==period.startsAt.getTime())return null;
+ // Each benefit extends independently, never before the new subscription begins.
  grants.push({serviceCode:term.serviceCode,productCode:s.productCode,compositionVersion:s.compositionVersion,...benefit});
  }
  const subscription=await tx.mentoryCommercialSubscription.create({data:{userId,contractId,productCode:s.productCode,compositionVersion:s.compositionVersion,renewalOfId:p.renewalOfId,...period}});
