@@ -35,6 +35,7 @@ export async function createCommercialProposal(applicationId:string|null,code:st
  if(customerId&&!await tx.user.findUnique({where:{id:customerId},select:{id:true}}))return null;
  const quote=await resolveQuote(tx,code,version,entryCents,installments);
  if(!quote)return null;
+ if((quote.offerCode==='MENTORY_RENEWAL')!==Boolean(renewalOfId))return null;
  if(renewalOfId){
  if(!customerId||applicationId||quote.productCode!=='MENTORY')return null;
  const previous=await tx.mentoryCommercialSubscription.findFirst({where:{id:renewalOfId,userId:customerId,productCode:quote.productCode,revokedAt:null,successor:null,contract:{status:'FORMALIZED'}},select:{id:true}});
