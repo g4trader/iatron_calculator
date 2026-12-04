@@ -12,10 +12,10 @@ export default async function Simulator({searchParams}:{searchParams:Promise<{co
  const renewal=q.renewal?await prisma.mentoryCommercialSubscription.findFirst({where:{id:q.renewal,productCode:'MENTORY',revokedAt:null,successor:null,contract:{status:'FORMALIZED'}},include:{user:{select:{id:true,name:true,email:true}}}}):null;
  if(q.renewal&&!renewal)redirect('/mentory/admin/comercial/simulador?saved=no');
  const conditions=await prisma.mentoryCommercialCondition.findMany({where:{active:true,interestBps:0,startsAt:{lte:now},OR:[{endsAt:null},{endsAt:{gt:now}}],product:{active:true}},include:{product:true,offer:true},orderBy:[{code:'asc'},{version:'desc'}]});
- const eligible=conditions.filter(c=>(!renewal||c.productCode===renewal.productCode)&&(!c.offer||(c.offer.active&&(!c.offer.startsAt||c.offer.startsAt<=now)&&(!c.offer.endsAt||c.offer.endsAt>now))));
+ const eligible=conditions.filter(c=>(renewal?c.productCode===renewal.productCode&&c.offerCode==='MENTORY_RENEWAL':c.offerCode!=='MENTORY_RENEWAL')&&(!c.offer||(c.offer.active&&(!c.offer.startsAt||c.offer.startsAt<=now)&&(!c.offer.endsAt||c.offer.endsAt>now))));
  const [code,version]=String(q.condition??'').split(':');
  const raw=String(q.entry??'').trim().replace(',','.');
- const quote=q.condition&&/^\d{1,8}(\.\d{1,2})?$/.test(raw)&&/^\d{1,3}$/.test(q.installments??'')?await simulateCommercialQuote(code,Number(version),Math.round(Number(raw)*100),Number(q.installments)):null;
+ const quote=eligible.some(c=>c.code===code&&c.version===Number(version))&&q.condition&&/^\d{1,8}(\.\d{1,2})?$/.test(raw)&&/^\d{1,3}$/.test(q.installments??'')?await simulateCommercialQuote(code,Number(version),Math.round(Number(raw)*100),Number(q.installments)):null;
  const applications=await prisma.mentoryApplication.findMany({where:{status:{notIn:['REJECTED','WITHDRAWN','ENROLLED']}},select:{id:true,email:true},orderBy:{createdAt:'desc'},take:100});
  const customerSearch=(q.customerSearch??'').trim().slice(0,150);
  const customers=customerSearch.length>=2?await prisma.user.findMany({where:{email:{contains:customerSearch,mode:'insensitive'}},select:{id:true,email:true,name:true},orderBy:{email:'asc'},take:50}):[];
