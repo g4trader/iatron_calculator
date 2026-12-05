@@ -48,6 +48,10 @@ async function run(req: NextRequest, context: { params: Promise<{ path?: string[
       const result=await prisma.$transaction(async tx=>{
         const user=await tx.user.findFirst({where:{email:{equals:email,mode:'insensitive'}},select:{id:true,emailVerified:true,folhaPcrBenefitUntil:true,commercialStage:true,commercialPaymentReference:true}});
         if(!user)throw new MentoryError(404,'O aluno precisa criar sua conta Pediatron antes da liberação.');
+        if(type==='commercial'){
+          const legacyPaid=body.renew===true?await tx.mentorySubscription.findFirst({where:{userId:user.id,status:'ACTIVE',expiresAt:{gt:new Date()},priceCents:{gt:0},renewalTermsVersion:{startsWith:'manual-commercial-'}},select:{id:true}}):null;
+          if(!legacyPaid)throw new MentoryError(409,'Utilize Gestão Comercial > Simulador para contratar ou converter o acesso experimental.');
+        }
         if(type==='commercial'&&!user.emailVerified)throw new MentoryError(409,'O aluno precisa confirmar o e-mail antes da aprovação do pagamento.');
         if(type==='commercial'){
           const proofId='mentory_payment_'+createHash('sha256').update(user.id).digest('hex');
