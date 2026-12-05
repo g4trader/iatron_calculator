@@ -1,3 +1,4 @@
+import {allowsLegacyCommercialAccess} from '@/lib/mentory/commercial-legacy-policy';
 import { startHlsImport, listDriveVideos } from '@/lib/mentory/hls-jobs';
 import { readHlsObject } from '@/lib/mentory/hls';
 import { beginMediaUpload, finishMediaUpload, readCaptions } from '@/lib/mentory/gcs-video';
@@ -50,7 +51,7 @@ async function run(req: NextRequest, context: { params: Promise<{ path?: string[
         if(!user)throw new MentoryError(404,'O aluno precisa criar sua conta Pediatron antes da liberação.');
         if(type==='commercial'){
           const legacyPaid=body.renew===true?await tx.mentorySubscription.findFirst({where:{userId:user.id,status:'ACTIVE',expiresAt:{gt:new Date()},priceCents:{gt:0},renewalTermsVersion:{startsWith:'manual-commercial-'}},select:{id:true}}):null;
-          if(!legacyPaid)throw new MentoryError(409,'Utilize Gestão Comercial > Simulador para contratar ou converter o acesso experimental.');
+          if(!allowsLegacyCommercialAccess(body.renew,Boolean(legacyPaid)))throw new MentoryError(409,'Utilize Gestão Comercial > Simulador para contratar ou converter o acesso experimental.');
         }
         if(type==='commercial'&&!user.emailVerified)throw new MentoryError(409,'O aluno precisa confirmar o e-mail antes da aprovação do pagamento.');
         if(type==='commercial'){
