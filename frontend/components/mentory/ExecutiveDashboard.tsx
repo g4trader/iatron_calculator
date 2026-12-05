@@ -8,14 +8,17 @@ import styles from './ExecutiveDashboard.module.css';
 export default async function ExecutiveDashboard({actor}:{actor:Identity}){
  const now=new Date(), horizon=new Date(now.getTime()+30*86400000);
  const active={status:'ACTIVE' as const,subscription:{status:'ACTIVE' as const,startedAt:{lte:now},expiresAt:{gt:now}}};
+ const commercialActive={serviceCode:'MENTORY',revokedAt:null,startsAt:{lte:now},endsAt:{gt:now},subscription:{revokedAt:null,startsAt:{lte:now},contract:{status:'FORMALIZED' as const}}};
+ const legacyActive={mentoryRoles:{some:{role:'mentory_student'}},mentoryEnrollments:{some:active}};
+ const newActive={commercialSubscriptions:{some:{grants:{some:commercialActive}}}};
  const open={status:{in:['PENDING','IN_PROGRESS']}}; // Open operational tasks only.
  const [modules,lessons,published]=await Promise.all([prisma.mentoryModule.count(),prisma.mentoryLesson.count(),prisma.mentoryLesson.count({where:{status:'PUBLISHED'}})]);
  const ops=actor.admin?await Promise.all([
- prisma.user.count({where:{mentoryRoles:{some:{role:'mentory_student'}},mentoryEnrollments:{some:active}}}),
+ prisma.user.count({where:{OR:[legacyActive,newActive]}}),
  prisma.mentoryApplication.count({where:{status:{in:['NEW','IN_REVIEW','INTERVIEW','NEGOTIATION','APPROVED']}}}),
  prisma.mentoryStudentTask.count({where:open}),
  prisma.mentoryStudentTask.count({where:{...open,dueAt:{lt:now}}}),
- prisma.user.count({where:{mentoryRoles:{some:{role:'mentory_student'}},mentoryEnrollments:{some:{...active,subscription:{...active.subscription,expiresAt:{gt:now,lte:horizon}}}}}}),
+ prisma.user.count({where:{AND:[{OR:[legacyActive,newActive]},{NOT:{OR:[{mentoryRoles:{some:{role:'mentory_student'}},mentoryEnrollments:{some:{...active,subscription:{...active.subscription,expiresAt:{gt:horizon}}}}},{commercialSubscriptions:{some:{grants:{some:{...commercialActive,endsAt:{gt:horizon}}}}}}]}}]}}),
  prisma.supportTicket.count({where:{source:'mentory',status:{in:['OPEN','PENDING','ESCALATED']}}}),
  prisma.mentoryStudentTask.findMany({where:{...open,assigneeId:actor.id},orderBy:[{dueAt:'asc'},{id:'asc'}],take:5,select:{id:true,title:true,dueAt:true,userId:true,user:{select:{name:true}}}})
  ]):null;
