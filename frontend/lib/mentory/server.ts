@@ -73,16 +73,20 @@ export async function studentData(actor: Identity) {
 export async function adminData(actor: Identity, filter: { query: string; status: string; page: number } = { query: '', status: '', page: 1 }, section = '') {
   const userFilter: Prisma.UserWhereInput = filter.query ? { OR: [{ name: { contains: filter.query, mode: 'insensitive' } }, { email: { contains: filter.query, mode: 'insensitive' } }] } : {};
   const statusFilter: Prisma.MentorySubscriptionWhereInput = filter.status === 'EXPIRED' ? { OR: [{ status: 'EXPIRED' }, { status: 'ACTIVE', expiresAt: { lte: new Date() } }] } : filter.status === 'ACTIVE' ? { status: 'ACTIVE', expiresAt: { gt: new Date() }, startedAt: { lte: new Date() } } : ['PENDING', 'CANCELED'].includes(filter.status) ? { status: filter.status as 'PENDING' | 'CANCELED' } : {};
-  const studentWhere: Prisma.MentoryRoleGrantWhereInput = { role: 'mentory_student', user: { ...userFilter, ...(filter.status ? { mentoryEnrollments: { some: { subscription: statusFilter } } } : {}) } };
+  const now = new Date();
+  const grantBase: Prisma.MentoryCommercialServiceGrantWhereInput = {serviceCode:'MENTORY',subscription:{contract:{status:'FORMALIZED'}}};
+  const grantFilter: Prisma.MentoryCommercialServiceGrantWhereInput = {...grantBase,...(filter.status==='ACTIVE'?{revokedAt:null,startsAt:{lte:now},endsAt:{gt:now},subscription:{revokedAt:null,startsAt:{lte:now},contract:{status:'FORMALIZED'}}}:filter.status==='EXPIRED'?{revokedAt:null,endsAt:{lte:now}}:filter.status==='PENDING'?{revokedAt:null,startsAt:{gt:now}}:filter.status==='CANCELED'?{OR:[{revokedAt:{not:null}},{subscription:{revokedAt:{not:null}}}]}:{})};
+  const commercialStudent: Prisma.UserWhereInput = {commercialSubscriptions:{some:{grants:{some:grantBase}}}};
+  const studentWhere: Prisma.UserWhereInput = {AND:[userFilter,{OR:[{mentoryRoles:{some:{role:'mentory_student'}},...(filter.status?{mentoryEnrollments:{some:{subscription:statusFilter}}}:{})},{commercialSubscriptions:{some:{grants:{some:grantFilter}}}}]}]};
   const subscriptionWhere: Prisma.MentorySubscriptionWhereInput = { ...statusFilter, user: userFilter };
   const skip = (filter.page - 1) * 50;
   if (!actor.editor && !(actor.enrollmentManager && section === 'alunos')) throw new MentoryError(403, 'Permissão Ped Expert Mentory necessária.');
   const [modules, students, subscriptions, audit, studentCount, subscriptionCount, moduleCount, publishedLessonCount] = await Promise.all([
     section === 'conteudo' ? prisma.mentoryModule.findMany({ orderBy: [{ position: 'asc' }, { id: 'asc' }], include: { lessons: { orderBy: [{ position: 'asc' }, { id: 'asc' }], include: { materials: { orderBy: [{ position: 'asc' }, { id: 'asc' }] } } } } }) : Promise.resolve([]),
-    actor.enrollmentManager && section === 'alunos' ? prisma.mentoryRoleGrant.findMany({ where: studentWhere, orderBy: { userId: 'asc' }, skip, select: { user: { select: { id: true, name: true, email: true, mentoryEnrollments: { select: { status: true, subscription: { select: { startedAt: true, expiresAt: true, status: true, renewalTermsVersion: true } } } } } } }, take: 50 }) : Promise.resolve([]),
+    actor.enrollmentManager && section === 'alunos' ? prisma.user.findMany({where:studentWhere,orderBy:{id:'asc'},skip,take:50,select:{id:true,name:true,email:true,mentoryEnrollments:{select:{status:true,subscription:{select:{startedAt:true,expiresAt:true,status:true,renewalTermsVersion:true}}}},commercialSubscriptions:{select:{revokedAt:true,grants:{where:grantBase,select:{startsAt:true,endsAt:true,revokedAt:true}}}}}}).then(rows=>rows.map(({commercialSubscriptions,...user})=>({user:{...user,commercialAccess:commercialSubscriptions.flatMap(s=>s.grants.map(g=>({startsAt:g.startsAt,endsAt:g.endsAt,revoked:!!(s.revokedAt||g.revokedAt)})))}}))) : Promise.resolve([]),
     actor.admin && section === 'assinaturas' ? prisma.mentorySubscription.findMany({ where: subscriptionWhere, skip, orderBy: { expiresAt: 'desc' }, take: 50, include: { user: { select: { name: true, email: true } } } }) : Promise.resolve([]),
     actor.admin && !section ? prisma.mentoryAuditLog.findMany({ orderBy: { timestamp: 'desc' }, take: 100, select: { id: true, action: true, entityId: true, timestamp: true } }) : Promise.resolve([]),
-    (actor.admin || actor.enrollmentManager && section === 'alunos') && (!section || section === 'alunos') ? prisma.mentoryRoleGrant.count({ where: studentWhere }) : Promise.resolve(0),
+    (actor.admin || actor.enrollmentManager && section === 'alunos') && (!section || section === 'alunos') ? prisma.user.count({ where: studentWhere }) : Promise.resolve(0),
     actor.admin && section === 'assinaturas' ? prisma.mentorySubscription.count({ where: subscriptionWhere }) : Promise.resolve(0),
     !section ? prisma.mentoryModule.count() : Promise.resolve(0),
     !section ? prisma.mentoryLesson.count({ where: { status: 'PUBLISHED' } }) : Promise.resolve(0)
@@ -94,6 +98,7 @@ export async function adminData(actor: Identity, filter: { query: string; status
           emailVerified: { not: null },
           passwordCredential: { isNot: null },
           mentoryRoles: { none: { role: 'mentory_student' } },
+          NOT: commercialStudent,
           funnelEvents: { some: { step: 'account_created', source: 'mentory_registration' } },
           ...(filter.query ? userFilter : {})
         },
