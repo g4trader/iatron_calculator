@@ -8,9 +8,9 @@ import styles from './ExecutiveDashboard.module.css';
 export default async function ExecutiveDashboard({actor}:{actor:Identity}){
  const now=new Date(), horizon=new Date(now.getTime()+30*86400000);
  const active={status:'ACTIVE' as const,subscription:{status:'ACTIVE' as const,startedAt:{lte:now},expiresAt:{gt:now}}};
- const commercialActive={serviceCode:'MENTORY',revokedAt:null,startsAt:{lte:now},endsAt:{gt:now},subscription:{revokedAt:null,startsAt:{lte:now},contract:{status:'FORMALIZED' as const}}};
- const legacyActive={mentoryRoles:{some:{role:'mentory_student'}},mentoryEnrollments:{some:active}};
- const newActive={commercialSubscriptions:{some:{grants:{some:commercialActive}}}};
+ const commercialActive: import('@prisma/client').Prisma.MentoryCommercialServiceGrantWhereInput={serviceCode:'MENTORY',revokedAt:null,startsAt:{lte:now},endsAt:{gt:now},subscription:{revokedAt:null,startsAt:{lte:now},contract:{status:'FORMALIZED' as const}}};
+ const legacyActive: import('@prisma/client').Prisma.UserWhereInput={mentoryRoles:{some:{role:'mentory_student'}},mentoryEnrollments:{some:active}};
+ const newActive: import('@prisma/client').Prisma.UserWhereInput={commercialSubscriptions:{some:{grants:{some:commercialActive}}}};
  const open={status:{in:['PENDING','IN_PROGRESS']}}; // Open operational tasks only.
  const [modules,lessons,published]=await Promise.all([prisma.mentoryModule.count(),prisma.mentoryLesson.count(),prisma.mentoryLesson.count({where:{status:'PUBLISHED'}})]);
  const ops=actor.admin?await Promise.all([
