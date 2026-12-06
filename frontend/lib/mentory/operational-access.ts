@@ -19,7 +19,7 @@ export async function operationalAccessSummary(now:Date){
  prisma.user.count({where:{OR:[legacy,commercial]}}),
  prisma.user.count({where:paid}),
  prisma.user.count({where:{AND:[legacyMentoryHolder(now,'manual-trial'),{NOT:paid}]}}),
- prisma.user.count({where:commercialHolder('PCR',now)}),
+ prisma.user.count({where:{OR:[commercialHolder('PCR',now),{folhaPcrBenefitUntil:{gt:now}}]}}),
  prisma.user.count({where:commercialHolder('WHATSAPP_CLOSED',now)}),
  prisma.user.findMany({where:{OR:[legacy,commercial]},select:{mentoryRoles:{where:{role:'mentory_student'},select:{role:true}},mentoryEnrollments:{where:{status:'ACTIVE',subscription:{status:'ACTIVE',expiresAt:{gt:now}}},select:{subscription:{select:{startedAt:true,expiresAt:true}}}},commercialSubscriptions:{where:{revokedAt:null,contract:{status:'FORMALIZED'}},select:{startsAt:true,grants:{where:{serviceCode:'MENTORY',revokedAt:null,endsAt:{gt:now}},select:{startsAt:true,endsAt:true}}}}}})
  ],{isolationLevel:'RepeatableRead'});
