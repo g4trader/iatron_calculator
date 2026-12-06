@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {continuousAccessEnd,expiresWithin} from '../lib/mentory/access-coverage';
+const d=(day:number)=>new Date(Date.UTC(2026,11,day));
+const p=(a:number,b:number)=>({startsAt:d(a),endsAt:d(b)});
+test('contiguous and overlapping renewals extend coverage',()=>{assert.deepEqual(continuousAccessEnd([p(10,30),p(1,10),p(5,15)],d(5)),d(30));});
+test('future access after a gap does not suppress expiry',()=>{assert.equal(expiresWithin([p(1,10),p(11,30)],d(5),d(20)),true);});
+test('future-only and expired access are not active',()=>{assert.equal(continuousAccessEnd([p(1,4),p(6,30)],d(5)),null);});
+test('renewal beyond horizon suppresses alert',()=>{assert.equal(expiresWithin([p(1,10),p(10,30)],d(5),d(20)),false);});
+test('end exactly on horizon is included',()=>{assert.equal(expiresWithin([p(1,20)],d(5),d(20)),true);});
