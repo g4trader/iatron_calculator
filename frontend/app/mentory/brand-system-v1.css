@@ -243,3 +243,23 @@ body[data-skin="light"] .mentory .mentor-final :is(td,th){color:var(--ink)!impor
 .mentory .mentor-final.mentor-final .workspace-main:not(:has(.mentory-clinical)) .panel:not(.student-module){padding:16px}
 .mentory .mentor-final.mentor-final .workspace-main:not(:has(.mentory-clinical)) .row-actions>*{min-width:0;max-width:100%}
 }
+
+/* Administrative forms and ledgers; exclude clinical workspaces. */
+@media screen {
+.mentory .mentor-final.mentor-final.admin-workspace .workspace-main:not(:has(.mentory-clinical)) .panel form label{display:grid;gap:6px;min-width:0;font-size:13px;line-height:1.5;font-weight:600}
+.mentory .mentor-final.mentor-final.admin-workspace .workspace-main:not(:has(.mentory-clinical)) .panel form label:has(input:is([type=checkbox],[type=radio])){display:flex;align-items:flex-start;gap:8px}
+.mentory .mentor-final.mentor-final.admin-workspace .workspace-main:not(:has(.mentory-clinical)) .panel form :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=file]),select,textarea){display:block;width:100%;min-width:0;max-width:100%;min-height:44px;padding:10px 12px;border:1px solid #587A9E;border-radius:8px;font-size:16px;background:#0A1B33;color:#fff;box-sizing:border-box}
+.mentory .mentor-final.mentor-final.admin-workspace .workspace-main:not(:has(.mentory-clinical)) .panel form :is(input,select,textarea):focus-visible{outline:2px solid #22D3EE;outline-offset:2px}
+.mentory .mentor-final.mentor-final .ledger-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto;align-items:end;gap:12px;margin:16px 0}
+.mentory .mentor-final.mentor-final .ledger-filters>a{display:flex;align-items:center;min-height:44px;padding:8px;color:#22D3EE}
+.mentory .mentor-final.mentor-final .ledger-scroll{overflow-x:auto;max-width:100%;border:1px solid #30465D;border-radius:10px}
+.mentory .mentor-final.mentor-final .ledger-scroll table{width:100%;min-width:720px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.mentory .mentor-final.mentor-final .ledger-scroll :is(th,td){padding:12px;text-align:left;border-bottom:1px solid #30465D;vertical-align:middle}
+.mentory .mentor-final.mentor-final .ledger-scroll th{background:#0A1B33;font-size:12px;color:#B9CBDF;font-weight:600;white-space:nowrap}
+.mentory .mentor-final.mentor-final .ledger-scroll td:first-child{overflow-wrap:anywhere;min-width:150px}
+.mentory .mentor-final.mentor-final .ledger-scroll td:nth-child(n+2){white-space:nowrap}
+.mentory .mentor-final.mentor-final .ledger-scroll a{color:#22D3EE;text-decoration:underline;text-underline-offset:3px}
+.mentory .mentor-final.mentor-final .ledger-pagination{display:flex;align-items:center;justify-content:flex-end;gap:16px;flex-wrap:wrap;padding:12px 0;font-size:13px}
+.mentory .mentor-final.mentor-final .ledger-pagination a{display:flex;align-items:center;min-height:44px;color:#22D3EE}
+}
+@media screen and (max-width:767px){.mentory .mentor-final.mentor-final .ledger-filters{grid-template-columns:1fr 1fr}.mentory .mentor-final.mentor-final .ledger-filters label{grid-column:1/-1}}
