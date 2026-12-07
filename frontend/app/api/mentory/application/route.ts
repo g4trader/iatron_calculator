@@ -27,7 +27,7 @@ export async function POST(req:NextRequest){
   await prisma.$transaction(async tx=>{
    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${'mentory-application:'+email}))::text`;
    const recent=await tx.mentoryApplication.findFirst({where:{email,createdAt:{gte:new Date(Date.now()-24*60*60*1000)}},select:{id:true}});
-   if(!recent)await tx.mentoryApplication.create({data:{versionId:v.id,email,answers:{...result.answers,email} as Prisma.InputJsonValue}});
+   if(!recent){const application=await tx.mentoryApplication.create({data:{versionId:v.id,email,answers:{...result.answers,email} as Prisma.InputJsonValue},select:{id:true}});await tx.funnelEvent.create({data:{step:'mentory_application_received',source:'mentory_application',dedupeKey:'mentory_application_received:'+application.id}});}
   });
   return reply({received:true},202);
  }catch{return reply({error:'Não foi possível receber a aplicação. Tente novamente.'},503);}
