@@ -2,6 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {Prisma} from '@prisma/client';
 import {prisma} from '@/lib/prisma';
 import {validateAnswers,type FormVersion} from '@/lib/mentory/form-engine';
+import {validFunnelSession} from '@/lib/mentory/funnel-session';
 export const dynamic='force-dynamic';
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'no-store'}});
 const current=()=>prisma.mentoryFormVersion.findFirst({where:{formKey:'application',status:'published'},orderBy:{version:'desc'}});
@@ -30,7 +31,7 @@ export async function POST(req:NextRequest){
    if(!recent){const application=await tx.mentoryApplication.create({data:{versionId:v.id,email,answers:{...result.answers,email} as Prisma.InputJsonValue},select:{id:true}});return application.id;}
    return null;
   });
-  if(applicationId)try{await prisma.funnelEvent.create({data:{step:'mentory_application_received',source:'mentory_application',dedupeKey:'mentory_application_received:'+applicationId}});}catch{console.warn('Mentory application analytics unavailable');}
+  if(applicationId)try{await prisma.funnelEvent.create({data:{step:'mentory_application_received',source:'mentory_application',sessionId:validFunnelSession(body.analyticsSession)?body.analyticsSession:null,dedupeKey:'mentory_application_received:'+applicationId}});}catch{console.warn('Mentory application analytics unavailable');}
   return reply({received:true},202);
  }catch{return reply({error:'Não foi possível receber a aplicação. Tente novamente.'},503);}
 }
