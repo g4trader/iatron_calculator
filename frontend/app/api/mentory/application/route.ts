@@ -24,11 +24,13 @@ export async function POST(req:NextRequest){
   if(typeof result.answers.name!=='string'||result.answers.name.length<2||result.answers.name.length>200)result.errors.name='Informe seu nome.';
   if(result.answers.authorization!==true)result.errors.authorization='Confirme a autorização para avaliação da candidatura.';
   if(Object.keys(result.errors).length)return reply({errors:result.errors},422);
-  await prisma.$transaction(async tx=>{
+  const applicationId=await prisma.$transaction(async tx=>{
    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${'mentory-application:'+email}))::text`;
    const recent=await tx.mentoryApplication.findFirst({where:{email,createdAt:{gte:new Date(Date.now()-24*60*60*1000)}},select:{id:true}});
-   if(!recent){const application=await tx.mentoryApplication.create({data:{versionId:v.id,email,answers:{...result.answers,email} as Prisma.InputJsonValue},select:{id:true}});await tx.funnelEvent.create({data:{step:'mentory_application_received',source:'mentory_application',dedupeKey:'mentory_application_received:'+application.id}});}
+   if(!recent){const application=await tx.mentoryApplication.create({data:{versionId:v.id,email,answers:{...result.answers,email} as Prisma.InputJsonValue},select:{id:true}});return application.id;}
+   return null;
   });
+  if(applicationId)try{await prisma.funnelEvent.create({data:{step:'mentory_application_received',source:'mentory_application',dedupeKey:'mentory_application_received:'+applicationId}});}catch{console.warn('Mentory application analytics unavailable');}
   return reply({received:true},202);
  }catch{return reply({error:'Não foi possível receber a aplicação. Tente novamente.'},503);}
 }
