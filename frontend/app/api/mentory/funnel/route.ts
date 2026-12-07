@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from 'next/server';
+import {createHash} from 'node:crypto';
 import {prisma} from '@/lib/prisma';
 import {validFunnelSession,validNavigationStep} from '@/lib/mentory/funnel-session';
 export async function POST(req:NextRequest){
@@ -11,7 +12,19 @@ export async function POST(req:NextRequest){
  const body=JSON.parse(raw);
  if(!body||body.consent!==true||!validFunnelSession(body.sessionId)||!validNavigationStep(body.step))return reply(400);
  const dedupeKey='mentory_navigation:'+body.sessionId+':'+body.step;
- await prisma.funnelEvent.upsert({where:{dedupeKey},update:{},create:{dedupeKey,sessionId:body.sessionId,step:body.step,source:'mentory_navigation'}});
- return reply(204);
+ const ip=req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim();
+ if(!ip)return reply(429);
+ const bucket=Math.floor(Date.now()/60000);
+ const key='mentory_rate:'+createHash('sha256').update(ip+':'+bucket).digest('hex');
+ const accepted=await prisma.$transaction(async tx=>{
+ await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))::text`;
+ const existing=await tx.funnelEvent.findUnique({where:{dedupeKey},select:{id:true}});
+ if(existing)return true;
+ const total=await tx.funnelEvent.count({where:{source:'mentory_navigation',campaign:key}});
+ if(total>=60)return false;
+ await tx.funnelEvent.create({data:{dedupeKey,sessionId:body.sessionId,step:body.step,source:'mentory_navigation',campaign:key}});
+ return true;
+ });
+ return reply(accepted?204:429);
  }catch{return reply(503);}
 }
