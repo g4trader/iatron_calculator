@@ -17,7 +17,7 @@ export async function POST(req:NextRequest){
  const secret=process.env.MENTORY_FUNNEL_RATE_SECRET||process.env.AUTH_SECRET||process.env.NEXTAUTH_SECRET;
  if(!secret)return reply(503);
  const bucket=Math.floor(Date.now()/60000);
- const key='mentory_rate:'+createHash('sha256').update(ip+':'+bucket).digest('hex');
+ const key='mentory_rate:'+createHmac('sha256',secret).update(ip+':'+bucket).digest('hex');
  const accepted=await prisma.$transaction(async tx=>{
  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))::text`;
  const existing=await tx.funnelEvent.findUnique({where:{dedupeKey},select:{id:true}});
