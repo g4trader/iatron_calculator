@@ -1,4 +1,5 @@
 import Link from "next/link";
+import FunnelConsent from "@/components/mentory/FunnelConsent";
 import type { Metadata } from "next";
 import { MentoryIcon } from "@/components/mentory/MentoryIcon";
 import "./brand-landing.css";
@@ -117,7 +118,7 @@ export default function PedExpertMentoryPage() {
           <Link href="/mentory/login" className="mentory-cta">Acessar tela de login →</Link>
         </div>
       </section>
-      <footer className="mentory-footer">© Ped Expert Mentory · PEDIATRON · Conteúdo educacional; não substitui supervisão clínica ou atendimento assistencial.</footer>
+      <FunnelConsent step="landing_view"/><footer className="mentory-footer">© Ped Expert Mentory · PEDIATRON · Conteúdo educacional; não substitui supervisão clínica ou atendimento assistencial.</footer>
     </main>
   );
 }
