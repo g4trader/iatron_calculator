@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react';
 import type {NavigationStep} from '@/lib/mentory/funnel-session';
 const key='mentory-funnel-consent',sessionKey='mentory-funnel-session';
+export function consentedSession(){try{return sessionStorage.getItem(key)==='yes'?sessionStorage.getItem(sessionKey):null;}catch{return null;}}
 export function trackNavigation(step:NavigationStep){
  try{if(sessionStorage.getItem(key)!=='yes')return;let sessionId=sessionStorage.getItem(sessionKey);if(!sessionId){sessionId=crypto.randomUUID();sessionStorage.setItem(sessionKey,sessionId);}
  void fetch('/api/mentory/funnel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({consent:true,sessionId,step}),keepalive:true}).catch(()=>{});
