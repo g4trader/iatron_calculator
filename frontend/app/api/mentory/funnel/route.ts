@@ -1,5 +1,5 @@
 import {NextRequest,NextResponse} from 'next/server';
-import {createHash} from 'node:crypto';
+import {createHmac} from 'node:crypto';
 import {prisma} from '@/lib/prisma';
 import {validFunnelSession,validNavigationStep} from '@/lib/mentory/funnel-session';
 export async function POST(req:NextRequest){
@@ -14,6 +14,8 @@ export async function POST(req:NextRequest){
  const dedupeKey='mentory_navigation:'+body.sessionId+':'+body.step;
  const ip=req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim();
  if(!ip)return reply(429);
+ const secret=process.env.MENTORY_FUNNEL_RATE_SECRET||process.env.AUTH_SECRET||process.env.NEXTAUTH_SECRET;
+ if(!secret)return reply(503);
  const bucket=Math.floor(Date.now()/60000);
  const key='mentory_rate:'+createHash('sha256').update(ip+':'+bucket).digest('hex');
  const accepted=await prisma.$transaction(async tx=>{
