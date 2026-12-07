@@ -224,3 +224,22 @@ body[data-skin="light"] .mentory .mentor-final :is(td,th){color:var(--ink)!impor
 .mentory .mentor-final.mentor-final .bottom-nav .nav-item{min-height:52px;gap:3px;font-size:clamp(10px,2.8vw,12px);white-space:normal;line-height:1.15}
 .mentory .mentor-final.mentor-final .bottom-nav .nav-item.active{border-radius:8px}
 }
+
+/* Shared education primitives: restrained hierarchy and predictable spacing. */
+@media screen {
+.mentory .mentor-final.mentor-final{--ds-space-1:4px;--ds-space-2:8px;--ds-space-3:12px;--ds-space-4:16px;--ds-space-5:24px;--ds-radius:12px;--ds-panel:#10243B;--ds-line:#30465D}
+.mentory .mentor-final.mentor-final .workspace-main:not(:has(.mentory-clinical)) .page-heading h1{font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.025em;font-weight:700;overflow-wrap:anywhere}
+.mentory .mentor-final.mentor-final .workspace-main:not(:has(.mentory-clinical)) .page-heading p{font-size:14px;line-height:1.6;max-width:72ch}
+.mentory .mentor-final.mentor-final .workspace-main:not(:has(.mentory-clinical)) .panel:not(.student-module){background:var(--ds-panel);border-color:var(--ds-line);box-shadow:none;border-radius:var(--ds-radius)}
+.mentory .mentor-final.mentor-final .workspace-main:not(:has(.mentory-clinical)) .panel h2{font-size:clamp(19px,2vw,23px);line-height:1.25;font-weight:600;letter-spacing:-.015em}
+.mentory .mentor-final.mentor-final .workspace-main:not(:has(.mentory-clinical)) .btn{min-height:44px;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;line-height:1.4;gap:8px;white-space:normal;text-align:center}
+.mentory .mentor-final.mentor-final .workspace-main:not(:has(.mentory-clinical)) .btn-outline{background:transparent;border-color:#587A9E;color:#D6E7F3}
+.mentory .mentor-final.mentor-final .workspace-main:not(:has(.mentory-clinical)) .btn-outline:hover:not(:disabled){background:#19364E;color:#fff}
+.mentory .mentor-final.mentor-final .workspace-main:not(:has(.mentory-clinical)) .btn:disabled{opacity:.6;cursor:not-allowed}
+.mentory .mentor-final.mentor-final .workspace-main:not(:has(.mentory-clinical)) :is(.row-actions,.section-row){gap:var(--ds-space-3);flex-wrap:wrap}
+}
+@media screen and (max-width:767px){
+.mentory .mentor-final.mentor-final .workspace-main:not(:has(.mentory-clinical)) .page-heading h1{font-size:26px}
+.mentory .mentor-final.mentor-final .workspace-main:not(:has(.mentory-clinical)) .panel:not(.student-module){padding:16px}
+.mentory .mentor-final.mentor-final .workspace-main:not(:has(.mentory-clinical)) .row-actions>*{min-width:0;max-width:100%}
+}
