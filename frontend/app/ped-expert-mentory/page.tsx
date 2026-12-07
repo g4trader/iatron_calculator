@@ -49,7 +49,7 @@ export default function PedExpertMentoryPage() {
               <a href="#programa">Mentoria</a>
               <a href="#sobre">Sobre</a>
               <a href="#conteudos">Conteúdos</a>
-              <a href="#depoimentos">Depoimentos</a>
+              <a href="#candidatura">Candidatura</a>
             </nav>
             <Link href="/minha-pediatron" className="mentory-cta mentory-cta-nav">Acessar o sistema</Link>
           </div>
@@ -58,12 +58,11 @@ export default function PedExpertMentoryPage() {
           <div className="mentory-container mentory-hero-grid">
             <div className="mentory-hero-copy">
               <p className="mentory-eyebrow">Mentoria em pediatria</p>
-              <h1>Decisões clínicas<br/>mais seguras,<br/><em>na prática.</em></h1>
-              <p className="mentory-hero-description">Mentoria para médicos que buscam atualização, raciocínio clínico e mais confiança na condução dos casos do dia a dia.</p>
+              <h1>Mentoria em urgência pediátrica<br/><em>para a prática médica.</em></h1>
+              <p className="mentory-hero-description">Seis meses de encontros online semanais com o Dr. Aristóteles Pires, discussão de casos reais e atualização baseada em evidências.</p>
               <div className="mentory-actions">
                 <Link className="mentory-cta" href="/aplicacao">Quero me candidatar à mentoria <span aria-hidden="true">→</span></Link>
-                <Link className="mentory-outline" href="/cadastro">Participar da comunidade gratuita</Link>
-                <a className="mentory-outline" href="#sobre"><span className="mentory-play-small">▶</span> Conheça o programa</a>
+                <a className="mentory-outline" href="#programa">Conheça o programa</a>
               </div>
             </div>
             <div className="mentory-hero-art" aria-label="Fotografia do Dr. Aristóteles Pires">
@@ -83,7 +82,7 @@ export default function PedExpertMentoryPage() {
         <div className="mentory-container mentory-about-grid">
           <div className="mentory-video-card">
             <img src="/images/dr-aristoteles-pires.png" alt="Dr. Aristóteles Pires, mentor da Ped Expert Mentory" />
-            <a href="#programa" aria-label="Conheça o programa" className="mentory-video-play">▶</a>
+            
           </div>
           <div className="mentory-about-copy">
             <h2>Sobre a Ped Expert Mentory</h2>
@@ -110,8 +109,8 @@ export default function PedExpertMentoryPage() {
           </div>
         </div>
       </section>
-      <section className="mentory-bottom-cta mentory-application-cta"><div className="mentory-container"><h2>Dê o próximo passo na sua evolução profissional.</h2><p>Apresente seu perfil para nossa equipe avaliar sua candidatura. O preenchimento não gera compromisso financeiro.</p><Link href="/aplicacao" className="mentory-cta">Quero me candidatar à mentoria →</Link></div></section>
-      <section id="depoimentos" className="mentory-bottom-cta">
+      <section id="candidatura" className="mentory-bottom-cta mentory-application-cta"><div className="mentory-container"><h2>Dê o próximo passo na sua evolução profissional.</h2><p>Apresente seu perfil para nossa equipe avaliar sua candidatura. O preenchimento não gera compromisso financeiro.</p><Link href="/aplicacao" className="mentory-cta">Quero me candidatar à mentoria →</Link></div></section>
+      <section id="acesso" className="mentory-bottom-cta">
         <div className="mentory-container">
           <h2>Já faz parte da Ped Expert Mentory?</h2>
           <p>Entre com suas credenciais na tela de login do sistema para acessar os recursos disponíveis na sua conta.</p>
