@@ -1,3 +1,4 @@
+import 'server-only';
 import {prisma} from '@/lib/prisma';
 import {pageIdentity} from '@/lib/mentory/server';
 import {buildReceivables} from './commercial-receivables';
