@@ -1,7 +1,7 @@
 import 'server-only';
 import { prisma } from '@/lib/prisma';
 import { sendEmail } from '@/lib/email';
-import {commercialActiveGrant} from './operational-access';
+import {continuousAccessEnd} from './access-coverage';
 
 const reminderDays = [30, 15, 7, 1, 0] as const;
 const MS_DAY = 86400000;
@@ -26,9 +26,13 @@ export async function runMentoryReminders(now=new Date()){
     });
     for(const sub of subs){
       summary.evaluated++;
-      // Do not announce expiry of a legacy contract when commercial access covers its end.
-      const successor=await prisma.mentoryCommercialServiceGrant.findFirst({where:{...commercialActiveGrant('MENTORY',sub.expiresAt),subscription:{revokedAt:null,startsAt:{lte:sub.expiresAt},contract:{status:'FORMALIZED'},userId:sub.userId}},select:{subscriptionId:true}});
-      if(successor){summary.skipped++;continue;}
+      // Evaluate uninterrupted coverage across both access engines at expiry.
+      const [legacy,commercialGrants]=await Promise.all([
+        prisma.mentorySubscription.findMany({where:{userId:sub.userId,status:'ACTIVE',expiresAt:{gt:sub.expiresAt},enrollment:{status:'ACTIVE'}},select:{startedAt:true,expiresAt:true}}),
+        prisma.mentoryCommercialServiceGrant.findMany({where:{serviceCode:'MENTORY',revokedAt:null,endsAt:{gt:sub.expiresAt},subscription:{userId:sub.userId,revokedAt:null,contract:{status:'FORMALIZED'}}},select:{startsAt:true,endsAt:true,subscription:{select:{startsAt:true}}}})
+      ]);
+      const coverage=continuousAccessEnd([...legacy.map(s=>({startsAt:s.startedAt,endsAt:s.expiresAt})),...commercialGrants.map(g=>({startsAt:new Date(Math.max(g.startsAt.getTime(),g.subscription.startsAt.getTime())),endsAt:g.endsAt}))],sub.expiresAt);
+      if(coverage){summary.skipped++;continue;}
       const recipients=day===0?admins:day===15?commercial:day===30?Array.from(new Set([sub.user.email,...commercial].filter((v):v is string=>Boolean(v)))):sub.user.email?[sub.user.email]:[];
       if(!recipients.length){summary.skipped++;continue;}
       const eventType=`D${day}`;
