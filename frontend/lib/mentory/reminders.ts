@@ -1,6 +1,7 @@
 import 'server-only';
 import { prisma } from '@/lib/prisma';
 import { sendEmail } from '@/lib/email';
+import {commercialActiveGrant} from './operational-access';
 
 const reminderDays = [30, 15, 7, 1, 0] as const;
 const MS_DAY = 86400000;
@@ -25,6 +26,9 @@ export async function runMentoryReminders(now=new Date()){
     });
     for(const sub of subs){
       summary.evaluated++;
+      // Do not announce expiry of a legacy contract when commercial access covers its end.
+      const successor=await prisma.mentoryCommercialServiceGrant.findFirst({where:{...commercialActiveGrant('MENTORY',sub.expiresAt),subscription:{revokedAt:null,startsAt:{lte:sub.expiresAt},contract:{status:'FORMALIZED'},userId:sub.userId}},select:{subscriptionId:true}});
+      if(successor){summary.skipped++;continue;}
       const recipients=day===0?admins:day===15?commercial:day===30?Array.from(new Set([sub.user.email,...commercial].filter((v):v is string=>Boolean(v)))):sub.user.email?[sub.user.email]:[];
       if(!recipients.length){summary.skipped++;continue;}
       const eventType=`D${day}`;
