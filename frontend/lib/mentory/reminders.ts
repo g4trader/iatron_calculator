@@ -19,13 +19,15 @@ export async function runMentoryReminders(now=new Date()){
   const commercial=Array.from(new Set(staff.filter(s=>s.role==='mentory_enrollment_manager').map(s=>s.user.email).filter((v):v is string=>Boolean(v))));
   const summary={evaluated:0,sent:0,pending:0,skipped:0};
   for(const day of reminderDays){
+    const retries=await prisma.mentoryAccessReminderDelivery.findMany({where:{eventType:`D${day}`,status:{in:['PENDING','FAILED','SENDING']},attempts:{lt:6},nextAttemptAt:{lte:now}},orderBy:{nextAttemptAt:'asc'},take:300});
+    const retryExpiries=retries.map(r=>({userId:r.userId,expiresAt:r.expiresAt}));
     const legacySubs=await prisma.mentorySubscription.findMany({
-      where:{status:'ACTIVE',renewalTermsVersion:{startsWith:'manual-commercial-'},expiresAt:dayRange(now,day),enrollment:{status:'ACTIVE'}},
+      where:{status:'ACTIVE',renewalTermsVersion:{startsWith:'manual-commercial-'},OR:[{expiresAt:dayRange(now,day)},...retryExpiries],enrollment:{status:'ACTIVE'}},
       select:{id:true,userId:true,expiresAt:true,user:{select:{email:true,name:true}}},
       take:300
     });
     const grants=await prisma.mentoryCommercialServiceGrant.findMany({
-      where:{serviceCode:'MENTORY',revokedAt:null,endsAt:dayRange(now,day),startsAt:{lte:now},subscription:{revokedAt:null,startsAt:{lte:now},contract:{status:'FORMALIZED'}}},
+      where:{serviceCode:'MENTORY',revokedAt:null,OR:[{endsAt:dayRange(now,day)},...retries.map(r=>({endsAt:r.expiresAt,subscription:{userId:r.userId}}))],startsAt:{lte:now},subscription:{revokedAt:null,startsAt:{lte:now},contract:{status:'FORMALIZED'}}},
       select:{endsAt:true,subscription:{select:{id:true,userId:true,user:{select:{email:true,name:true}}}}}
     });
     const subs=[...legacySubs,...grants.map(g=>({...g.subscription,expiresAt:g.endsAt}))];
@@ -38,7 +40,10 @@ export async function runMentoryReminders(now=new Date()){
       ]);
       const coverage=continuousAccessEnd([...legacy.map(s=>({startsAt:s.startedAt,endsAt:s.expiresAt})),...commercialGrants.map(g=>({startsAt:new Date(Math.max(g.startsAt.getTime(),g.subscription.startsAt.getTime())),endsAt:g.endsAt}))],sub.expiresAt);
       if(coverage){summary.skipped++;continue;}
-      const recipients=day===0?admins:day===15?commercial:day===30?Array.from(new Set([sub.user.email,...commercial].filter((v):v is string=>Boolean(v)))):sub.user.email?[sub.user.email]:[];
+      const scheduled= sub.expiresAt>=dayRange(now,day).gte&&sub.expiresAt<dayRange(now,day).lt;
+      const eligibleRecipients=day===0?admins:day===15?commercial:day===30?Array.from(new Set([sub.user.email,...commercial].filter((v):v is string=>Boolean(v)))):sub.user.email?[sub.user.email]:[];
+      const recipients=scheduled?eligibleRecipients:eligibleRecipients.filter(email=>retries.some(r=>r.userId===sub.userId&&r.expiresAt.getTime()===sub.expiresAt.getTime()&&r.recipientEmail===email.trim().toLowerCase()));
+      if(day!==0&&sub.expiresAt<=now){summary.skipped++;continue;}
       if(!recipients.length){summary.skipped++;continue;}
       const eventType=`D${day}`;
       const date=sub.expiresAt.toLocaleDateString('pt-BR',{timeZone:'UTC'});
@@ -63,7 +68,7 @@ export async function runMentoryReminders(now=new Date()){
         });
         if(!claim.count){summary.skipped++;continue;}
         try{
-          const result=await sendEmail({to,subject:title(day),text});
+          const result=await sendEmail({to,subject:scheduled?title(day):'Pediatron — lembrete de vencimento da mentoria',text});
           if(!result.delivered)throw new Error('Email not delivered');
           await prisma.mentoryAccessReminderDelivery.update({where:{id:record.id},data:{status:'SENT',sentAt:new Date(),nextAttemptAt:new Date()}});
           summary.sent++;
