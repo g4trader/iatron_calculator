@@ -1661,3 +1661,22 @@ model MentoryCommercialServiceGrant {
   @@id([subscriptionId, serviceCode])
   @@map("mentory_commercial_service_grants")
 }
+
+
+// Unified delivery ledger; independent of the subscription engine.
+model MentoryAccessReminderDelivery {
+  id String @id @default(cuid())
+  userId String
+  expiresAt DateTime @db.Timestamptz(3)
+  eventType String
+  recipientEmail String
+  status String @default("PENDING")
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now())
+  sentAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([userId, expiresAt, eventType, recipientEmail])
+  @@index([status, nextAttemptAt])
+  @@map("mentory_access_reminder_deliveries")
+}
