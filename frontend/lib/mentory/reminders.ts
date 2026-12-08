@@ -42,7 +42,8 @@ export async function runMentoryReminders(now=new Date()){
         prisma.mentorySubscription.findMany({where:{userId:sub.userId,status:'ACTIVE',expiresAt:{gt:sub.expiresAt},enrollment:{status:'ACTIVE'}},select:{startedAt:true,expiresAt:true}}),
         prisma.mentoryCommercialServiceGrant.findMany({where:{serviceCode:'MENTORY',revokedAt:null,endsAt:{gt:sub.expiresAt},subscription:{userId:sub.userId,revokedAt:null,contract:{status:'FORMALIZED'}}},select:{startsAt:true,endsAt:true,subscription:{select:{startsAt:true}}}})
       ]);
-      const coverage=continuousAccessEnd([...legacy.map(s=>({startsAt:s.startedAt,endsAt:s.expiresAt})),...commercialGrants.map(g=>({startsAt:new Date(Math.max(g.startsAt.getTime(),g.subscription.startsAt.getTime())),endsAt:g.endsAt}))],sub.expiresAt);
+      const periods=[...legacy.map(s=>({startsAt:s.startedAt,endsAt:s.expiresAt})),...commercialGrants.map(g=>({startsAt:new Date(Math.max(g.startsAt.getTime(),g.subscription.startsAt.getTime())),endsAt:g.endsAt}))];
+      const coverage=continuousAccessEnd(periods,sub.expiresAt)||(day===0&&sub.expiresAt<=now?continuousAccessEnd(periods,now):null);
       if(coverage){const cancelled=await prisma.mentoryAccessReminderDelivery.updateMany({where:{userId:sub.userId,expiresAt:sub.expiresAt,status:{in:['PENDING','FAILED','SENDING']},nextAttemptAt:{lte:now}},data:{status:'CANCELLED'}});summary.cancelled+=cancelled.count;summary.skipped++;continue;}
       const scheduled= sub.expiresAt>=dayRange(now,day).gte&&sub.expiresAt<dayRange(now,day).lt;
       const eligibleRecipients=day===0?admins:day===15?commercial:day===30?Array.from(new Set([sub.user.email,...commercial].filter((v):v is string=>Boolean(v)))):sub.user.email?[sub.user.email]:[];
