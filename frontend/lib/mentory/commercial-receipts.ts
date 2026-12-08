@@ -1,3 +1,4 @@
+import 'server-only';
 import {prisma} from '@/lib/prisma';
 import {pageIdentity} from '@/lib/mentory/server';
 export async function recordCommercialReceipt(receivableId:string,revision:number,amountCents:number,method:string,reference:string,paidAt:Date,confirmed:boolean){
@@ -21,8 +22,8 @@ export async function reconcileCommercialReceipt(receiptId:string,reference:stri
  const actor=await pageIdentity();const ref=reference.trim();
  if(!actor.admin||!confirmed||ref.length<3||ref.length>500)return false;
  try{return await prisma.$transaction(async tx=>{
- const receipt=await tx.mentoryCommercialReceipt.findUnique({where:{id:receiptId},include:{reconciliation:true,reversal:true}});
- if(!receipt||receipt.reconciliation||receipt.reversal)return false;
+ const receipt=await tx.mentoryCommercialReceipt.findUnique({where:{id:receiptId},include:{reconciliation:true,reversal:true,receivable:{include:{contract:{select:{status:true}}}}}}});
+ if(!receipt||receipt.reconciliation||receipt.reversal||receipt.receivable.status!=='OPEN'||receipt.receivable.contract.status!=='FORMALIZED')return false;
  await tx.mentoryCommercialReconciliation.create({data:{receiptId,actorId:actor.id,reference:ref}});
  await tx.mentoryAuditLog.create({data:{actorId:actor.id,action:'COMMERCIAL_RECEIPT_RECONCILED',entityId:receiptId}});
  return true;
