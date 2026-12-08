@@ -14,3 +14,7 @@ CREATE TABLE "mentory_access_reminder_deliveries" (
 );
 CREATE UNIQUE INDEX "mentory_access_reminder_deliveries_userId_expiresAt_eventType_recipientEmail_key" ON "mentory_access_reminder_deliveries"("userId","expiresAt","eventType","recipientEmail");
 CREATE INDEX "mentory_access_reminder_deliveries_status_nextAttemptAt_idx" ON "mentory_access_reminder_deliveries"("status","nextAttemptAt");
+
+-- Internal server-side ledger; never expose recipient data through the public API.
+ALTER TABLE "mentory_access_reminder_deliveries" ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE "mentory_access_reminder_deliveries" FROM anon, authenticated;
