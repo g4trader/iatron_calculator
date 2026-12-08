@@ -12,7 +12,7 @@ CREATE TABLE "mentory_access_reminder_deliveries" (
  "updatedAt" TIMESTAMP(3) NOT NULL,
  CONSTRAINT "mentory_access_reminder_deliveries_pkey" PRIMARY KEY ("id")
 );
-CREATE UNIQUE INDEX "mentory_access_reminder_deliveries_userId_expiresAt_eventType_recipientEmail_key" ON "mentory_access_reminder_deliveries"("userId","expiresAt","eventType","recipientEmail");
+CREATE UNIQUE INDEX "mentory_access_reminder_deliveries_userId_expiresAt_eventTy_key" ON "mentory_access_reminder_deliveries"("userId","expiresAt","eventType","recipientEmail");
 CREATE INDEX "mentory_access_reminder_deliveries_status_nextAttemptAt_idx" ON "mentory_access_reminder_deliveries"("status","nextAttemptAt");
 
 -- Internal server-side ledger; never expose recipient data through the public API.
