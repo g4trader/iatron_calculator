@@ -57,7 +57,7 @@ export async function runMentoryReminders(now=new Date()){
         `Entre em contato pelo fluxo consultivo com ${sub.user.name||sub.user.email||sub.userId}. A mentoria vence em ${date}. Consulte a central comercial da Pediatron.`:
         `Olá, ${sub.user.name||'assinante'}! Sua Ped Expert Mentory vence em ${date}. Para renovar, converse com nossa equipe na comunidade aberta. Acesse https://www.pediatron.com.br/minha-pediatron. Não há cobrança automática.`;
 
-      for(const to of new Set(recipients.map(email=>email.trim().toLowerCase()).filter(Boolean))){
+      for(const to of Array.from(new Set(recipients.map(email=>email.trim().toLowerCase()).filter(Boolean)))){
         const historical=await prisma.mentoryReminderDelivery.findFirst({where:{userId:sub.userId,eventType,recipientEmail:{equals:to,mode:'insensitive'},subscription:{expiresAt:sub.expiresAt},status:{in:['SENT','SENDING']}},select:{id:true}});
         if(historical){summary.skipped++;continue;}
         const record=await prisma.mentoryAccessReminderDelivery.upsert({
