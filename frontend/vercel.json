@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm run build",
+  "buildCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then IATRON_ENV=production ALLOW_PRODUCTION_MIGRATIONS=true npm run prisma:deploy || exit 1; fi; npm run build",
   "regions": [
     "pdx1"
   ],
