@@ -28,13 +28,13 @@ export async function runMentoryReminders(now=new Date()){
     const legacySubs=await prisma.mentorySubscription.findMany({
       where:{status:'ACTIVE',renewalTermsVersion:{startsWith:'manual-commercial-'},OR:[{expiresAt:dayRange(now,day)},...retryExpiries],enrollment:{status:'ACTIVE'}},
       select:{id:true,userId:true,expiresAt:true,user:{select:{email:true,name:true}}},
-      take:300
     });
     const grants=await prisma.mentoryCommercialServiceGrant.findMany({
       where:{serviceCode:'MENTORY',revokedAt:null,OR:[{endsAt:dayRange(now,day)},...retries.map(r=>({endsAt:r.expiresAt,subscription:{userId:r.userId}}))],startsAt:{lte:now},subscription:{revokedAt:null,startsAt:{lte:now},contract:{status:'FORMALIZED'}}},
       select:{endsAt:true,subscription:{select:{id:true,userId:true,user:{select:{email:true,name:true}}}}}
     });
     const subs=[...legacySubs,...grants.map(g=>({...g.subscription,expiresAt:g.endsAt}))];
+    const eligibleRetryIds=new Set<string>();
     for(const sub of subs){
       summary.evaluated++;
       // Evaluate uninterrupted coverage across both access engines at expiry.
@@ -49,6 +49,7 @@ export async function runMentoryReminders(now=new Date()){
       const recipients=scheduled?eligibleRecipients:eligibleRecipients.filter(email=>retries.some(r=>r.userId===sub.userId&&r.expiresAt.getTime()===sub.expiresAt.getTime()&&r.recipientEmail===email.trim().toLowerCase()));
       if(day!==0&&sub.expiresAt<=now){summary.skipped++;continue;}
       if(!recipients.length){summary.skipped++;continue;}
+      for(const retry of retries){if(retry.userId===sub.userId&&retry.expiresAt.getTime()===sub.expiresAt.getTime()&&recipients.some(email=>email.trim().toLowerCase()===retry.recipientEmail))eligibleRetryIds.add(retry.id);}
       const eventType=`D${day}`;
       const date=sub.expiresAt.toLocaleDateString('pt-BR',{timeZone:'UTC'});
       const text=day===0?
@@ -81,6 +82,11 @@ export async function runMentoryReminders(now=new Date()){
           summary.pending++;
         }
       }
+    }
+    const obsolete=retries.filter(r=>!eligibleRetryIds.has(r.id)).map(r=>r.id);
+    if(obsolete.length){
+      const result=await prisma.mentoryAccessReminderDelivery.updateMany({where:{id:{in:obsolete},status:{in:['PENDING','FAILED','SENDING']},nextAttemptAt:{lte:now}},data:{status:'CANCELLED'}});
+      summary.cancelled+=result.count;
     }
   }
   return summary;
