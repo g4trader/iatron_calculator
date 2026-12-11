@@ -8,10 +8,10 @@ export function trackNavigation(step:NavigationStep){
  void fetch('/api/mentory/funnel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({consent:true,sessionId,step}),keepalive:true}).catch(()=>{});
  }catch{}
 }
-export default function FunnelConsent({step}:{step:'landing_view'|'application_start'}){
+export default function FunnelConsent({step}:{step:'landing_view'|'launch_view'|'application_start'}){
  const [choice,setChoice]=useState<string|null>(null);
  useEffect(()=>{try{const saved=sessionStorage.getItem(key);setChoice(saved??'unset');if(saved==='yes')trackNavigation(step);}catch{setChoice('no');}},[step]);
- useEffect(()=>{if(step!=='landing_view')return;const click=(e:MouseEvent)=>{if(e.target instanceof Element&&e.target.closest('a[href="/aplicacao"]'))trackNavigation('application_click');};document.addEventListener('click',click);return()=>document.removeEventListener('click',click);},[step]);
+ useEffect(()=>{if(step!=='landing_view'&&step!=='launch_view')return;const click=(e:MouseEvent)=>{if(e.target instanceof Element&&e.target.closest('a[href="/aplicacao"]'))trackNavigation(step==='launch_view'?'launch_click':'application_click');};document.addEventListener('click',click);return()=>document.removeEventListener('click',click);},[step]);
  function choose(value:string){try{sessionStorage.setItem(key,value);if(value==='yes')trackNavigation(step);else sessionStorage.removeItem(sessionKey);}catch{}setChoice(value);}
  if(choice===null)return null;
  const control={display:'inline-flex',alignItems:'center',justifyContent:'center',minHeight:44,padding:'8px 14px',border:'1px solid #587A9E',borderRadius:8,background:'transparent',color:'#E4EDF7',fontSize:14,fontWeight:600,cursor:'pointer',lineHeight:1.4} as const;
