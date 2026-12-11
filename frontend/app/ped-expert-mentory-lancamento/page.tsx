@@ -1,0 +1,38 @@
+import Link from 'next/link';
+import type { Metadata } from 'next';
+import FunnelConsent from '@/components/mentory/FunnelConsent';
+import '../ped-expert-mentory/brand-landing.css';
+import './launch.css';
+
+export const metadata: Metadata = {
+ title:'PED EXPERT MENTORY | Domine o plantão pediátrico',
+ description:'Seis meses de mentoria em urgências e emergências pediátricas com o Dr. Aristóteles Pires.',
+ robots:{index:false,follow:true},
+};
+const questions=[
+ 'Já abriu o protocolo no meio da sala vermelha e não encontrou a resposta enquanto a criança piorava?',
+ 'Já percebeu que a equipe de enfermagem não confiou totalmente na sua conduta?',
+ 'Já foi para casa com medo de ter errado na condução de um caso grave?',
+ 'Já teve medo de ser processado por erro médico?',
+ 'Já viu um colega recusar a escala que você aceitou e refletiu sobre a importância da qualificação?',
+ 'Já ouviu “e agora, doutor?” e precisou responder sem tempo para pensar melhor?',
+ 'Já terminou vários cursos e ebooks e travou no mesmo ponto no plantão seguinte?',
+ 'Já se sentiu perdido na sala vermelha, tendo que decidir rapidamente com o tempo correndo?'
+];
+const method=[['P','Prática','Conhecimento aplicado a problemas reais, para aproximar cada conteúdo da realidade do plantão.'],['E','Evidência científica','Condutas orientadas pelas melhores evidências disponíveis.'],['D','Direcionamento','Uma sequência de aprendizado prático orientada pela experiência clínica e docente.']];
+const benefits=['Confiança para agir em situações críticas','Clareza para tomar decisões fundamentadas e atualizadas','Segurança para comunicar-se com famílias e liderar equipes','Conhecimento para aplicar protocolos atualizados','Qualificação e valorização profissional'];
+const ecosystem=[['01','Mentoria ao vivo','Encontros semanais com o Dr. Aristóteles Pires, aulas aprofundadas, atualização, discussão de casos e perguntas e respostas. Os encontros ficam gravados.'],['02','Trilhas de conteúdo','Aprendizado organizado por sistemas, dos fundamentos da emergência ao manejo da sala vermelha.'],['03','Comunidade PED EXPERT','Espaço de troca educacional entre mentorados e mentor, com discussão de casos e decisões práticas, preservando a privacidade dos pacientes.'],['04','PEDIATRON','Acesso à Folha PCR por doze meses, recurso complementar de apoio à prática pediátrica.']];
+const extras=[['Protocolos práticos','Materiais de apoio para consultar e revisar os conteúdos das aulas.'],['Mapas mentais','Organização visual para consolidar o aprendizado.'],['Networking médico','Trocas profissionais com outros mentorados.'],['Aulas bônus','Temas de desenvolvimento profissional, comunicação, carreira e segurança jurídica e financeira.']];
+const faq=[['Para quem é destinada a mentoria?','A formação é direcionada a médicos generalistas, socorristas e pediatras que atuam em urgências e emergências pediátricas.'],['Preciso ser pediatra?','Não. O conteúdo progride dos fundamentos aos temas avançados.'],['As aulas ficam gravadas?','Sim, durante o período de acesso.'],['Por quanto tempo terei acesso?','A mentoria tem duração de seis meses.'],['Posso renovar?','Sim, consulte a equipe sobre as condições de renovação.'],['Como funciona o pagamento?','A equipe apresenta as condições comerciais e orienta a formalização após a avaliação da candidatura.']];
+function CTA({children='Fazer pré-matrícula'}:{children?:string}){return <Link className="launch-cta" href="/aplicacao">{children}<span aria-hidden="true">→</span></Link>}
+export default function LaunchPage(){return <main className="mentory-landing launch">
+<header className="launch-nav launch-wrap"><Link href="/ped-expert-mentory"><img src="/mentory/brand/logo-principal.svg" alt="PED EXPERT MENTORY"/></Link><Link href="/minha-pediatron">Área do aluno</Link></header>
+<section className="launch-hero"><div className="launch-wrap launch-split"><div><p className="launch-kicker">PED EXPERT MENTORY · 6 meses</p><h1>Domine as urgências e emergências pediátricas com <em>segurança, confiança e agilidade.</em></h1><p>Quando a criança grave chega, cada decisão importa.</p><h2>Conduta fundamentada. Plantão mais seguro.</h2><p>Faça parte de uma comunidade de médicos comprometidos com a excelência no plantão pediátrico.</p><CTA/></div><img className="launch-portrait" src="/images/a_clean_cutout_portrait_on_a_transparent_backgroun.png" alt="Dr. Aristóteles Pires"/></div></section>
+<section className="launch-light"><div className="launch-wrap"><p className="launch-kicker">A realidade do plantão</p><h2>Você já passou por alguma destas situações?</h2><div className="launch-grid two">{questions.map(q=><article key={q}>{q}</article>)}</div><h3>Conhecimento, sozinho, nem sempre é suficiente.</h3><p>Treinamento com prática, evidência e direcionamento ajuda a transformar conhecimento em decisões fundamentadas.</p><CTA>Não quero mais passar por isso</CTA></div></section>
+<section className="launch-light"><div className="launch-wrap launch-split"><img className="launch-photo" src="/images/dr-aristoteles-pires.png" alt="Dr. Aristóteles Pires" loading="lazy"/><div><p className="launch-kicker">Seu mentor</p><h2>Dr. Aristóteles Pires</h2><p>Doutor em Pediatria (UFCSPA), intensivista pediátrico titulado pela AMIB. Atua na pediatria desde 1999, com experiência em urgências e emergências pediátricas.</p><p>Médico do corpo clínico do Hospital Moinhos de Vento, onde atua em assistência, pesquisa e ensino, como preceptor da residência médica em pediatria e professor convidado da pós-graduação em terapia intensiva da Faculdade de Ciências da Saúde Moinhos de Vento.</p><p>Criador da PED EXPERT MENTORY.</p><CTA/></div></div></section>
+<section className="launch-dark"><div className="launch-wrap"><p className="launch-kicker">Metodologia</p><h2>O método PED</h2><p>Experiência clínica e docente aliada à prática baseada em evidências.</p><div className="launch-grid three">{method.map(([letter,title,desc])=><article key={letter}><strong className="launch-letter">{letter}</strong><h3>{title}</h3><p>{desc}</p></article>)}</div></div></section>
+<section className="launch-light"><div className="launch-wrap"><p className="launch-kicker">Sua evolução</p><h2>Desenvolva o preparo para os desafios do plantão.</h2><ul className="launch-checks">{benefits.map(b=><li key={b}>{b}</li>)}</ul></div></section>
+<section className="launch-dark"><div className="launch-wrap"><p className="launch-kicker">Ecossistema digital</p><h2>Muito além de um curso de pediatria.</h2><div className="launch-grid two">{ecosystem.map(([n,t,d])=><article key={n}><span className="launch-kicker">{n}</span><h3>{t}</h3><p>{d}</p></article>)}</div><CTA>Quero entrar na PED EXPERT MENTORY</CTA></div></section>
+<section className="launch-light"><div className="launch-wrap"><p className="launch-kicker">Benefícios adicionais</p><h2>Conhecimento que acompanha sua evolução.</h2><div className="launch-grid two">{extras.map(([t,d])=><article key={t}><h3>{t}</h3><p>{d}</p></article>)}</div><CTA>Quero fazer minha pré-matrícula</CTA></div></section>
+<section className="launch-light"><div className="launch-wrap"><h2>Perguntas frequentes</h2>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+<section className="launch-dark launch-final"><div className="launch-wrap"><h2>Seu próximo plantão merece seu melhor preparo.</h2><p>Apresente seu perfil à equipe. A candidatura não gera compromisso financeiro.</p><CTA/></div></section><FunnelConsent step="landing_view"/><footer className="mentory-footer">© PED EXPERT MENTORY · PEDIATRON · Formação complementar, não substitui julgamento clínico ou atendimento assistencial.</footer></main>}
