@@ -38,7 +38,7 @@
 .heroPortrait{position:relative;align-self:end;justify-self:end;width:100%;max-width:520px;isolation:isolate;animation:portraitIn .9s .08s both}
 .heroPortrait::before,.mentorPortrait::before{content:"";position:absolute;z-index:-1;inset:4% -5% 3%;background:radial-gradient(ellipse at 50% 45%,#2bc8ea39,transparent 68%);border-radius:50%;pointer-events:none}
 .heroPortrait::after{content:"";position:absolute;inset:auto 0 0;height:26%;background:linear-gradient(0deg,#061424,transparent);z-index:1;pointer-events:none}
-.heroPortrait img{position:relative;width:100%;height:auto;aspect-ratio:473/649;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 18px #3dc7e731);mask-image:linear-gradient(#000 88%,transparent)}
+.heroPortrait img{position:relative;width:100%;height:auto;aspect-ratio:473/649;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 18px #3dc7e731);mask-image:linear-gradient(90deg,transparent 0%,#0003 4%,#000b 11%,#000 20%,#000 80%,#000b 89%,#0003 96%,transparent 100%),linear-gradient(180deg,#000 80%,transparent 100%);mask-composite:intersect;-webkit-mask-composite:source-in}
 .heroPortrait figcaption{position:absolute;bottom:7%;left:5%;z-index:3;color:white;display:inline-block;border-left:3px solid var(--cyan);padding:5px 0 5px 15px;text-shadow:0 2px 14px #020a13}
 .heroPortrait figcaption strong{font-size:clamp(20px,2.1vw,30px);font-weight:700;letter-spacing:-.03em}
 .methodRail{position:relative;overflow:hidden;z-index:2;border-top:1px solid #55cbe640;border-bottom:1px solid #55cbe635;background:linear-gradient(100deg,#0a273b,#103852,#0d273c);box-shadow:0 5px 35px #0aa6d013}
@@ -65,7 +65,7 @@
 .mentor{background:radial-gradient(ellipse at 28% 48%,#215272,transparent 62%),linear-gradient(120deg,#0a2135,#071524);overflow:hidden;padding-bottom:0}
 .mentorGrid{display:grid;grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr);align-items:center;gap:clamp(35px,7vw,90px)}
 .mentorPortrait{position:relative;isolation:isolate;max-width:455px;align-self:end}
-.mentorPortrait img{width:100%;aspect-ratio:469/646;object-fit:contain;object-position:bottom;mask-image:linear-gradient(#000 90%,transparent)}
+.mentorPortrait img{width:100%;aspect-ratio:469/646;object-fit:contain;object-position:bottom;mask-image:linear-gradient(90deg,transparent 0%,#0003 4%,#000b 11%,#000 20%,#000 80%,#000b 89%,#0003 96%,transparent 100%),linear-gradient(180deg,#000 78%,transparent 100%);mask-composite:intersect;-webkit-mask-composite:source-in}
 .mentorPortrait::after{content:"";position:absolute;inset:auto 0 0;height:23%;background:linear-gradient(0deg,#0a2135,transparent);pointer-events:none}
 .mentorGrid>div{padding-bottom:70px}.mentorGrid h2{color:#f2f9ff}
 .page .lead{font-size:clamp(17px,1.7vw,21px);line-height:1.65;color:#cadce8;margin-top:19px;margin-bottom:15px}
@@ -122,7 +122,7 @@
 .closing::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061425 0%,#071526cc 46%,#07152688),url('/mentory/lp4/cinematic-hospital.webp') center/cover;opacity:.55}
 .closingGrid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding-top:35px}
 .closingCopy{align-self:center;padding:30px 0 48px;display:flex;align-items:flex-start;flex-direction:column;gap:8px}
-.closingGrid>img{width:100%;max-width:380px;justify-self:center;align-self:end;mask-image:linear-gradient(#000 82%,transparent);filter:drop-shadow(0 0 24px #50cbec1c)}
+.closingGrid>img{width:100%;max-width:380px;justify-self:center;align-self:end;mask-image:linear-gradient(90deg,transparent 0%,#0003 4%,#000b 11%,#000 20%,#000 80%,#000b 89%,#0003 96%,transparent 100%),linear-gradient(180deg,#000 76%,transparent 100%);mask-composite:intersect;-webkit-mask-composite:source-in;filter:drop-shadow(0 0 24px #50cbec1c)}
 .supportSection{background:#071526;padding:22px 0 68px}
 .supportCard{display:flex;align-items:center;justify-content:space-between;gap:32px;background:linear-gradient(130deg,#12354a,#112d42);border:1px solid #85c8e73d;border-left:4px solid #43c77b;border-radius:15px;padding:30px 34px;box-shadow:0 15px 40px #050c1a33}
 .supportCard h2{font-size:clamp(28px,3vw,37px);margin-bottom:10px}.supportCard p{color:#c3d8e5;max-width:68ch}
