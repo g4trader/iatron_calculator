@@ -158,25 +158,28 @@ export default function LP4() {
           <CTA />
         </div>
         <figure className={styles.heroPortrait}>
-          <img src={assets + '/retrato-2.webp'} alt="Dr. Aristóteles Pires" width={473} height={649} fetchPriority="high" />
+          <img src={assets + '/cinematic-retrato-2.webp'} alt="Dr. Aristóteles Pires" width={473} height={649} fetchPriority="high" />
           <figcaption><strong>Dr. Aristóteles Pires</strong></figcaption>
         </figure>
       </div>
     </section>
+    <div className={styles.methodRail} aria-label="Prática, evidência científica e direcionamento">
+      <div className={styles.railTrack} aria-hidden="true">{Array.from({length:4},(_,i)=><span key={i}>Prática <i>✦</i> Evidência científica <i>✦</i> Direcionamento <i>✦</i></span>)}</div>
+    </div>
 
-    <section className={styles.light + ' ' + styles.section} aria-labelledby="desafios">
+    <section className={styles.section + ' ' + styles.challenges} aria-labelledby="desafios">
       <div className={styles.container}>
-        <div className={styles.introSplit} style={{gridTemplateColumns:'1fr'}}>
+        <div className={styles.challengeIntro}>
           <h2 id="desafios">{"Responda com sinceridade: você que atende criança grave certamente já passou pelo menos por uma destas situações:"}</h2>
         </div>
-        <ul className={styles.questionGrid}>{questions.map(q => <li key={q}><span aria-hidden="true">?</span><p>{q}</p></li>)}</ul>
+        <ul className={styles.questionGrid}>{questions.map(q => <li key={q}><span aria-hidden="true">✦</span><p>{q}</p></li>)}</ul>
         <div className={styles.callout}><div><h3>{"Poucas perguntas e um diagnóstico só: o problema não é o conhecimento."}</h3><p>{"Falta treinamento na conduta correta, com prática, evidência e direcionamento."}</p></div><CTA>Não quero mais passar por isso</CTA></div>
       </div>
     </section>
 
     <section id="mentor" className={styles.section + ' ' + styles.mentor} aria-labelledby="mentor-title">
       <div className={styles.container + ' ' + styles.mentorGrid}>
-        <figure className={styles.mentorPortrait}><img src={assets + '/retrato-1.webp'} alt="Dr. Aristóteles Pires" width={469} height={646} loading="lazy" /></figure>
+        <figure className={styles.mentorPortrait}><img src={assets + '/cinematic-retrato-1.webp'} alt="Dr. Aristóteles Pires" width={469} height={646} loading="lazy" /></figure>
         <div>
           <h2 id="mentor-title">Dr. Aristóteles Pires</h2>
           <p className={styles.lead}>{"Dr. Aristóteles Pires é doutor em pediatria (UFCSPA) e intensivista pediátrico titulado pela AMIB. Trabalha na pediatria desde 1999 e tem ampla experiência em urgências e emergências pediátricas. É médico do corpo clínico do Hospital Moinhos de Vento (HMV), onde atua em assistência, pesquisa e ensino, como preceptor da residência médica em pediatria e professor convidado da Pós-Graduação em Terapia Intensiva da Faculdade de Ciências da Saúde Moinhos de Vento (FACSMH). Criador do programa de educação e qualificação médica PED EXPERT MENTORY"}</p>
@@ -185,7 +188,7 @@ export default function LP4() {
       </div>
     </section>
 
-    <section id="metodo" className={styles.section + ' ' + styles.light} aria-labelledby="metodo-title">
+    <section id="metodo" className={styles.section + ' ' + styles.methodSection} aria-labelledby="metodo-title">
       <div className={styles.container}>
         <div className={styles.introSplit}>
           <h2 id="metodo-title">O método PED é baseado em 3 pilares:</h2>
@@ -202,7 +205,7 @@ export default function LP4() {
       </div>
     </section>
 
-    <section id="ecossistema" className={styles.section + ' ' + styles.light} aria-labelledby="eco-title">
+    <section id="ecossistema" className={styles.section + ' ' + styles.ecosystem} aria-labelledby="eco-title">
       <div className={styles.container}>
         <div className={styles.introSplit}><h2 id="eco-title">{"Acesso exclusivo à PED EXPERT MENTORY."}</h2><p>{"Um ecossistema projetado para a sua qualificação profissional, conexão e desenvolvimento médico."}</p></div>
         <p style={{marginBottom:24}}>Na plataforma você terá acesso a:</p>
@@ -239,18 +242,18 @@ export default function LP4() {
 
     <section className={styles.closing} aria-label="Fazer pré-matrícula">
       <div className={styles.container + ' ' + styles.closingGrid}>
-        <div><Brand named /><CTA /></div>
-        <img src={assets + '/retrato-3.webp'} alt="Dr. Aristóteles Pires" width={472} height={645} loading="lazy" />
+        <div className={styles.closingCopy}><Brand named /><CTA /></div>
+        <img src={assets + '/cinematic-retrato-3.webp'} alt="Dr. Aristóteles Pires" width={472} height={645} loading="lazy" />
       </div>
     </section>
-    <section id="suporte" className={styles.light + ' ' + styles.section} aria-labelledby="suporte-title">
+    <section id="suporte" className={styles.supportSection} aria-labelledby="suporte-title">
       <div className={styles.container}>
-        <div className={styles.callout} style={{marginTop:0,borderLeftColor:'#128c4b',borderRadius:8}}>
+        <div className={styles.supportCard}>
           <div>
-            <h2 id="suporte-title" style={{fontSize:'clamp(26px,3vw,38px)'}}>Ainda tem dúvida ?</h2>
+            <h2 id="suporte-title">Ainda tem dúvida ?</h2>
             <p>Se você ficou com qualquer dúvida referente à inscrição na Ped Expert Mentory, fale com a minha equipe pelo WhatsApp.</p>
           </div>
-          <a className={styles.cta} style={{background:'#087a43'}} href={process.env.PEDIATRON_OPEN_COMMUNITY_URL || 'https://chat.whatsapp.com/IZfXGWubm5gKO9baqP2lWa'} target="_blank" rel="noopener noreferrer">
+          <a className={styles.whatsapp} href={process.env.PEDIATRON_OPEN_COMMUNITY_URL || 'https://chat.whatsapp.com/IZfXGWubm5gKO9baqP2lWa'} target="_blank" rel="noopener noreferrer">
             <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
               <path d="M12.04 2C6.55 2 2.08 6.47 2.08 11.96c0 1.76.46 3.48 1.34 5L2 22l5.2-1.36a9.96 9.96 0 0 0 4.84 1.24h.01c5.49 0 9.96-4.47 9.96-9.96A9.95 9.95 0 0 0 12.04 2Zm0 18.19a8.19 8.19 0 0 1-4.18-1.15l-.3-.18-3.08.81.82-3-.2-.31a8.18 8.18 0 0 1-1.25-4.4c0-4.52 3.68-8.2 8.2-8.2s8.2 3.68 8.2 8.2-3.68 8.23-8.21 8.23Zm4.51-6.15c-.25-.13-1.48-.73-1.7-.81-.23-.08-.4-.13-.57.13-.16.25-.65.81-.8.98-.14.17-.29.19-.54.06-.25-.12-1.06-.39-2.02-1.25-.74-.66-1.25-1.49-1.39-1.74-.15-.25-.02-.39.1-.51.11-.11.25-.29.38-.44.12-.14.16-.25.25-.41.08-.17.04-.32-.02-.44-.06-.13-.57-1.37-.78-1.88-.2-.49-.41-.42-.57-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.11s.9 2.45 1.03 2.62c.12.17 1.77 2.7 4.28 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.08 1.48-.61 1.69-1.2.21-.59.21-1.1.15-1.2-.06-.11-.23-.17-.48-.3Z"/>
             </svg>
