@@ -1,4 +1,5 @@
 import {allowsLegacyCommercialAccess} from '@/lib/mentory/commercial-legacy-policy';
+import {planManualAccess,legacyMode} from '@/lib/mentory/manual-access-policy';
 import { startHlsImport, listDriveVideos } from '@/lib/mentory/hls-jobs';
 import { readHlsObject } from '@/lib/mentory/hls';
 import { beginMediaUpload, finishMediaUpload, readCaptions } from '@/lib/mentory/gcs-video';
@@ -46,23 +47,52 @@ async function run(req: NextRequest, context: { params: Promise<{ path?: string[
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||!['trial','courtesy','commercial'].includes(type))throw new MentoryError(400,'Informe email e tipo de acesso válidos.');
       const days=Number(body.days);
       if(type!=='commercial'&&(!Number.isInteger(days)||days<1||days>730))throw new MentoryError(400,'Informe de 1 a 730 dias.');
+      if(type==='trial'||type==='courtesy'){
+        const reason=typeof body.reason==='string'?body.reason.trim():'';
+        const outcome=await prisma.$transaction(async tx=>{
+          const now=new Date();
+          const user=await tx.user.findFirst({where:{email:{equals:email,mode:'insensitive'}},select:{id:true}});
+          if(!user)throw new MentoryError(404,'O aluno precisa criar sua conta Pediatron antes da liberação.');
+          const selected=body.renew===true&&typeof body.subscriptionId==='string'?await tx.mentorySubscription.findFirst({where:{id:body.subscriptionId,userId:user.id},include:{enrollment:{select:{status:true}}}}):null;
+          const current=await tx.mentorySubscription.findMany({where:{userId:user.id,status:'ACTIVE',expiresAt:{gt:now}},include:{enrollment:{select:{status:true}}}});
+          const commercial=await tx.mentoryCommercialServiceGrant.findFirst({where:{serviceCode:'MENTORY',endsAt:{gt:now},revokedAt:null,subscription:{userId:user.id,revokedAt:null,contract:{status:'FORMALIZED'}}},select:{subscriptionId:true}});
+          const plan=planManualAccess({mode:type,days,reason,renew:body.renew===true,expectedExpiresAt:typeof body.expectedExpiresAt==='string'?body.expectedExpiresAt:undefined,selected,current,commercialCoverage:!!commercial,now});
+          if(!plan.ok)throw new MentoryError(409,plan.error);
+          await tx.mentoryRoleGrant.upsert({where:{userId_role:{userId:user.id,role:'mentory_student'}},create:{userId:user.id,role:'mentory_student'},update:{}});
+          let subscriptionId:string;
+          if(plan.operation==='extend'&&selected){
+            const updated=await tx.mentorySubscription.updateMany({where:{id:selected.id,userId:user.id,status:'ACTIVE',expiresAt:selected.expiresAt},data:{expiresAt:plan.expiresAt}});
+            if(updated.count!==1)throw new MentoryError(409,'A vigência mudou. Atualize a página.');
+            subscriptionId=selected.id;
+          }else{
+            const subscription=await tx.mentorySubscription.create({data:{userId:user.id,startedAt:plan.startsAt,expiresAt:plan.expiresAt,status:'ACTIVE',priceCents:0,renewalPriceCents:MENTORY_PRICE_CENTS,renewalTermsVersion:'manual-'+type+'-v1'}});
+            await tx.mentoryEnrollment.create({data:{userId:user.id,subscriptionId:subscription.id,status:'ACTIVE'}});
+            subscriptionId=subscription.id;
+          }
+          await tx.mentoryAuditLog.create({data:{actorId:actor.id,entityId:user.id,action:plan.operation==='extend'?'student.renew':'student.grant',metadata:{type,operation:plan.operation,reason,days,subscriptionId,previousSubscriptionId:selected?.id??null,previousExpiresAt:selected?.expiresAt.toISOString()??null,startsAt:plan.startsAt.toISOString(),expiresAt:plan.expiresAt.toISOString(),payment:'none'}}});
+          return {expiresAt:plan.expiresAt};
+        },{isolationLevel:'Serializable'});
+        return json({expiresAt:outcome.expiresAt,notificationPending:false});
+      }
+      if(body.paymentConfirmed!==true)throw new MentoryError(400,'Confirme o pagamento externo somente se ele tiver sido realizado.');
       const result=await prisma.$transaction(async tx=>{
         const user=await tx.user.findFirst({where:{email:{equals:email,mode:'insensitive'}},select:{id:true,emailVerified:true,folhaPcrBenefitUntil:true,commercialStage:true,commercialPaymentReference:true}});
         if(!user)throw new MentoryError(404,'O aluno precisa criar sua conta Pediatron antes da liberação.');
         if(type==='commercial'){
-          const legacyPaid=body.renew===true?await tx.mentorySubscription.findFirst({where:{userId:user.id,status:'ACTIVE',expiresAt:{gt:new Date()},priceCents:{gt:0},renewalTermsVersion:{startsWith:'manual-commercial-'}},select:{id:true}}):null;
+          const legacyPaid=body.renew===true&&typeof body.subscriptionId==='string'?await tx.mentorySubscription.findFirst({where:{id:body.subscriptionId,userId:user.id,status:'ACTIVE',startedAt:{lte:new Date()},expiresAt:{gt:new Date()},priceCents:{gt:0},renewalTermsVersion:{startsWith:'manual-commercial-'},enrollment:{status:'ACTIVE'}},select:{id:true,expiresAt:true}}):null;
           if(!allowsLegacyCommercialAccess(body.renew,Boolean(legacyPaid)))throw new MentoryError(409,'Utilize Gestão Comercial > Simulador para contratar ou converter o acesso experimental.');
+          if(legacyPaid?.expiresAt.toISOString()!==body.expectedExpiresAt)throw new MentoryError(409,'A vigência mudou. Atualize a página.');
         }
         if(type==='commercial'&&!user.emailVerified)throw new MentoryError(409,'O aluno precisa confirmar o e-mail antes da aprovação do pagamento.');
         if(type==='commercial'){
           const proofId='mentory_payment_'+createHash('sha256').update(user.id).digest('hex');
           const proof=await tx.mentoryPrivateAsset.findUnique({where:{id:proofId},select:{checksum:true}});
-          if(body.renew===true && !(typeof body.paymentReference==='string' && body.paymentReference.trim().length>=3 && body.paymentReference.length<=200))throw new MentoryError(409,'Informe uma nova referência de pagamento para renovar.');
+          if(body.renew===true && !(typeof body.paymentReference==='string' && body.paymentReference.trim().length>=3 && body.paymentReference.length<=200 && !/^(isento|cortesia|gratuito|sem pagamento|sem cobran[cç]a)$/i.test(body.paymentReference.trim())))throw new MentoryError(409,'Informe uma nova referência de pagamento para renovar.');
           if(!proof && !(user.commercialStage==='PAYMENT_CONFIRMED' && user.commercialPaymentReference) && !(typeof body.paymentReference==='string' && body.paymentReference.trim().length>=3 && body.paymentReference.length<=200))throw new MentoryError(409,'Informe a referência do pagamento confirmado ou anexe o comprovante.');
         }
         const now=new Date();
         const current=await tx.mentorySubscription.findFirst({where:{userId:user.id,status:'ACTIVE',expiresAt:{gt:now}},orderBy:{expiresAt:'desc'}});
-        if(current&&body.renew!==true)throw new MentoryError(409,'Já existe acesso ativo. Use a renovação para estender a vigência.');
+        if(!current||current.id!==body.subscriptionId||legacyMode(current)!=='commercial')throw new MentoryError(409,'Gerencie a assinatura comercial ativa antes de renovar.');
         if(body.renew===true&&type!=='commercial')throw new MentoryError(400,'Renovação disponível para acesso comercial.');
         const start=current?current.expiresAt:now;
         const end=type==='commercial'?sixMonthsAfter(start):new Date(start.getTime()+days*86400000);
@@ -232,6 +262,7 @@ async function run(req: NextRequest, context: { params: Promise<{ path?: string[
   } catch (e) {
     if (e instanceof MentoryError) return json({ error: e.message }, e.status);
     if (e instanceof SyntaxError) return json({ error: 'Solicitação inválida.' }, 400);
+    if(typeof e==='object'&&e!==null&&'code' in e&&e.code==='P2034') return json({error:'O registro foi alterado simultaneamente. Atualize a página e tente novamente.'},409);
     return json({ error: 'Não foi possível concluir. Atualize a página e tente novamente.' }, 500);
   }
 }

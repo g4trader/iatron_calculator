@@ -1,7 +1,35 @@
 'use client';
 import {useState,useRef} from 'react';
 import {useRouter} from 'next/navigation';
-export default function GrantMentory({email='',renew=false}:{email?:string;renew?:boolean}){
- const router=useRouter();const [type,setType]=useState(renew?'commercial':'trial');const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');const lock=useRef(false);
- return <form className="form-grid" onSubmit={async e=>{e.preventDefault();if(lock.current)return;const f=new FormData(e.currentTarget);lock.current=true;setBusy(true);setMessage('');try{const r=await fetch('/api/mentory/admin/student-access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.get('email'),type,days:Number(f.get('days')||30),renew,paymentReference:f.get('paymentReference')})});const data=await r.json();if(!r.ok)throw Error(data.error||'Não foi possível liberar acesso.');setMessage(data.notificationPending?'Acesso salvo; notificação pendente.':'Acesso salvo.');router.refresh();}catch(e){setMessage(e instanceof Error?e.message:'Falha ao salvar.');}finally{lock.current=false;setBusy(false);}}}><label>E-mail da conta<input type="email" name="email" defaultValue={email} readOnly={!!email} required/></label><label>Modalidade<select value={type} disabled={renew} onChange={e=>setType(e.target.value)}><option value="trial">Experimental</option><option value="courtesy">Cortesia</option>{renew&&<option value="commercial">Comercial</option>}</select></label>{type==='commercial'?<><p>Mentory: 6 meses. Folha PCR: benefício independente de 12 meses.</p><label>Referência do pagamento<input name="paymentReference" required minLength={3} maxLength={200}/></label><label><input type="checkbox" required/> Confirmo o pagamento externo.</label></>:<label>Dias de acesso<input type="number" name="days" min={1} max={730} defaultValue={30} required/></label>}<button className="btn btn-primary" disabled={busy}>{busy?'Salvando…':renew?'Renovar Mentory':'Conceder Mentory'}</button>{!renew&&<a className="btn btn-outline" href={"/mentory/admin/comercial/simulador?customerSearch="+encodeURIComponent(email)}>Contratação comercial</a>}<p role="status">{message}</p></form>;
+import type {ManualMode} from '@/lib/mentory/manual-access-policy';
+type Target={id:string;expiresAt:string;active:boolean;options:ManualMode[]};
+export default function GrantMentory({email='',userId='',target}:{email?:string;userId?:string;target?:Target}){
+ const router=useRouter();
+ const options:ManualMode[]=target?.options??['trial','courtesy'];
+ const [type,setType]=useState<ManualMode>(options[0]??'courtesy');
+ const [busy,setBusy]=useState(false);
+ const [message,setMessage]=useState('');
+ const [error,setError]=useState(false);
+ const lock=useRef(false);
+ const commercial=type==='commercial';
+ const startMessage=target?.active?'Os dias serão acrescentados à vigência atual.':'A nova vigência começa no momento da liberação.';
+ const commercialUrl='/mentory/admin/comercial/simulador?'+new URLSearchParams(userId?{customer:userId}:{customerSearch:email});
+ return <form className="form-grid" onSubmit={async e=>{
+  e.preventDefault();if(lock.current)return;
+  const form=new FormData(e.currentTarget);lock.current=true;setBusy(true);setError(false);setMessage('');
+  try{
+   const r=await fetch('/api/mentory/admin/student-access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.get('email'),type,days:Number(form.get('days')||30),renew:!!target,subscriptionId:target?.id,expectedExpiresAt:target?.expiresAt,reason:form.get('reason'),paymentReference:form.get('paymentReference'),paymentConfirmed:form.get('paymentConfirmed')==='on'})});
+   const data=await r.json();if(!r.ok)throw Error(data.error||'Não foi possível liberar acesso.');
+   setMessage('Acesso salvo até '+new Date(data.expiresAt).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})+(data.notificationPending?'; notificação pendente.':'.'));router.refresh();
+  }catch(e){setError(true);setMessage(e instanceof Error?e.message:'Falha ao salvar.');}
+  finally{lock.current=false;setBusy(false);}
+ }}>
+ <label>E-mail da conta<input type="email" name="email" defaultValue={email} readOnly={!!email} required/></label>
+ <label>Modalidade<select value={type} onChange={e=>{setType(e.target.value as ManualMode);setMessage('');}}>{options.map(mode=><option key={mode} value={mode}>{mode==='trial'?'Experimental — sem cobrança':mode==='courtesy'?'Cortesia — sem cobrança':'Renovação comercial (contrato legado)'}</option>)}</select></label>
+ {commercial?<><p>Mentory: 6 meses. Folha PCR: benefício independente de 12 meses. Somente para renovação de assinatura comercial legada ativa.</p><label>Referência do pagamento<input name="paymentReference" required minLength={3} maxLength={200}/></label><label style={{display:'flex',alignItems:'center',gap:10}}><input name="paymentConfirmed" type="checkbox" required style={{width:18,minHeight:18,height:18,flexShrink:0}}/> Confirmo o pagamento externo.</label></>:<>
+ <p>{startMessage} A concessão libera apenas a Mentoria, sem cobrança ou registro de pagamento. Outros serviços têm licenças independentes.</p><label>Dias de acesso<input type="number" name="days" min={1} max={730} defaultValue={30} required/></label><label>Motivo da concessão<input name="reason" minLength={8} maxLength={500} required placeholder="Ex.: cortesia autorizada pela administração"/></label></>}
+ <button className="btn btn-primary" disabled={busy}>{busy?'Salvando…':commercial?'Renovar assinatura comercial':target?.active?'Prorrogar acesso':type==='courtesy'?'Conceder cortesia':'Liberar acesso experimental'}</button>
+ {!commercial&&<a className="btn btn-outline" href={commercialUrl}>Contratar Mentoria pelo simulador comercial</a>}
+ <p role={error?'alert':'status'} aria-live="polite">{message}</p>
+ </form>;
 }
