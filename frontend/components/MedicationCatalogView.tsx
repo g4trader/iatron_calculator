@@ -7,7 +7,7 @@ import { filterMedicationEntries, medicationStatusLabels } from "@/lib/clinical-
 
 const emptyFilters={query:"",category:"",route:"",status:""};
 const detailLabels=["Dose habitual","Intervalo","Dose máxima","Preparo/Diluição","Macete (fator)","Alertas/Restrições","Fonte"] as const;
-function options(items:string[]){return [...new Set(items)].sort((a,b)=>a.localeCompare(b,"pt-BR"))}
+function options(items:string[]){return Array.from(new Set(items)).sort((a,b)=>a.localeCompare(b,"pt-BR"))}
 
 export function MedicationCatalogView({entries}:{entries:MedicationEntry[]}){
  const [filters,setFilters]=useState(emptyFilters);

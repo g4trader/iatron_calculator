@@ -32,7 +32,7 @@ export async function loadMedicationCatalog():Promise<MedicationEntry[]|null>{
   if(fields)byRecord.set(source.recordId,{source,fields});
  }
  // Query decision records only for the matching, exact source versions.
- const decisionKeys=[...byRecord.values()].map(({source})=>({recordId:source.recordId,version:source.version}));
+ const decisionKeys=Array.from(byRecord.values()).map(({source})=>({recordId:source.recordId,version:source.version}));
  const reviews=decisionKeys.length?await prisma.clinicalReviewEvent.findMany({
   where:{OR:decisionKeys},
   orderBy:[{reviewedAt:"desc"},{id:"desc"}],
