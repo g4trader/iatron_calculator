@@ -23,7 +23,7 @@ export async function PortalView({account=false,callbackUrl="/minha-pediatron",v
  prisma.mentoryRoleGrant.findFirst({where:{userId:user.id,role:"mentory_student"}}),
  prisma.mentoryEnrollment.findFirst({where:{userId:user.id,status:"ACTIVE",subscription:{status:"ACTIVE",startedAt:{lte:now},expiresAt:{gt:now}}},include:{subscription:true}}),
  prisma.mentorySubscription.findFirst({where:{userId:user.id},orderBy:{expiresAt:"desc"}})]);
- const active=Boolean(grant&&enrollment),mentory=active?"/mentory/aprender":"/ped-expert-mentory";
+ const active=Boolean(grant&&enrollment),mentory=active?"/mentory/aprender":"/";
  const pcrAccess=await requirePremiumAccess(user.id,"calculator_pcr").catch(e=>{if(e instanceof CommercialAccessError)return null;throw e;});
  const pcrHref=pcrAccess?.hasAccess?(active?"/mentory/bonus/pcr":"/dashboard/pcr"):"/folha-pcr";
  const openUrl=process.env.PEDIATRON_OPEN_COMMUNITY_URL||"https://chat.whatsapp.com/IZfXGWubm5gKO9baqP2lWa";

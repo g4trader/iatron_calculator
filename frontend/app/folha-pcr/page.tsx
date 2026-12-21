@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -76,6 +77,7 @@ const steps = [
 
 export default async function LandingPage() {
   const user = await getCurrentUser();
+  if (!user) redirect("/");
   return (
     <div className="ped-theme ped-landing">
       <FunnelBeacon step="landing_view" source="landing" scope="home" />
