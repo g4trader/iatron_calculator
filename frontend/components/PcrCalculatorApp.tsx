@@ -56,7 +56,7 @@ function formatAgeWeight(input: CalculationRequest | PcrCalculationResponse["inp
 
 function PcrPrintMetricTable({ title, items }: { title: string; items: PcrMetric[] }) {
   return (
-    <section className="print-report-section">
+    <section className="print-report-section pcr-print-metrics">
       <h2>{title}</h2>
       <table>
         <tbody>
@@ -74,7 +74,7 @@ function PcrPrintMetricTable({ title, items }: { title: string; items: PcrMetric
 
 function PcrPrintDrugTable({ title, items }: { title: string; items: PcrDrug[] }) {
   return (
-    <section className="print-report-section">
+    <section className="print-report-section pcr-print-drugs">
       <h2>{title}</h2>
       <table>
         <thead>
@@ -102,6 +102,37 @@ function PcrPrintDrugTable({ title, items }: { title: string; items: PcrDrug[] }
   );
 }
 
+const PCR_PRINT_DISCLAIMER = "Ferramenta de apoio ao cálculo. Conferir dose, apresentação, concentração, protocolo institucional e avaliação clínica antes da administração.";
+
+function PcrPrintIdentity({ patientName, calculationDate, result, continuation = false }: {
+  patientName: string;
+  calculationDate: string;
+  result: PcrCalculationResponse;
+  continuation?: boolean;
+}) {
+  return (
+    <header className="print-report-section pcr-print-identity">
+      <h1>Folha PCR - Entubação e PCR{continuation ? " (continuação)" : ""}</h1>
+      <table>
+        <tbody>
+          <tr>
+            <th>Paciente</th>
+            <td>{patientName.trim() || "-"}</td>
+            <th>Data</th>
+            <td>{formatDate(calculationDate)}</td>
+          </tr>
+          <tr>
+            <th>Peso</th>
+            <td>{result.input.pesoKg} kg</td>
+            <th>Idade</th>
+            <td>{result.input.idadeAnos} anos e {result.input.idadeMeses} meses ({result.input.idadeTotalMeses} meses)</td>
+          </tr>
+        </tbody>
+      </table>
+    </header>
+  );
+}
+
 function PcrPrintReport({
   patientName,
   calculationDate,
@@ -113,45 +144,32 @@ function PcrPrintReport({
 }) {
   if (!result) {
     return (
-      <div className="print-only print-report">
+      <div className="print-only print-report pcr-print-report">
         <h1>Folha PCR</h1>
         <p>Nenhum resultado calculado.</p>
       </div>
     );
   }
 
+  const identity = { patientName, calculationDate, result };
+  const warnings = Array.from(new Set([...result.warnings, PCR_PRINT_DISCLAIMER]));
   return (
-    <div className="print-only print-report">
-      <header className="print-report-section">
-        <h1>Folha PCR - Entubação e PCR</h1>
-        <table>
-          <tbody>
-            <tr>
-              <th>Paciente</th>
-              <td>{patientName.trim() || "-"}</td>
-              <th>Data</th>
-              <td>{formatDate(calculationDate)}</td>
-            </tr>
-            <tr>
-              <th>Peso</th>
-              <td>{result.input.pesoKg} kg</td>
-              <th>Idade</th>
-              <td>{result.input.idadeAnos} anos e {result.input.idadeMeses} meses ({result.input.idadeTotalMeses} meses)</td>
-            </tr>
-          </tbody>
-        </table>
-      </header>
-
-      <PcrPrintMetricTable title="Via aérea" items={result.airway} />
-      <PcrPrintMetricTable title="Desfibrilação" items={result.shock} />
-      <PcrPrintDrugTable title="Parada cardíaca" items={result.cardiacArrest} />
-      <PcrPrintDrugTable title="Entubação" items={result.intubation} />
-      <PcrPrintDrugTable title="Agentes de reversão" items={result.reversal} />
-      <PcrPrintDrugTable title="Outras drogas úteis" items={result.usefulDrugs} />
-
-      <section className="print-report-section"><h2>Alertas importantes</h2><ul>{result.warnings.map((warning,index)=><li key={index}>{warning}</li>)}</ul></section>
-      <div className="print-report-alert">
-        Ferramenta de apoio ao cálculo. Conferir dose, apresentação, concentração, protocolo institucional e avaliação clínica antes da administração.
+    <div className="print-only print-report pcr-print-report">
+      <div className="pcr-print-sheet">
+        <PcrPrintIdentity {...identity} />
+        <PcrPrintMetricTable title="Via aérea" items={result.airway} />
+        <PcrPrintMetricTable title="Desfibrilação" items={result.shock} />
+        <PcrPrintDrugTable title="Parada cardíaca" items={result.cardiacArrest} />
+      </div>
+      <div className="pcr-print-sheet pcr-print-continuation">
+        <PcrPrintIdentity {...identity} continuation />
+        <PcrPrintDrugTable title="Entubação" items={result.intubation} />
+        <PcrPrintDrugTable title="Agentes de reversão" items={result.reversal} />
+        <PcrPrintDrugTable title="Outras drogas úteis" items={result.usefulDrugs} />
+        <section className="print-report-section pcr-print-warnings">
+          <h2>Alertas importantes</h2>
+          <ul>{warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
+        </section>
       </div>
     </div>
   );

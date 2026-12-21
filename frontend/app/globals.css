@@ -727,3 +727,121 @@ body[data-skin="light"] .pcr-calculator-surface [class*="shadow-rose"] {
 .print-only {
   display: none;
 }
+
+/* Folha PCR: dedicated A4 layout, independent of the active screen theme. */
+@media print {
+  body:has(.pcr-print-report) {
+    background: #fff !important;
+    color: #111827 !important;
+    color-scheme: light !important;
+  }
+  body:has(.pcr-print-report) :is(.mentory, .app-shell, .workspace, .workspace-main, .mentory-clinical, .ped-app, .ped-workspace, .ped-content),
+  body:has(.pcr-print-report) :is(main, main > div, main > div > section):has(.pcr-print-report) {
+    display: block !important;
+    background: #fff !important;
+    color-scheme: light !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  body .print-report.pcr-print-report,
+  body .print-report.pcr-print-report * {
+    font-family: Arial, Helvetica, sans-serif !important;
+    color: #111827 !important;
+    color-scheme: light !important;
+    box-sizing: border-box;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+  body .print-report.pcr-print-report {
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 10pt !important;
+    line-height: 1.25 !important;
+    max-width: none !important;
+  }
+  body .print-report.pcr-print-report .pcr-print-sheet {
+    display: block;
+    background: #fff;
+  }
+  body .print-report.pcr-print-report .pcr-print-continuation {
+    break-before: page;
+    page-break-before: always;
+  }
+  body .print-report.pcr-print-report .print-report-section {
+    margin: 0 0 3mm !important;
+    padding: 0 !important;
+    break-inside: avoid;
+  }
+  body .print-report.pcr-print-report h1 {
+    font-size: 16pt !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    margin: 0 0 2.5mm !important;
+  }
+  body .print-report.pcr-print-report h2 {
+    font-size: 12pt !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    border-bottom: 1px solid #64748b !important;
+    margin: 0 0 1.8mm !important;
+    padding: 0 0 1mm !important;
+    break-after: avoid;
+  }
+  body .print-report.pcr-print-report table {
+    width: 100% !important;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+  body .print-report.pcr-print-report :is(thead, tbody, tr) {
+    background: #fff !important;
+    color: #111827 !important;
+  }
+  body .print-report.pcr-print-report thead { display: table-header-group; }
+  body .print-report.pcr-print-report tr { break-inside: avoid; page-break-inside: avoid; }
+  body .print-report.pcr-print-report :is(th, td) {
+    border: 1px solid #a4afbd !important;
+    padding: 1.6mm 1.9mm !important;
+    text-align: left;
+    vertical-align: top;
+    font-size: 10pt !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere;
+  }
+  body .print-report.pcr-print-report td { background: #fff !important; }
+  body .print-report.pcr-print-report tbody tr:nth-child(even) td { background: #f5f7fa !important; }
+  body .print-report.pcr-print-report th { background: #e5ebf2 !important; font-weight: 700 !important; }
+  body .print-report.pcr-print-report .pcr-print-identity th:nth-child(1) { width: 15%; }
+  body .print-report.pcr-print-report .pcr-print-identity td:nth-child(2) { width: 33%; }
+  body .print-report.pcr-print-report .pcr-print-identity th:nth-child(3) { width: 12%; }
+  body .print-report.pcr-print-report .pcr-print-identity td:nth-child(4) { width: 40%; }
+  body .print-report.pcr-print-report .pcr-print-metrics th { width: 54%; }
+  body .print-report.pcr-print-report .pcr-print-drugs th:nth-child(1) { width: 21%; }
+  body .print-report.pcr-print-report .pcr-print-drugs th:nth-child(2) { width: 17%; }
+  body .print-report.pcr-print-report .pcr-print-drugs th:nth-child(3) { width: 16%; }
+  body .print-report.pcr-print-report .pcr-print-drugs th:nth-child(4) { width: 15%; }
+  body .print-report.pcr-print-report .pcr-print-drugs th:nth-child(5) { width: 31%; }
+  body .print-report.pcr-print-report .pcr-print-warnings {
+    border: 1px solid #a4afbd;
+    border-left: 2px solid #991b1b;
+    padding: 2.5mm 3mm !important;
+    background: #fff !important;
+    break-inside: avoid;
+  }
+  body .print-report.pcr-print-report .pcr-print-warnings h2 { border-bottom: 0 !important; margin: 0 0 1mm !important; }
+  body .print-report.pcr-print-report .pcr-print-warnings ul { padding: 0 0 0 4mm !important; margin: 0 !important; list-style: disc outside; }
+  body .print-report.pcr-print-report .pcr-print-warnings li { font-size: 9pt !important; line-height: 1.35 !important; margin: 0 0 1mm !important; }
+}
