@@ -154,7 +154,7 @@
  .introSplit,.mentorGrid,.outcomeGrid,.closingGrid{grid-template-columns:1fr;gap:24px}.introSplit{margin-bottom:27px;align-items:start}.introSplit>p{font-size:16px}
  .questionGrid,.methodGrid,.pillarGrid,.extraGrid{grid-template-columns:1fr}.questionGrid{gap:10px}.questionGrid li{padding:15px 14px;gap:11px}.questionGrid p{font-size:15px}
  .callout{margin-top:29px;padding:22px;gap:18px}.callout .cta{width:100%}.callout p{font-size:15px}
- .mentor{padding-bottom:0}.mentorGrid>div{padding-bottom:38px;order:-1}.mentorPortrait{justify-self:center;max-width:290px;width:100%;margin-top:-24px}.mentorPortrait img{max-height:390px;object-position:bottom}
+ .mentor{padding-block:24px 46px;background:radial-gradient(ellipse at 50% 17%,#215272,transparent 46%),linear-gradient(120deg,#0a2135,#071524)}.mentorGrid{gap:10px}.mentorGrid>div{padding-bottom:0;order:0}.mentorPortrait{order:-1;justify-self:center;align-self:start;max-width:300px;width:100%;height:clamp(260px,82vw,330px);margin:0}.mentorPortrait img{width:100%;height:100%;aspect-ratio:auto;max-height:none;object-fit:cover;object-position:center top;mask-image:linear-gradient(90deg,transparent 0%,#0003 4%,#000b 11%,#000 20%,#000 80%,#000b 89%,#0003 96%,transparent 100%),linear-gradient(180deg,#000 72%,transparent 100%);mask-composite:intersect;-webkit-mask-composite:source-in}.mentorPortrait::after{display:none}
  .methodCard{padding:24px;min-height:0}.methodLetter{font-size:74px;margin-bottom:16px}.methodGrid{gap:12px}
  .outcomeGrid{gap:25px}.benefitList li{padding:15px 13px;gap:12px}.benefitList h3{font-size:16px}
  .pillarGrid article,.extraGrid article{padding:22px}.pillarGrid p,.extraGrid p{font-size:15px}.extraGrid article{gap:13px}.extraGrid svg{width:40px;height:40px;padding:8px}
