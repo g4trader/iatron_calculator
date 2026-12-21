@@ -9,7 +9,18 @@ export default function ApplicationPage(){
  const [data,setData]=useState<{versionId:string;definition:Definition}|null>(null),[answers,setAnswers]=useState<Record<string,Answer>>({}),[step,setStep]=useState(0),[busy,setBusy]=useState(false),[done,setDone]=useState(false),[message,setMessage]=useState('Carregando formulário…'),[errors,setErrors]=useState<Record<string,string>>({});
  useEffect(()=>{const controller=new AbortController();fetch('/api/mentory/application',{signal:controller.signal,cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error);setData(d);setMessage('');}).catch(e=>{if(!controller.signal.aborted)setMessage(e.message||'Formulário indisponível.');});return()=>controller.abort();},[]);
  const sectionTop=useRef<HTMLElement>(null);
- useEffect(()=>{if(!data)return;const frame=requestAnimationFrame(()=>{const el=sectionTop.current;if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'start',behavior:'instant'});}});return()=>cancelAnimationFrame(frame);},[step,done,data]);
+ const previousStage=useRef({step:0,done:false});
+ useEffect(()=>{window.scrollTo({top:0,left:0,behavior:'instant'});},[]);
+ // Initial data loading must not skip the application introduction.
+ // Focus and scroll only when the visitor actually changes step or finishes.
+ useEffect(()=>{
+  if(!data)return;
+  const previous=previousStage.current;
+  if(previous.step===step&&previous.done===done)return;
+  previousStage.current={step,done};
+  const frame=requestAnimationFrame(()=>{const el=sectionTop.current;if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'start',behavior:'instant'});}});
+  return()=>cancelAnimationFrame(frame);
+ },[step,done,data]);
  const questions=data?.definition.questions??[];
  const groups=titles.map((title,i)=>({title,questions:questions.filter(q=>q.section===i+1)}));const other=questions.filter(q=>!q.section||q.section<1||q.section>4);if(other.length)groups.push({title:'Outras perguntas',questions:other});const sections=groups.filter(g=>g.questions.length);
  const group=sections[step];
