@@ -242,7 +242,7 @@ export default function LP4() {
 
     <section className={styles.closing} aria-label="Fazer pré-matrícula">
       <div className={styles.container + ' ' + styles.closingGrid}>
-        <div className={styles.closingCopy}><Brand named /><CTA /></div>
+        <div className={styles.closingCopy}><CTA /></div>
         <img src={assets + '/cinematic-retrato-3.webp'} alt="Dr. Aristóteles Pires" width={472} height={645} loading="lazy" />
       </div>
     </section>
