@@ -13,3 +13,15 @@
 /* Match the approved unsigned landing-page logo in the login screen. */
 .portal-logo-unsigned{position:relative;aspect-ratio:3.1;overflow:hidden;isolation:isolate}
 .portal-logo-unsigned img{position:absolute;width:183%;max-width:none!important;height:auto;left:-41.5%;top:-124%}
+
+/* An expired Mentory license is an actionable account state, not a marketing banner. */
+.portal-hero-expired,.portal-hero-access{scroll-margin-top:24px;background-image:linear-gradient(90deg,#04182efa 0%,#04182ef5 42%,#04182f70 75%,#04182f38),url('/mentory/brand/dashboard-medical-hero.webp')}
+.portal-hero-expired{border-color:#f8a65b;box-shadow:0 10px 40px #0003}
+.portal-hero-expired>div,.portal-hero-access>div{max-width:570px}
+.portal-access-status{display:inline-flex;align-items:center;gap:8px;color:#ffd2a6;background:#382a25;border:1px solid #9e653c;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:750;margin-bottom:16px}
+.portal-access-status svg{width:20px;height:20px;flex-shrink:0}
+.portal-hero-expired .portal-expiry-date{color:#ffd2a6}
+.portal-hero-expired .portal-contract-note{font-size:13px;line-height:1.5;margin:12px 0 0;color:#d7e2ed}
+.portal-contract{gap:12px;justify-content:center;max-width:100%;box-sizing:border-box;line-height:1.35}
+.portal-contract svg{width:20px;height:20px;flex-shrink:0}
+@media(max-width:800px){.portal-hero-expired,.portal-hero-access{padding:20px;background-image:linear-gradient(90deg,#04182ff7,#04182fce),url('/mentory/brand/dashboard-medical-hero.webp');background-position:65% center}.portal-hero-expired>div,.portal-hero-access>div{max-width:100%;width:100%}.portal-hero-expired h2,.portal-hero-access h2{font-size:24px}.portal-hero-expired p,.portal-hero-access p{font-size:14px;line-height:1.5}.portal-contract{width:100%;font-size:14px;min-height:48px;padding:12px 10px;gap:8px}.portal-access-status{font-size:12px;margin-bottom:12px}}
