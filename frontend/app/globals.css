@@ -845,3 +845,78 @@ body[data-skin="light"] .pcr-calculator-surface [class*="shadow-rose"] {
   body .print-report.pcr-print-report .pcr-print-warnings ul { padding: 0 0 0 4mm !important; margin: 0 !important; list-style: disc outside; }
   body .print-report.pcr-print-report .pcr-print-warnings li { font-size: 9pt !important; line-height: 1.35 !important; margin: 0 0 1mm !important; }
 }
+
+/* Read-only medication directory: scoped to both authenticated clinical routes. */
+.medication-catalog{container:medication-catalog / inline-size;width:100%;max-width:100%;min-width:0;box-sizing:border-box;color:#edf5fc;background:#0f2336;border:1px solid #29465d;border-radius:16px;padding:clamp(16px,2.5vw,28px);font-family:inherit}
+.medication-catalog *{box-sizing:border-box}
+.medication-catalog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.medication-catalog-header>div:first-child{display:grid;gap:5px;min-width:0}
+.medication-catalog-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:#153a4d;color:#46d9ea;margin-bottom:4px}
+body .medication-catalog-header h2{font-size:clamp(20px,2.5vw,27px);line-height:1.2;font-weight:700;margin:0;color:#edf5fc}
+body .medication-catalog-header p{color:#adbed1;font-size:14px;line-height:1.5;margin:0}
+.medication-catalog-review{display:inline-flex;align-items:center;gap:7px;min-height:35px;padding:7px 10px;background:#18394a;border:1px solid #365b6d;border-radius:8px;color:#c7e9ee;font-size:12px;font-weight:600}
+body .medication-catalog-note{border-left:3px solid #40bdd4;border-radius:6px;background:#102d42;padding:12px 14px;color:#d5e5f3;font-size:13px;line-height:1.55;margin:0 0 16px}
+body .medication-catalog-sync{border-left-color:#e3bd65;background:#392f22;color:#ffe4a5}
+.medication-catalog-filters{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1.3fr);gap:12px;align-items:end;padding:16px 0;border-top:1px solid #2b4358;border-bottom:1px solid #2b4358}
+body .medication-catalog-filters label{display:grid;gap:7px;min-width:0;font-weight:650;font-size:12px;color:#c8d9e8}
+.medication-catalog-search>div{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid #507087;border-radius:8px;background:#0b1b2c;padding:0 11px;color:#49cfe4;min-height:46px}
+body .medication-catalog .medication-catalog-search input{border:0!important;background:transparent!important;width:100%;min-width:0;padding:8px 0;box-shadow:none;outline:none;color:#edf5fc;font-size:14px}
+.medication-catalog-search>div:focus-within{outline:2px solid #40bdd4;outline-offset:1px}
+body .medication-catalog-filters select{width:100%;min-width:0;min-height:46px;padding:8px 10px;border:1px solid #507087;border-radius:8px;background:#0b1b2c;color:#edf5fc;font-size:13px}
+body .medication-catalog-filters select:disabled{opacity:.6}
+.medication-catalog-reset{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:8px 12px;min-height:44px;border:1px solid #45667d;border-radius:8px;background:#112a3d;color:#d2e8f5;font-size:13px;font-weight:650;cursor:pointer}
+.medication-catalog-filters>.medication-catalog-reset{grid-column:4;justify-self:end}
+.medication-catalog-reset:hover{background:#1d4055;border-color:#4dbfd1}
+.medication-catalog-results{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:15px 0 10px}
+body .medication-catalog-results p{margin:0;color:#edf5fc;font-size:14px;font-weight:650}
+body .medication-catalog-results small{color:#a9bfd1;font-size:12px}
+.medication-catalog-list{display:grid;gap:7px;min-width:0}
+.medication-catalog-columns,.medication-catalog-record>summary{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.15fr) minmax(0,.47fr) minmax(0,1fr) 18px;gap:12px;align-items:center;min-width:0}
+.medication-catalog-columns{padding:0 12px 4px;color:#a6bbcc;font-size:12px;font-weight:700}
+.medication-catalog-record{min-width:0;background:#102b40;border:1px solid #29485f;border-radius:10px;overflow:hidden}
+body .medication-catalog .medication-catalog-record>summary{padding:13px 12px;cursor:pointer;list-style:none;min-height:62px;color:#edf5fc;font-size:13px;line-height:1.4}
+.medication-catalog-record>summary::-webkit-details-marker{display:none}
+.medication-catalog-record>summary:hover{background:#19364b}
+.medication-catalog-record>summary:focus-visible{outline:2px solid #48d2e5;outline-offset:-2px}
+.medication-catalog-record[open]>summary{background:#17384c}
+.medication-catalog-drug,.medication-catalog-presentation,.medication-catalog-route{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+body .medication-catalog-drug strong{color:#f0f7fc;font-size:15px;font-weight:700}
+body .medication-catalog-drug small{color:#aac1d3;font-size:11px;line-height:1.35}
+.medication-catalog-presentation,.medication-catalog-route{color:#d0e0ed}
+.medication-catalog-mobile-label{display:none}
+.medication-catalog-status{display:inline-flex;align-items:center;justify-content:flex-start;justify-self:start;max-width:100%;border:1px solid #786b46;background:#3b3223;color:#ffe0a1;padding:5px 8px;border-radius:7px;font-size:11px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.medication-catalog-status-clinical_homologated{color:#a7f3d0;background:#14392f;border-color:#32765c}
+.medication-catalog-status-document_approved{color:#b4e4ff;background:#153d53;border-color:#396779}
+.medication-catalog-status-revoked,.medication-catalog-status-correction_required{color:#ffbab7;background:#49272d;border-color:#965055}
+.medication-catalog-status-not_synced{color:#c4d1df;background:#29394b;border-color:#53677b}
+.medication-catalog-chevron{color:#50c9dd;transition:transform .15s}
+.medication-catalog-record[open] .medication-catalog-chevron{transform:rotate(180deg)}
+.medication-catalog-detail{border-top:1px solid #29485f;padding:15px;background:#0e2235}
+body .medication-catalog-reference{font-size:12px;color:#aec6d7;margin:0 0 12px}
+body .medication-catalog-locked{margin:0;color:#e9c981;font-size:13px;line-height:1.6}
+.medication-catalog-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.medication-catalog-fields>div{background:#132f43;border:1px solid #304d63;border-radius:8px;padding:12px;min-width:0}
+.medication-catalog-fields .medication-catalog-wide{grid-column:1/-1}
+.medication-catalog-fields dt{font-size:12px;font-weight:600;color:#9fb9cc;margin-bottom:4px}
+.medication-catalog-fields dd{margin:0;font-size:14px;line-height:1.5;font-weight:600;color:#edf5fc;white-space:pre-wrap;overflow-wrap:anywhere}
+.medication-catalog-empty{text-align:center;display:grid;justify-items:center;gap:8px;padding:38px 15px;color:#b4c9da}
+.medication-catalog-empty svg{color:#48d2e5}
+body .medication-catalog-empty h3,body .medication-catalog-empty p{margin:0}
+@container medication-catalog (max-width:760px){
+ .medication-catalog-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .medication-catalog-search{grid-column:1/-1}
+ .medication-catalog-filters>.medication-catalog-reset{grid-column:auto;justify-self:stretch}
+ .medication-catalog-columns{display:none}
+ .medication-catalog-record>summary{grid-template-columns:minmax(0,1fr) minmax(0,.7fr) 18px;gap:9px}
+ .medication-catalog-drug{grid-column:1/3}
+ .medication-catalog-chevron{grid-column:3;grid-row:1;align-self:start}
+ .medication-catalog-presentation{grid-column:1;grid-row:2}
+ .medication-catalog-route{grid-column:2/4;grid-row:2}
+ .medication-catalog-status{grid-row:3;grid-column:1/-1}
+ .medication-catalog-mobile-label{display:block;font-size:11px;color:#9fb9cc}
+ .medication-catalog-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container medication-catalog (max-width:360px){
+ .medication-catalog-filters{grid-template-columns:1fr}
+ .medication-catalog-fields{grid-template-columns:1fr}
+}

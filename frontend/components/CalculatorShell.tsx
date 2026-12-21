@@ -17,7 +17,7 @@ type CalculatorShellProps = {
 
 const links = [
   { href: "/dashboard/modelo-prescricao", label: "Modelo de prescrição", key: "prescription", icon: FileText },
-  { href: "/dashboard/doses-medicacoes", label: "Cálculo de doses de medicações (Top 100)", key: "doses", icon: Pill },
+  { href: "/dashboard/doses-medicacoes", label: "Doses de medicações", key: "doses", icon: Pill },
   { href: "/dashboard/soroterapia", label: "Cálculo de soroterapia", key: "fluids", icon: Droplets },
   { href: "/dashboard/intubacao-rapida", label: "Sequência rápida de intubação", key: "intubation", icon: Syringe },
   { href: "/dashboard/pcr", label: "Folha de PCR", key: "pcr", icon: Activity }
