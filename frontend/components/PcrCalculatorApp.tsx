@@ -9,6 +9,7 @@ import { ResultSection } from "@/components/ResultSection";
 import { AlertBanner, MetricCard, SmartAccordion } from "@/components/design-system";
 import { currentPcrResult, matchesPcrInput } from "@/lib/pcr-result-guard";
 import { calculatePcr } from "@/lib/api";
+import { pcrCalculationDate } from "@/lib/pcr-calculation-date";
 import type { CalculationRequest, PcrCalculationResponse, PcrDrug, PcrMetric } from "@/types/calculations";
 
 function validate(values: CalculationRequest): Partial<Record<keyof CalculationRequest, string>> {
@@ -160,6 +161,7 @@ export function PcrCalculatorApp({ embedded = false }: { embedded?: boolean } = 
   const [values, setValues] = useState<CalculationRequest>({ pesoKg: Number.NaN, idadeAnos: Number.NaN, idadeMeses: Number.NaN });
   const [patientName, setPatientName] = useState("");
   const [calculationDate, setCalculationDate] = useState("");
+  const [dateRecorded, setDateRecorded] = useState(true);
   const [storedResult, setResult] = useState<PcrCalculationResponse | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
@@ -172,13 +174,15 @@ export function PcrCalculatorApp({ embedded = false }: { embedded?: boolean } = 
   const changeValues = (next: CalculationRequest) => {
     requestIdRef.current += 1;
     setResult(null);
+    setDateRecorded(true);
+    setCalculationDate(pcrCalculationDate());
     setApiError(null);
     setIsCalculating(false);
     setValues(next);
   };
 
   useEffect(() => {
-    setCalculationDate(new Date().toISOString().slice(0, 10));
+    setCalculationDate(pcrCalculationDate());
   }, []);
 
   useEffect(() => {
@@ -206,6 +210,8 @@ export function PcrCalculatorApp({ embedded = false }: { embedded?: boolean } = 
       const response = await calculatePcr(values);
       if (requestIdRef.current === requestId) {
         if (!matchesPcrInput(response.input, values)) throw new Error("Resultado incompatível com os dados informados. Confira os parâmetros.");
+        setCalculationDate(response.calculationDate);
+        setDateRecorded(response.dateRecorded);
         setResult(response);
       }
     } catch (error) {
@@ -268,7 +274,7 @@ export function PcrCalculatorApp({ embedded = false }: { embedded?: boolean } = 
           </div>
 
           <div className="grid min-w-0 gap-4">
-            <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
+            <div className="grid min-w-0 gap-3">
               <label className="grid gap-2 text-sm font-semibold text-slate-300">
                 Nome do paciente
                 <input
@@ -277,15 +283,6 @@ export function PcrCalculatorApp({ embedded = false }: { embedded?: boolean } = 
                   onChange={(event) => setPatientName(event.target.value)}
                   placeholder="Nome completo"
                   type="text"
-                />
-              </label>
-              <label className="grid gap-2 text-sm font-semibold text-slate-300">
-                Data
-                <input
-                  className="h-12 rounded-md border border-cyan-300/15 bg-slate-900/80 px-3 text-base font-semibold text-white outline-none transition focus:border-cyan-300/60"
-                  value={calculationDate}
-                  onChange={(event) => setCalculationDate(event.target.value)}
-                  type="date"
                 />
               </label>
             </div>
@@ -317,6 +314,7 @@ export function PcrCalculatorApp({ embedded = false }: { embedded?: boolean } = 
           </div>
         </div>
 
+        {result && !dateRecorded ? <div role="status" className="rounded-lg border border-amber-300/35 bg-amber-400/10 p-4 text-sm font-medium text-amber-100">A data foi atribuída automaticamente, mas o registro no servidor não pôde ser salvo. Os resultados do cálculo permanecem disponíveis.</div> : null}
         {apiError ? <div className="rounded-lg border border-red-300/35 bg-red-400/10 p-4 text-sm font-medium text-red-100">{apiError}</div> : null}
 
         {result ? (

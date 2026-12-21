@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { calculatePcrLocally } from "@/lib/pcr-calculation-engine";
+import { pcrCalculationDate } from "@/lib/pcr-calculation-date";
+import { prisma } from "@/lib/prisma";
+import type { PcrCalculationResponse } from "@/types/calculations";
 
 import { getCurrentUser } from "@/lib/authz";
 import { requirePremiumAccess, CommercialAccessError } from "@/lib/commercial-access";
@@ -28,6 +31,8 @@ export async function POST(request: Request) {
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);
+  let result: PcrCalculationResponse;
+  let source = "backend";
 
   try {
     const response = await fetch(`${backendBaseUrl()}/calculate/pcr`, {
@@ -38,34 +43,40 @@ export async function POST(request: Request) {
       cache: "no-store"
     });
 
-    const body = await response.text();
-    if (!response.ok) {
-      return NextResponse.json(calculatePcrLocally(payload.data), {
-        status: 200,
-        headers: {
-          "cache-control": "no-store",
-          "x-pcr-calculation-source": "local-fallback"
-        }
-      });
-    }
-
-    return new NextResponse(body, {
-      status: response.status,
-      headers: {
-        "content-type": response.headers.get("content-type") ?? "application/json",
-        "cache-control": "no-store",
-        "x-pcr-calculation-source": "backend"
-      }
-    });
+    if (!response.ok) throw new Error("PCR backend unavailable");
+    result = await response.json();
   } catch {
-    return NextResponse.json(calculatePcrLocally(payload.data), {
-      status: 200,
-      headers: {
-        "cache-control": "no-store",
-        "x-pcr-calculation-source": "local-fallback"
-      }
-    });
+    source = "local-fallback";
+    result = calculatePcrLocally(payload.data);
   } finally {
     clearTimeout(timeout);
   }
+
+  const timestamp = new Date();
+  const calculationDate = pcrCalculationDate(timestamp);
+  // Persist only the worksheet date and authenticated actor in the existing
+  // audit register. Never store the patient's name or clinical parameters here.
+  let dateRecorded = true;
+  try {
+    await prisma.mentoryAuditLog.create({
+      data: {
+        actorId: user.id,
+        action: "pcr.calculation.generated",
+        entityId: "calculator_pcr",
+        timestamp,
+        metadata: { calculationDate }
+      }
+    });
+  } catch {
+    dateRecorded = false;
+    console.error("PCR calculation date audit write failed");
+  }
+
+  return NextResponse.json({ ...result, calculationDate, dateRecorded }, {
+    status: 200,
+    headers: {
+      "cache-control": "no-store",
+      "x-pcr-calculation-source": source
+    }
+  });
 }

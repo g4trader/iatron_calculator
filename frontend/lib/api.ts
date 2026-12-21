@@ -16,7 +16,7 @@ export async function calculateEmergency(payload: CalculationRequest): Promise<C
   return response.json();
 }
 
-export async function calculatePcr(payload: CalculationRequest): Promise<PcrCalculationResponse> {
+export async function calculatePcr(payload: CalculationRequest): Promise<PcrCalculationResponse & { calculationDate: string; dateRecorded: boolean }> {
   const response = await fetch("/api/calculate/pcr", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
