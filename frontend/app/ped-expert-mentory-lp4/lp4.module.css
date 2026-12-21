@@ -142,10 +142,13 @@
 }
 @media(max-width:700px){
  .container{width:calc(100% - 36px)}.nav{min-height:69px;gap:12px}.brand{width:144px}.student{font-size:11px;padding:9px 10px}
- .heroGrid{display:flex;flex-direction:column;align-items:stretch;gap:1px;padding-top:19px}.heroCopy{padding:10px 0 20px;text-align:left}
- .hero::before{background-position: center,center,65% 40%}
- .hero h1{font-size:clamp(34px,8.7vw,44px);line-height:1.07;max-width:none}.hero .kicker{font-size:10px;margin-bottom:13px}.hero .heroLead{margin-top:15px;font-size:16px}.hero .slogan{font-size:23px;margin-top:11px}.hero .heroText{font-size:15px;margin-top:8px}
- .heroPortrait{align-self:center;max-width:350px;width:100%;margin:-8px 0 0}.heroPortrait img{aspect-ratio:473/649;max-height:440px;object-fit:contain;object-position:bottom}.heroPortrait figcaption{bottom:9%;left:3%;padding-left:10px}.heroPortrait figcaption strong{font-size:23px}
+ /* Mobile portrait-first composition; desktop grid remains unchanged. */
+ .heroGrid{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-top:0}.heroCopy{padding:4px 0 28px;text-align:center}
+ .hero::before{background:linear-gradient(180deg,#07142432 0%,#07142455 22%,#071424ed 48%,#071424 72%),url('/mentory/lp4/cinematic-hospital.webp') center top/auto 440px no-repeat;opacity:1}
+ .hero::after{background:radial-gradient(ellipse at 50% 15%,#31b9e530,transparent 42%)}
+ .hero h1{font-size:clamp(28px,8vw,39px);line-height:1.08;max-width:23ch;margin-inline:auto}.hero .kicker{font-size:10px;margin-bottom:10px}.hero .heroLead{margin:12px auto 0;font-size:15px;line-height:1.45;max-width:45ch}.hero .slogan{font-size:clamp(18px,5.25vw,23px);line-height:1.3;margin-top:10px}.hero .heroText{font-size:14px;line-height:1.5;margin:8px auto 0;max-width:42ch}
+ .heroPortrait{order:-1;align-self:center;max-width:340px;width:100%;height:clamp(260px,78vw,345px);margin:0 auto -3px}.heroPortrait img{width:100%;height:100%;aspect-ratio:auto;max-height:none;object-fit:cover;object-position:center top;mask-image:linear-gradient(90deg,transparent 0%,#0003 4%,#000b 11%,#000 20%,#000 80%,#000b 89%,#0003 96%,transparent 100%),linear-gradient(180deg,#000 72%,transparent 100%);mask-composite:intersect;-webkit-mask-composite:source-in}.heroPortrait::after{height:20%;background:linear-gradient(0deg,#071424,transparent)}.heroPortrait figcaption{bottom:7%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:2px 0 2px 9px;border-left-width:2px}.heroPortrait figcaption strong{font-size:18px}
+ .heroCopy .cta{margin-top:17px}
  .cta{width:100%;min-height:51px;margin-top:20px;font-size:14px;padding-inline:15px;gap:11px}.railTrack span{font-size:10px;gap:14px;padding:11px 15px}
  .section{padding-block:50px}.page h2{font-size:clamp(30px,7.9vw,39px)}.challengeIntro{margin-bottom:25px}
  .introSplit,.mentorGrid,.outcomeGrid,.closingGrid{grid-template-columns:1fr;gap:24px}.introSplit{margin-bottom:27px;align-items:start}.introSplit>p{font-size:16px}
