@@ -6,6 +6,8 @@ import {getClinicalProductEntitlement} from "@/lib/commercial-access";
 import {getAdminCurrentUser,hasAdminPermission} from "@/lib/admin-permissions";
 import rawManifest from "@/lib/clinical-reference-manifest.json";
 import {canReadClinicalDocument,clinicalDocumentMode} from "@/lib/clinical-documentary-policy";
+import {selectPediatricEmergency} from "@/lib/pediatric-emergency";
+import type {PediatricEmergencyCard} from "@/lib/pediatric-emergency-types";
 import type {ReferenceIndex,ReferenceKind,ReferencePayload,ReferenceView} from "@/lib/clinical-reference-types";
 
 export const referenceManifest=rawManifest as ReferenceIndex[];
@@ -40,14 +42,22 @@ export async function readReferenceRecords(kind?:ReferenceKind){
   return {index,payload,status:payload?((withdrawn||trusted)?review!.state:"pending_review"):"not_synced"};
  });
 }
-export async function loadReferenceCatalog(kind:ReferenceKind):Promise<ReferenceView[]|null>{
+async function hasReferenceAccess(kind:ReferenceKind):Promise<boolean>{
  const user=await getCurrentUser();
- if(!user)return null;
+ if(!user)return false;
  const entitlement=await getClinicalProductEntitlement(user.id,kind==="infusion"?"soroterapia":"modelo-prescricao");
  if(!entitlement.hasAccess){
   const admin=await getAdminCurrentUser();
-  if(!admin||!hasAdminPermission(admin,"admin.dashboard.view"))return null;
+  if(!admin||!hasAdminPermission(admin,"admin.dashboard.view"))return false;
  }
+ return true;
+}
+export async function loadPediatricEmergencyCatalog():Promise<PediatricEmergencyCard[]|null>{
+ if(!await hasReferenceAccess("emergency"))return null;
+ return selectPediatricEmergency(await readReferenceRecords("emergency"),clinicalDocumentMode(process.env.CLINICAL_DOCUMENT_ACCESS_MODE));
+}
+export async function loadReferenceCatalog(kind:"infusion"):Promise<ReferenceView[]|null>{
+ if(!await hasReferenceAccess(kind))return null;
  const records=await readReferenceRecords(kind);
  return records.map(({index,payload,status})=>{
   const visible=canReadClinicalDocument(status,clinicalDocumentMode(process.env.CLINICAL_DOCUMENT_ACCESS_MODE));
@@ -56,7 +66,6 @@ export async function loadReferenceCatalog(kind:ReferenceKind):Promise<Reference
    result.row=payload.row;
    if(visible)result.fields=payload.fields;
   }
-  if(payload?.kind==="emergency")result.topics=payload.topics.map(t=>({title:t.title,items:t.items.map(i=>({title:i.title,pages:i.pages,text:visible?i.text:""}))}));
   return result;
  });
 }

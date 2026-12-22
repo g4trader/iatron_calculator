@@ -1,0 +1,946 @@
+[
+  {
+    "id": "ped-001",
+    "category": "Cardiovascular",
+    "condition": "Taquicardia supraventricular · estável",
+    "medication": "Adenosina",
+    "recordId": "emergency:01",
+    "version": "sha256:dc0d39b3b9625217532c9244a7f6af7eb4c98cbb93c22503da17ed19db14f2ab",
+    "spans": [
+      {
+        "offset": 28,
+        "length": 4,
+        "sha256": "751cedd8191ffa0c005578b740fca192d1e9247dde6713915aee7774b3db74f5",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-002",
+    "category": "Neurologia",
+    "condition": "Cefaleia primária",
+    "medication": "Cetoprofeno",
+    "recordId": "emergency:02",
+    "version": "sha256:d651626a9944a996b3ed11c26a8bc4338297ae5f641ca51a6c4b0d1345823a76",
+    "spans": [
+      {
+        "offset": 6,
+        "length": 3,
+        "sha256": "cfee3c0ea76d5d92a4449b5e705a2035ce31a0aff5145d154f355ffe12000e13",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-003",
+    "category": "Neurologia",
+    "condition": "Cefaleia primária",
+    "medication": "Dexametasona",
+    "recordId": "emergency:02",
+    "version": "sha256:d651626a9944a996b3ed11c26a8bc4338297ae5f641ca51a6c4b0d1345823a76",
+    "spans": [
+      {
+        "offset": 11,
+        "length": 2,
+        "sha256": "2667fc0f84099fe8af8837a54b3de8652b8f3e7013b8b190cbaaf30b23361667",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-004",
+    "category": "Neurologia",
+    "condition": "Cefaleia primária",
+    "medication": "Ibuprofeno",
+    "recordId": "emergency:02",
+    "version": "sha256:d651626a9944a996b3ed11c26a8bc4338297ae5f641ca51a6c4b0d1345823a76",
+    "spans": [
+      {
+        "offset": 16,
+        "length": 3,
+        "sha256": "12c433d2dbffef7b856d52835a5a4cc9dd4203326bf39da14ce4d85a0ee5fdba",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-005",
+    "category": "Neurologia",
+    "condition": "Cefaleia primária",
+    "medication": "Dipirona",
+    "recordId": "emergency:02",
+    "version": "sha256:d651626a9944a996b3ed11c26a8bc4338297ae5f641ca51a6c4b0d1345823a76",
+    "spans": [
+      {
+        "offset": 21,
+        "length": 2,
+        "sha256": "6e164fb58e1d530e354b5cc39d73592764a8fac563528d764a61076a4051d08b",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-006",
+    "category": "Neurologia",
+    "condition": "Cefaleia primária",
+    "medication": "Paracetamol",
+    "recordId": "emergency:02",
+    "version": "sha256:d651626a9944a996b3ed11c26a8bc4338297ae5f641ca51a6c4b0d1345823a76",
+    "spans": [
+      {
+        "offset": 29,
+        "length": 3,
+        "sha256": "86b864a35bc30eb118e4d9fc9a9dbf5d826026ce34728d0399a79506621f7d85",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-007",
+    "category": "Neurologia",
+    "condition": "Enxaqueca",
+    "medication": "Dipirona",
+    "recordId": "emergency:02",
+    "version": "sha256:d651626a9944a996b3ed11c26a8bc4338297ae5f641ca51a6c4b0d1345823a76",
+    "spans": [
+      {
+        "offset": 37,
+        "length": 1,
+        "sha256": "ed941634aa6b8dbc0fbc6d09a6f374e15b35975e305dd078574072c4d31d6b63",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-008",
+    "category": "Neurologia",
+    "condition": "Enxaqueca",
+    "medication": "Paracetamol",
+    "recordId": "emergency:02",
+    "version": "sha256:d651626a9944a996b3ed11c26a8bc4338297ae5f641ca51a6c4b0d1345823a76",
+    "spans": [
+      {
+        "offset": 39,
+        "length": 1,
+        "sha256": "fb766cc33762726ad409272e048a0fdad802e5236779ee2c8550f9c5d8e75a9e",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-009",
+    "category": "Neurologia",
+    "condition": "Enxaqueca",
+    "medication": "Cetoprofeno",
+    "recordId": "emergency:02",
+    "version": "sha256:d651626a9944a996b3ed11c26a8bc4338297ae5f641ca51a6c4b0d1345823a76",
+    "spans": [
+      {
+        "offset": 42,
+        "length": 3,
+        "sha256": "cfee3c0ea76d5d92a4449b5e705a2035ce31a0aff5145d154f355ffe12000e13",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-010",
+    "category": "Neurologia",
+    "condition": "Crise convulsiva",
+    "medication": "Diazepam",
+    "recordId": "emergency:02",
+    "version": "sha256:d651626a9944a996b3ed11c26a8bc4338297ae5f641ca51a6c4b0d1345823a76",
+    "spans": [
+      {
+        "offset": 176,
+        "length": 1,
+        "sha256": "a1a73eb99013f214eb48571242dc1f919da83cd49506bd6b80b4ed1fd5bf8752",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-011",
+    "category": "Neurologia",
+    "condition": "Crise convulsiva",
+    "medication": "Midazolam",
+    "recordId": "emergency:02",
+    "version": "sha256:d651626a9944a996b3ed11c26a8bc4338297ae5f641ca51a6c4b0d1345823a76",
+    "spans": [
+      {
+        "offset": 180,
+        "length": 1,
+        "sha256": "6e4df1953f16d12098676ba490a55c7f700ca02ea0f43ef8274e946bdc069ae0",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-012",
+    "category": "Respiratório",
+    "condition": "Crise asmática",
+    "medication": "Salbutamol",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 13,
+        "length": 13,
+        "sha256": "ec3221d67daeb27e3325c58b8e0f88c6d4ba72fae31332f473c5c8e822746939",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-013",
+    "category": "Respiratório",
+    "condition": "Crise asmática",
+    "medication": "Ipratrópio",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 29,
+        "length": 4,
+        "sha256": "2e0bd2039526943dfe4a86560333c967cf7581910cb91eafde6297c3ecfc4c89",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-014",
+    "category": "Respiratório",
+    "condition": "Crise asmática",
+    "medication": "Prednisolona",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 36,
+        "length": 2,
+        "sha256": "caad81a42e341571e7425929b160eba0dc1ef00531bc16abccb1f0240a52b342",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-015",
+    "category": "Respiratório",
+    "condition": "Crise asmática",
+    "medication": "Sulfato de magnésio",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 80,
+        "length": 3,
+        "sha256": "e4651c18d8a9995365e391e99d4640fa45d8a7f4985ec96586e74868cf354223",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-016",
+    "category": "Respiratório",
+    "condition": "Pneumonia",
+    "medication": "Azitromicina",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 201,
+        "length": 1,
+        "sha256": "cbb0f04994a1584e9bd82248a78ea4ffcc9a92fc67443074c25fa0d6554b6a86",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-017",
+    "category": "Respiratório",
+    "condition": "Pneumonia",
+    "medication": "Claritromicina",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 204,
+        "length": 2,
+        "sha256": "c029b97ad1544131c4320f15a71073b706f7d8061e0a87f765c0c2416d7b005e",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-018",
+    "category": "Otorrinolaringologia",
+    "condition": "Otite média aguda",
+    "medication": "Cefuroxima",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 297,
+        "length": 1,
+        "sha256": "19df221cae88a79e380b6957ae5f8402305719d2d8b1cd0a8d9716a5835864da",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-019",
+    "category": "Otorrinolaringologia",
+    "condition": "Otite média aguda",
+    "medication": "Azitromicina",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 301,
+        "length": 1,
+        "sha256": "cbb0f04994a1584e9bd82248a78ea4ffcc9a92fc67443074c25fa0d6554b6a86",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-020",
+    "category": "Otorrinolaringologia",
+    "condition": "Otite média aguda",
+    "medication": "Claritromicina",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 305,
+        "length": 1,
+        "sha256": "0b08f0938c583942deb5d4b19331dcdb2e44617f99239dd0eefd9034e745562b",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-021",
+    "category": "Otorrinolaringologia",
+    "condition": "Otite média aguda",
+    "medication": "Ceftriaxona",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 325,
+        "length": 2,
+        "sha256": "c5510223ee6ed10a6a80e122536b68dc2a9fc7abfc9308a0e6206060dedc46cb",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-022",
+    "category": "Otorrinolaringologia",
+    "condition": "Rinossinusite aguda",
+    "medication": "Clindamicina",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 470,
+        "length": 2,
+        "sha256": "c68fe519d9590303e03710ada672d7fb81fd0ecbd0a8155dff20d8cbf1ce589d",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-023",
+    "category": "Otorrinolaringologia",
+    "condition": "Rinossinusite aguda",
+    "medication": "Prednisolona",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 486,
+        "length": 1,
+        "sha256": "3e5ac4f87c949f798c89093b0da01a7eedcfa59799bfdab77b224c00e1970f37",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-024",
+    "category": "Otorrinolaringologia",
+    "condition": "Faringoamigdalite",
+    "medication": "Penicilina benzatina",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 504,
+        "length": 3,
+        "sha256": "cec65dfa34edd7ec938c1e05a386a8756d80b6a185c74cf8830135daa6a3a809",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-025",
+    "category": "Otorrinolaringologia",
+    "condition": "Faringoamigdalite",
+    "medication": "Azitromicina",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 519,
+        "length": 1,
+        "sha256": "cbb0f04994a1584e9bd82248a78ea4ffcc9a92fc67443074c25fa0d6554b6a86",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-026",
+    "category": "Gastrointestinal",
+    "condition": "Náuseas e vômitos",
+    "medication": "Bromoprida",
+    "recordId": "emergency:04",
+    "version": "sha256:0c87879115b59add56e72ad4c558d71cb4edd1eb9f978c93a297b259541c793b",
+    "spans": [
+      {
+        "offset": 8,
+        "length": 1,
+        "sha256": "19c8c3d2c7cc87f9fa74a92936541741cd7879b15ca33f5135abb6ecc08f31e8",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-027",
+    "category": "Gastrointestinal",
+    "condition": "Náuseas e vômitos",
+    "medication": "Ondansetrona",
+    "recordId": "emergency:04",
+    "version": "sha256:0c87879115b59add56e72ad4c558d71cb4edd1eb9f978c93a297b259541c793b",
+    "spans": [
+      {
+        "offset": 27,
+        "length": 1,
+        "sha256": "547629febf7c2334f8f44ad29fd53b87bb5d35eff3adceadea42ea1c24763438",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-028",
+    "category": "Gastrointestinal",
+    "condition": "Diarreia",
+    "medication": "Racecadotrila",
+    "recordId": "emergency:04",
+    "version": "sha256:0c87879115b59add56e72ad4c558d71cb4edd1eb9f978c93a297b259541c793b",
+    "spans": [
+      {
+        "offset": 58,
+        "length": 2,
+        "sha256": "d8ddf80e1df8ab783801468728595ae065f0639c0be43ff15ff9fbc947e6709b",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-029",
+    "category": "Hematologia",
+    "condition": "Anemia ferropriva",
+    "medication": "Sulfato ferroso",
+    "recordId": "emergency:05",
+    "version": "sha256:78aa202d8a792ef1609d04eff2dcc4579efca9fe906c95e7186ffaf031d5ccf2",
+    "spans": [
+      {
+        "offset": 18,
+        "length": 2,
+        "sha256": "801baece57047d13127417d2c08135de02aa6dc6e301811cc7500498a1ad4fc2",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-030",
+    "category": "Infectologia",
+    "condition": "Dengue",
+    "medication": "Dipirona",
+    "recordId": "emergency:12",
+    "version": "sha256:4212bfbcf86c6ee225af46de60f4cae8955ad872aea11d415817645122ab72dc",
+    "spans": [
+      {
+        "offset": 46,
+        "length": 1,
+        "sha256": "889fd7962daada01950a7a593d793a4d589265fd6c46810401aa26d0ec2bde0e",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-031",
+    "category": "Infectologia",
+    "condition": "Dengue",
+    "medication": "Paracetamol",
+    "recordId": "emergency:12",
+    "version": "sha256:4212bfbcf86c6ee225af46de60f4cae8955ad872aea11d415817645122ab72dc",
+    "spans": [
+      {
+        "offset": 53,
+        "length": 2,
+        "sha256": "65fff673fa074b29b4a1708f7b3988561dfca5ef9b9462735a064e088c280e70",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-032",
+    "category": "Infectologia",
+    "condition": "Leptospirose",
+    "medication": "Amoxicilina",
+    "recordId": "emergency:12",
+    "version": "sha256:4212bfbcf86c6ee225af46de60f4cae8955ad872aea11d415817645122ab72dc",
+    "spans": [
+      {
+        "offset": 324,
+        "length": 2,
+        "sha256": "aec1365bf18083643f7a3ce99236f53c5aa6dd71d3fbb5a520e91f26ce294086",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-033",
+    "category": "Infectologia",
+    "condition": "Leptospirose",
+    "medication": "Penicilina G",
+    "recordId": "emergency:12",
+    "version": "sha256:4212bfbcf86c6ee225af46de60f4cae8955ad872aea11d415817645122ab72dc",
+    "spans": [
+      {
+        "offset": 335,
+        "length": 2,
+        "sha256": "2aad065af04ce5c6886e52a62180ecf8dfb5b832c0f5183099b88151cb0381ee",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-034",
+    "category": "Dermatologia",
+    "condition": "Celulite e erisipela",
+    "medication": "Cefalexina",
+    "recordId": "emergency:13",
+    "version": "sha256:cb105730cde519dfe0debb098161f9a5fb4ede9d0b8e2ead3ee1085afedc8a2d",
+    "spans": [
+      {
+        "offset": 6,
+        "length": 1,
+        "sha256": "e51d45a526547d37fb386c7a357dbd8989de12896c7b876f827eb41e86fb000c",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-035",
+    "category": "Dermatologia",
+    "condition": "Furunculose e abscesso",
+    "medication": "Clindamicina",
+    "recordId": "emergency:13",
+    "version": "sha256:cb105730cde519dfe0debb098161f9a5fb4ede9d0b8e2ead3ee1085afedc8a2d",
+    "spans": [
+      {
+        "offset": 39,
+        "length": 1,
+        "sha256": "3d593ecd95e2272be99afeba7984b28a635fbab9926f60651e1d7654da5b85a4",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-036",
+    "category": "Alergia e imunologia",
+    "condition": "Urticária",
+    "medication": "Loratadina",
+    "recordId": "emergency:13",
+    "version": "sha256:cb105730cde519dfe0debb098161f9a5fb4ede9d0b8e2ead3ee1085afedc8a2d",
+    "spans": [
+      {
+        "offset": 117,
+        "length": 3,
+        "sha256": "169c39f015961769a5fd7e4ee88e4cf4f0e73e0c05b9d77bfb15f2f950396d37",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-037",
+    "category": "Alergia e imunologia",
+    "condition": "Urticária",
+    "medication": "Prednisona",
+    "recordId": "emergency:13",
+    "version": "sha256:cb105730cde519dfe0debb098161f9a5fb4ede9d0b8e2ead3ee1085afedc8a2d",
+    "spans": [
+      {
+        "offset": 127,
+        "length": 1,
+        "sha256": "3e5ac4f87c949f798c89093b0da01a7eedcfa59799bfdab77b224c00e1970f37",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-038",
+    "category": "Alergia e imunologia",
+    "condition": "Choque anafilático",
+    "medication": "Adrenalina · IM",
+    "recordId": "emergency:14",
+    "version": "sha256:efb0ebfc65bfedc87fc4442fe208dd31f57da943e79a20d4816c005017f4d40b",
+    "spans": [
+      {
+        "offset": 9,
+        "length": 1,
+        "sha256": "1db90b5fcb9ffb3190ec04e6e6bfd9314f7e0fae16053bda413d44bbe174c20e",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-039",
+    "category": "Antimicrobianos",
+    "condition": "Consulta de medicamentos",
+    "medication": "Ceftriaxona",
+    "recordId": "emergency:18",
+    "version": "sha256:a576c8b55a2e92723e2b61006ec5d721cb1c46de2aff97fa53309cd53c8b900e",
+    "spans": [
+      {
+        "offset": 21,
+        "length": 1,
+        "sha256": "1b89cc721d2bdc2cc160791742e00ec288c998c5546c03010515eeb1bc61377c",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-040",
+    "category": "Antimicrobianos",
+    "condition": "Consulta de medicamentos",
+    "medication": "Cefepima",
+    "recordId": "emergency:18",
+    "version": "sha256:a576c8b55a2e92723e2b61006ec5d721cb1c46de2aff97fa53309cd53c8b900e",
+    "spans": [
+      {
+        "offset": 24,
+        "length": 1,
+        "sha256": "697e87729c91c8ba554d0257549fdfda483f1db1333cd0ae38c1d047aa85edab",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-041",
+    "category": "Antimicrobianos",
+    "condition": "Consulta de medicamentos",
+    "medication": "Azitromicina",
+    "recordId": "emergency:18",
+    "version": "sha256:a576c8b55a2e92723e2b61006ec5d721cb1c46de2aff97fa53309cd53c8b900e",
+    "spans": [
+      {
+        "offset": 27,
+        "length": 1,
+        "sha256": "cbb0f04994a1584e9bd82248a78ea4ffcc9a92fc67443074c25fa0d6554b6a86",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-042",
+    "category": "Antimicrobianos",
+    "condition": "Consulta de medicamentos",
+    "medication": "Metronidazol",
+    "recordId": "emergency:18",
+    "version": "sha256:a576c8b55a2e92723e2b61006ec5d721cb1c46de2aff97fa53309cd53c8b900e",
+    "spans": [
+      {
+        "offset": 65,
+        "length": 1,
+        "sha256": "d5f9a5a0449f479c3a5c4d83b2485adcb4c8df8c1cb0b945cb5d0ba70ad4ba58",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-043",
+    "category": "Antimicrobianos",
+    "condition": "Consulta de medicamentos",
+    "medication": "Nitrofurantoína",
+    "recordId": "emergency:18",
+    "version": "sha256:a576c8b55a2e92723e2b61006ec5d721cb1c46de2aff97fa53309cd53c8b900e",
+    "spans": [
+      {
+        "offset": 71,
+        "length": 1,
+        "sha256": "9359685354e199d7dac200ea075e810b3f51465eebbb95bb3a2fb151b6799409",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-044",
+    "category": "Antimicrobianos",
+    "condition": "Consulta de medicamentos",
+    "medication": "Cefalexina",
+    "recordId": "emergency:18",
+    "version": "sha256:a576c8b55a2e92723e2b61006ec5d721cb1c46de2aff97fa53309cd53c8b900e",
+    "spans": [
+      {
+        "offset": 74,
+        "length": 1,
+        "sha256": "0d2a37914149ebb142c0abec2f71b7cf2fab0f73089c2adef270dce4b06cbbd2",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-045",
+    "category": "Antimicrobianos",
+    "condition": "Consulta de medicamentos",
+    "medication": "Clindamicina",
+    "recordId": "emergency:18",
+    "version": "sha256:a576c8b55a2e92723e2b61006ec5d721cb1c46de2aff97fa53309cd53c8b900e",
+    "spans": [
+      {
+        "offset": 77,
+        "length": 1,
+        "sha256": "4180511db7b5d4e701f9edb9248e173357cda37f288f50add2c5cc4ab357973c",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-046",
+    "category": "Antimicrobianos",
+    "condition": "Consulta de medicamentos",
+    "medication": "Oxacilina",
+    "recordId": "emergency:18",
+    "version": "sha256:a576c8b55a2e92723e2b61006ec5d721cb1c46de2aff97fa53309cd53c8b900e",
+    "spans": [
+      {
+        "offset": 88,
+        "length": 1,
+        "sha256": "0b736a8f9e85c432b55acd9f19b8603157a1d5eb633a242e08b2e7bab7bca8b0",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-047",
+    "category": "Analgésicos",
+    "condition": "Consulta de medicamentos",
+    "medication": "Dipirona",
+    "recordId": "emergency:19",
+    "version": "sha256:f7835ded764b6edfb6aa05ba2cc8540339853d98903927c97151390b35fa82ee",
+    "spans": [
+      {
+        "offset": 3,
+        "length": 1,
+        "sha256": "889fd7962daada01950a7a593d793a4d589265fd6c46810401aa26d0ec2bde0e",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-048",
+    "category": "Analgésicos",
+    "condition": "Consulta de medicamentos",
+    "medication": "Paracetamol",
+    "recordId": "emergency:19",
+    "version": "sha256:f7835ded764b6edfb6aa05ba2cc8540339853d98903927c97151390b35fa82ee",
+    "spans": [
+      {
+        "offset": 10,
+        "length": 2,
+        "sha256": "cad32aec7c609e56cd0da26766ddf6c191e44a591a2468b223e5100b34221c90",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-049",
+    "category": "Analgésicos",
+    "condition": "Consulta de medicamentos",
+    "medication": "Ibuprofeno",
+    "recordId": "emergency:19",
+    "version": "sha256:f7835ded764b6edfb6aa05ba2cc8540339853d98903927c97151390b35fa82ee",
+    "spans": [
+      {
+        "offset": 14,
+        "length": 4,
+        "sha256": "df2aed21b15e55455e55273dbbf8247eae77f1bc9782032d8fa99ddf1b5bef0f",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-050",
+    "category": "Analgésicos",
+    "condition": "Consulta de medicamentos",
+    "medication": "Cetoprofeno",
+    "recordId": "emergency:19",
+    "version": "sha256:f7835ded764b6edfb6aa05ba2cc8540339853d98903927c97151390b35fa82ee",
+    "spans": [
+      {
+        "offset": 38,
+        "length": 3,
+        "sha256": "cfee3c0ea76d5d92a4449b5e705a2035ce31a0aff5145d154f355ffe12000e13",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-051",
+    "category": "Respiratório",
+    "condition": "Pneumonia comunitária complicada",
+    "medication": "Amoxicilina + clavulanato",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 231,
+        "length": 1,
+        "sha256": "eaf79170523e310f4d4bc0551475cb62d4a7bf898b186c9ce9d05dbb292a674a",
+        "label": "Posologia pediátrica · intravenosa"
+      }
+    ]
+  },
+  {
+    "id": "ped-052",
+    "category": "Respiratório",
+    "condition": "Pneumonia comunitária complicada",
+    "medication": "Ceftriaxona",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 233,
+        "length": 1,
+        "sha256": "3fe4b32345da59a249c9957d07afe59e3bbd8a7ea3a8eed0461acd01f2783ead",
+        "label": "Posologia pediátrica · intravenosa"
+      }
+    ]
+  },
+  {
+    "id": "ped-053",
+    "category": "Respiratório",
+    "condition": "Pneumonia comunitária complicada",
+    "medication": "Penicilina cristalina",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 235,
+        "length": 1,
+        "sha256": "7d7fc938830776337311dfeb79d1d3998f028639df291df9dabb33400073cc20",
+        "label": "Posologia pediátrica · intravenosa"
+      }
+    ]
+  },
+  {
+    "id": "ped-054",
+    "category": "Respiratório",
+    "condition": "Pneumonia comunitária complicada",
+    "medication": "Vancomicina",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 237,
+        "length": 1,
+        "sha256": "8d1b359f4845e8217d6f796d4625016eddfcf76c68a15cd9b05d55253292dd7f",
+        "label": "Posologia pediátrica · intravenosa"
+      }
+    ]
+  },
+  {
+    "id": "ped-055",
+    "category": "Respiratório",
+    "condition": "Pneumonia comunitária complicada",
+    "medication": "Azitromicina",
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "spans": [
+      {
+        "offset": 239,
+        "length": 1,
+        "sha256": "c7e250b74aad06ebbe7ca08a57d665f3b0953e3b3b3ea2e6067f225c786a3cb3",
+        "label": "Posologia pediátrica · intravenosa"
+      }
+    ]
+  },
+  {
+    "id": "ped-056",
+    "category": "Geniturinário",
+    "condition": "Cistite",
+    "medication": "Cefalexina",
+    "recordId": "emergency:07",
+    "version": "sha256:c9f8318aa3d5feb5479df843180364c91fa352a2b5a9a04d43da175841a3628f",
+    "spans": [
+      {
+        "offset": 51,
+        "length": 1,
+        "sha256": "0e322f00e1080f59fd896e76da3fd1885855d8f57aa8d1ebe4eb93429f892aba",
+        "label": "Posologia pediátrica"
+      }
+    ]
+  },
+  {
+    "id": "ped-057",
+    "category": "Endócrino e metabólico",
+    "condition": "Cetoacidose diabética",
+    "medication": "Definição e classificação",
+    "recordId": "emergency:06",
+    "version": "sha256:999daa6c0252e8386bbef04fce59be80e7472a390f01528b65a74c66cff8cb2d",
+    "spans": [
+      {
+        "offset": 113,
+        "length": 9,
+        "sha256": "6e6312ae461fcb5727ac8185845aae2f84f691926bd2786f2c4c9c3277637ee0",
+        "label": "Critérios descritos"
+      }
+    ]
+  },
+  {
+    "id": "ped-058",
+    "category": "Dermatologia",
+    "condition": "Celulite grave",
+    "medication": "Oxacilina",
+    "recordId": "emergency:13",
+    "version": "sha256:cb105730cde519dfe0debb098161f9a5fb4ede9d0b8e2ead3ee1085afedc8a2d",
+    "spans": [
+      {
+        "offset": 23,
+        "length": 1,
+        "sha256": "b9c9b15df5307fa4e56170a963f58b3116043cad18589e1be8c7ea3f74276842",
+        "label": "Posologia pediátrica · parenteral"
+      }
+    ]
+  },
+  {
+    "id": "ped-059",
+    "category": "Dermatologia",
+    "condition": "Celulite grave",
+    "medication": "Clindamicina",
+    "recordId": "emergency:13",
+    "version": "sha256:cb105730cde519dfe0debb098161f9a5fb4ede9d0b8e2ead3ee1085afedc8a2d",
+    "spans": [
+      {
+        "offset": 25,
+        "length": 1,
+        "sha256": "e699a2bf47a675935089507f4d994223fb9eeae0acb61d140c0e0fd5ee745dd5",
+        "label": "Posologia pediátrica · parenteral"
+      }
+    ]
+  }
+]
