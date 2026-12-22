@@ -2,16 +2,28 @@ import Shell from '@/components/mentory/Shell';
 import {pageIdentity} from '@/lib/mentory/server';
 import {prisma} from '@/lib/prisma';
 import {redirect} from 'next/navigation';
-import {applicationStatuses,applicationLabels,isApplicationStatus} from '@/lib/mentory/application-status';
-import type {Prisma} from '@prisma/client';
+import {isApplicationStatus} from '@/lib/mentory/application-status';
+import type {BoardCandidate} from '@/lib/mentory/application-board';
+import CandidateBoard from './CandidateBoard';
 export const dynamic='force-dynamic';
-export default async function Applications({searchParams}:{searchParams:Promise<{q?:string;status?:string;page?:string}>}){
+
+type BoardRow={id:string;email:string;candidateName:string|null;status:string;revision:number;createdAt:Date;updatedAt:Date;hasAccount:boolean};
+export default async function Applications({searchParams}:{searchParams:Promise<{q?:string;status?:string}>}){
  const actor=await pageIdentity();if(!actor.admin)redirect('/mentory/aprender?access=denied');
- const params=await searchParams;const q=typeof params.q==='string'?params.q.trim().slice(0,254):'';const status=isApplicationStatus(params.status)?params.status:undefined;
- const requested=Number(params.page??1);const page=Number.isSafeInteger(requested)&&requested>0?Math.min(requested,10000):1;
- const where:Prisma.MentoryApplicationWhereInput={...(status?{status}:{}),...(q?{email:{contains:q,mode:'insensitive'}}:{})};
- const [counts,total,rows]=await Promise.all([prisma.mentoryApplication.groupBy({by:['status'],_count:{_all:true}}),prisma.mentoryApplication.count({where}),prisma.mentoryApplication.findMany({where,orderBy:[{createdAt:'desc'},{id:'desc'}],skip:(page-1)*30,take:30,select:{id:true,email:true,status:true,createdAt:true,userId:true,version:{select:{version:true}}}})]);
- const all=counts.reduce((sum,r)=>sum+r._count._all,0);const enrolled=counts.find(r=>r.status==='ENROLLED')?._count._all??0;
- const href=(p:number)=>'/mentory/admin/candidaturas?'+new URLSearchParams({q,status:status??'',page:String(p)}).toString();
- return <Shell editor={actor.editor} admin={actor.admin} name={actor.name} email={actor.email}><div className="page-heading"><span className="eyebrow">GESTÃO COMERCIAL</span><h1>Candidaturas</h1><p>Acompanhe o processo seletivo da mentoria.</p></div><section className="panel"><h2>Visão geral</h2><p>{all} candidaturas · {enrolled} matriculadas · {all?Math.round(enrolled/all*100):0}% de conversão acumulada</p><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12}}>{applicationStatuses.map(s=><a key={s} className="panel" href={'/mentory/admin/candidaturas?status='+s}><strong>{counts.find(r=>r.status===s)?._count._all??0}</strong><p>{applicationLabels[s]}</p></a>)}</div></section><section className="panel"><form method="get" className="application-filters"><label>E-mail<input name="q" defaultValue={q} maxLength={254}/></label><label>Status<select name="status" defaultValue={status??''}><option value="">Todos</option>{applicationStatuses.map(s=><option key={s} value={s}>{applicationLabels[s]}</option>)}</select></label><button className="btn btn-primary">Filtrar</button><a href="/mentory/admin/candidaturas">Limpar</a></form><p>{total} {total===1?'resultado':'resultados'}</p><div className="application-table" style={{overflowX:'auto'}}><table style={{width:'100%',minWidth:760,tableLayout:'auto'}}><thead><tr><th>E-mail</th><th>Status</th><th>Recebida em</th><th>Versão</th><th>Conta vinculada</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><td><a href={'/mentory/admin/candidaturas/'+encodeURIComponent(r.id)}>{r.email}</a></td><td>{isApplicationStatus(r.status)?applicationLabels[r.status]:r.status}</td><td>{r.createdAt.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})}</td><td>{r.version.version}</td><td>{r.userId?'Sim':'Não'}</td></tr>)}</tbody></table></div><div className="application-cards">{rows.map(r=><article key={r.id} className="application-card"><strong style={{overflowWrap:'anywhere'}}>{r.email}</strong><dl><div><dt>Status</dt><dd>{isApplicationStatus(r.status)?applicationLabels[r.status]:r.status}</dd></div><div><dt>Recebida em</dt><dd>{r.createdAt.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})}</dd></div><div><dt>Versão</dt><dd>{r.version.version}</dd></div><div><dt>Conta vinculada</dt><dd>{r.userId?'Sim':'Não'}</dd></div></dl><a className="btn btn-outline" href={'/mentory/admin/candidaturas/'+encodeURIComponent(r.id)}>Ver candidatura</a></article>)}</div>{!rows.length&&<p>Nenhuma candidatura encontrada.</p>}<div className="row-actions">{page>1&&<a href={href(page-1)}>Anterior</a>}<span> Página {page} </span>{page*30<total&&<a href={href(page+1)}>Próxima</a>}</div></section></Shell>;
+ const params=await searchParams;
+ const q=typeof params.q==='string'?params.q.trim().slice(0,254):'';
+ const status=isApplicationStatus(params.status)?params.status:'ALL';
+ // Project only CRM fields at the database boundary. Never send questionnaire answers or clinical reports to the board.
+ const rows=await prisma.$queryRaw<BoardRow[]>`
+  SELECT a.id,a.email,a.status,a.revision,a."createdAt",a."updatedAt",
+    COALESCE(CASE WHEN jsonb_typeof(a.answers::jsonb->'name')='string' THEN NULLIF(BTRIM(a.answers::jsonb->>'name'),'') END,NULLIF(BTRIM(u.name),'')) AS "candidateName",
+    (a."userId" IS NOT NULL) AS "hasAccount"
+  FROM mentory_applications a
+  LEFT JOIN "User" u ON u.id=a."userId"
+  ORDER BY a."updatedAt" DESC,a.id DESC
+ `;
+ const cards:BoardCandidate[]=rows.map(r=>({id:r.id,email:r.email,name:r.candidateName?.slice(0,200)||r.email,status:r.status,revision:r.revision,createdAt:r.createdAt.toISOString(),updatedAt:r.updatedAt.toISOString(),hasAccount:r.hasAccount}));
+ return <Shell editor={actor.editor} admin={actor.admin} name={actor.name} email={actor.email}>
+  <CandidateBoard initialCards={cards} initialSearch={q} initialStatus={status}/>
+ </Shell>;
 }
