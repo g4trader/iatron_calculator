@@ -20,7 +20,7 @@ export function MedicationCatalogView({entries}:{entries:MedicationEntry[]}){
  return <section className="medication-catalog" aria-label="Catálogo de medicamentos">
   <header className="medication-catalog-header">
    <div><div className="medication-catalog-icon"><BookOpen size={22} aria-hidden="true"/></div><h2>Catálogo de medicamentos</h2><p>{entries.length} fichas · {new Set(entries.map(item=>item.name)).size} medicamentos · {categoryOptions.length} categorias</p></div>
-   <span className="medication-catalog-review"><ShieldCheck size={17} aria-hidden="true"/>{homologated} fichas homologadas</span>
+   <span className="medication-catalog-review"><BookOpenCheck size={17} aria-hidden="true"/>{available} fichas disponíveis</span>
   </header>
   <p className="medication-catalog-note" role="note">Consulta documental das fontes originais. Materiais com revisão pendente estão disponíveis para estudo durante o desenvolvimento. Verifique a fonte e a adequação ao paciente; a consulta não constitui protocolo homologado, prescrição ou cálculo de dose.</p>
   {unsynced>0&&<p className="medication-catalog-note medication-catalog-sync">{unsynced} fichas ainda não possuem uma versão correspondente à planilha no banco de dados. A identificação permanece disponível.</p>}
