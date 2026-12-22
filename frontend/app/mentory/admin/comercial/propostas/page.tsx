@@ -18,7 +18,7 @@ function snapshotFields(value:unknown){
  const s=value as Record<string,unknown>;
  if(typeof s.productName!=='string'||typeof s.entryCents!=='number'||!Number.isSafeInteger(s.entryCents)||!Array.isArray(s.payments)||s.payments.length>120)return null;
  const amounts:{label:string;amount:number}[]=s.entryCents>0?[{label:'Entrada',amount:s.entryCents}]:[];
- for(const [i,p] of s.payments.entries()){if(!p||typeof p!=='object'||p.number!==i+1||typeof p.amountCents!=='number'||!Number.isSafeInteger(p.amountCents)||p.amountCents<=0)return null;amounts.push({label:'Parcela '+(i+1),amount:p.amountCents});}
+ for(let i=0;i<s.payments.length;i++){const p=s.payments[i];if(!p||typeof p!=='object'||p.number!==i+1||typeof p.amountCents!=='number'||!Number.isSafeInteger(p.amountCents)||p.amountCents<=0)return null;amounts.push({label:'Parcela '+(i+1),amount:p.amountCents});}
  return {productName:s.productName,method:typeof s.method==='string'?paymentLabels[s.method]??s.method:'Não informado',amounts,services:Array.isArray(s.serviceTerms)?s.serviceTerms.flatMap(t=>t&&typeof t==='object'&&typeof t.serviceCode==='string'&&typeof t.durationMonths==='number'?[{name:serviceLabels[t.serviceCode]??t.serviceCode,months:t.durationMonths}]:[]):[]};
 }
 async function formalize(f:FormData){'use server';
