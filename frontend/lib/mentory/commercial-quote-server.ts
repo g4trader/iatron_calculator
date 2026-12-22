@@ -3,6 +3,7 @@ import {prisma} from '@/lib/prisma';
 import {pageIdentity} from '@/lib/mentory/server';
 import {validateServiceComposition} from './commercial-service-composition';
 import {calculateCommercialQuote} from './commercial-quote';
+import {isV1PaymentMethod} from './commercial-v1-policy';
 export async function simulateCommercialQuote(code:string,version:number,entryCents:number,installments:number){
  const actor=await pageIdentity();if(!actor.admin||!Number.isSafeInteger(version)||version<1)return null;
  return prisma.$transaction(tx=>resolveQuote(tx,code,version,entryCents,installments),{isolationLevel:'RepeatableRead'});
@@ -10,7 +11,7 @@ export async function simulateCommercialQuote(code:string,version:number,entryCe
 async function resolveQuote(tx:Prisma.TransactionClient,code:string,version:number,entryCents:number,installments:number){
  const now=new Date();
  const c=await tx.mentoryCommercialCondition.findUnique({where:{code_version:{code,version}},include:{product:true,offer:{include:{price:true}}}});
- if(!c?.active||!c.product.active||c.startsAt>now||c.endsAt&&c.endsAt<=now)return null;
+ if(!c?.active||!isV1PaymentMethod(c.method)||!c.product.active||c.startsAt>now||c.endsAt&&c.endsAt<=now)return null;
  if(c.offer&&(!c.offer.active||c.offer.price.effectiveAt>now||c.offer.startsAt&&c.offer.startsAt>now||c.offer.endsAt&&c.offer.endsAt<=now))return null;
  const price=c.offer?.price??await tx.mentoryCommercialPrice.findFirst({where:{productCode:c.productCode,effectiveAt:{lte:now}},orderBy:{version:'desc'}});
  if(!price)return null;
@@ -21,11 +22,11 @@ async function resolveQuote(tx:Prisma.TransactionClient,code:string,version:numb
  if(serviceTerms.some(s=>!['FOLLOW_PRODUCT','FIXED_MONTHS'].includes(s.durationMode)||s.durationMonths===null||!Number.isInteger(s.durationMonths)||s.durationMonths<1||s.durationMonths>120))return null;
  const amountCents=c.offer?.amountCents??price.amountCents;
  if(amountCents>price.amountCents)return null;
- try{return {productName:c.product.name,productCode:c.productCode,compositionVersion:composition.version,services,serviceTerms,accessMonths:c.product.accessMonths,currency:c.product.currency,priceVersion:price.version,listCents:price.amountCents,offerCode:c.offerCode,offerVersion:c.offerVersion,conditionCode:c.code,conditionVersion:c.version,method:c.method,...calculateCommercialQuote({amountCents,entryCents,installments,minEntryCents:c.minEntryCents,maxInstallments:c.maxInstallments,interestBps:c.interestBps})};}catch{return null;}
+ try{return {productName:c.product.name,productCode:c.productCode,compositionVersion:composition.version,services,serviceTerms,accessMonths:c.product.accessMonths,currency:c.product.currency,priceVersion:price.version,listCents:price.amountCents,offerCode:c.offerCode,offerVersion:c.offerVersion,conditionCode:c.code,conditionVersion:c.version,method:c.method,...calculateCommercialQuote({amountCents,entryCents,installments,minEntryCents:c.minEntryCents,maxInstallments:Math.min(c.maxInstallments,1),interestBps:c.interestBps})};}catch{return null;}
 
 }
 
-export async function createCommercialProposal(applicationId:string|null,code:string,version:number,entryCents:number,installments:number,validUntil:Date,customerId:string|null=null,renewalOfId:string|null=null){
+export async function createCommercialProposal(applicationId:string|null,code:string,version:number,entryCents:number,installments:number,validUntil:Date,customerId:string|null=null,renewalOfId:string|null=null,expected?:{totalCents:number;priceVersion:number;compositionVersion:number}){
  const actor=await pageIdentity();
  if(!actor.admin||!Number.isSafeInteger(version)||version<1||!Number.isFinite(validUntil.getTime())||validUntil<=new Date())return null;
  try{return await prisma.$transaction(async tx=>{
@@ -35,6 +36,7 @@ export async function createCommercialProposal(applicationId:string|null,code:st
  if(customerId&&!await tx.user.findUnique({where:{id:customerId},select:{id:true}}))return null;
  const quote=await resolveQuote(tx,code,version,entryCents,installments);
  if(!quote)return null;
+ if(expected&&(expected.totalCents!==quote.totalCents||expected.priceVersion!==quote.priceVersion||expected.compositionVersion!==quote.compositionVersion))return null;
  if((quote.offerCode==='MENTORY_RENEWAL')!==Boolean(renewalOfId))return null;
  if(renewalOfId){
  if(!customerId||applicationId||quote.productCode!=='MENTORY')return null;
