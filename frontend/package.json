@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && node scripts/import-reference-batch.cjs && next build",
     "postinstall": "prisma generate",
     "env:check": "node scripts/check-env.mjs",
     "prisma:deploy": "node scripts/prisma-deploy.mjs",

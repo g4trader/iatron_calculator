@@ -1,0 +1,270 @@
+[
+  {
+    "recordId": "infusion:4",
+    "version": "sha256:3ef91b16873760c22c717f154a882c794d0e80cfd2ff79573cd5219ceca91d9d",
+    "kind": "infusion",
+    "title": "Adrenalina",
+    "source": "Drogas choque — infusão contínua · Página1",
+    "sourceSha256": "f149f420ecbc461711a50c0717c70e082378cc356e00bd829c29b48263024839"
+  },
+  {
+    "recordId": "infusion:5",
+    "version": "sha256:bcec93b789dcfedb04b7ddc5e8b35a8e9f5f411e5cba6d350abba557a7fdd756",
+    "kind": "infusion",
+    "title": "Noradrenalina",
+    "source": "Drogas choque — infusão contínua · Página1",
+    "sourceSha256": "f149f420ecbc461711a50c0717c70e082378cc356e00bd829c29b48263024839"
+  },
+  {
+    "recordId": "infusion:6",
+    "version": "sha256:4d0a7b6b5d9b9df92c64f7bf23c92b657e37387a5d269c872fe41516aec62618",
+    "kind": "infusion",
+    "title": "Dopamina",
+    "source": "Drogas choque — infusão contínua · Página1",
+    "sourceSha256": "f149f420ecbc461711a50c0717c70e082378cc356e00bd829c29b48263024839"
+  },
+  {
+    "recordId": "infusion:7",
+    "version": "sha256:4aefc42c0df77ed422b0f2d727a691d161bb1659ac3c30b4ab63c6111cc9089a",
+    "kind": "infusion",
+    "title": "Dobutamina",
+    "source": "Drogas choque — infusão contínua · Página1",
+    "sourceSha256": "f149f420ecbc461711a50c0717c70e082378cc356e00bd829c29b48263024839"
+  },
+  {
+    "recordId": "infusion:8",
+    "version": "sha256:0cdb6fdd2094f6b0c3477905465f7b0df9dfb0f9cb8808798c9dc0f09ba5c629",
+    "kind": "infusion",
+    "title": "Milrinone",
+    "source": "Drogas choque — infusão contínua · Página1",
+    "sourceSha256": "f149f420ecbc461711a50c0717c70e082378cc356e00bd829c29b48263024839"
+  },
+  {
+    "recordId": "infusion:9",
+    "version": "sha256:0ef9f523277bb36e3e74a63e07f370149a412735fa5fc2785b034456e346c624",
+    "kind": "infusion",
+    "title": "Vasopressina",
+    "source": "Drogas choque — infusão contínua · Página1",
+    "sourceSha256": "f149f420ecbc461711a50c0717c70e082378cc356e00bd829c29b48263024839"
+  },
+  {
+    "recordId": "emergency:01",
+    "version": "sha256:dc0d39b3b9625217532c9244a7f6af7eb4c98cbb93c22503da17ed19db14f2ab",
+    "kind": "emergency",
+    "title": "SISTEMA CARDIOVASCULAR",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 8,
+    "pageEnd": 27
+  },
+  {
+    "recordId": "emergency:02",
+    "version": "sha256:d651626a9944a996b3ed11c26a8bc4338297ae5f641ca51a6c4b0d1345823a76",
+    "kind": "emergency",
+    "title": "SISTEMA NERVOSO",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 27,
+    "pageEnd": 39
+  },
+  {
+    "recordId": "emergency:03",
+    "version": "sha256:81efe00fd21caf08a5756c3d52fa9132527eb1e7275f2beaed013e5e92c455b2",
+    "kind": "emergency",
+    "title": "SISTEMA RESPIRATÓRIO",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 39,
+    "pageEnd": 61
+  },
+  {
+    "recordId": "emergency:04",
+    "version": "sha256:0c87879115b59add56e72ad4c558d71cb4edd1eb9f978c93a297b259541c793b",
+    "kind": "emergency",
+    "title": "SISTEMA GASTROINTESTINAL",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 62,
+    "pageEnd": 91
+  },
+  {
+    "recordId": "emergency:05",
+    "version": "sha256:78aa202d8a792ef1609d04eff2dcc4579efca9fe906c95e7186ffaf031d5ccf2",
+    "kind": "emergency",
+    "title": "SISTEMA HEMATOLÓGICO",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 92,
+    "pageEnd": 94
+  },
+  {
+    "recordId": "emergency:06",
+    "version": "sha256:999daa6c0252e8386bbef04fce59be80e7472a390f01528b65a74c66cff8cb2d",
+    "kind": "emergency",
+    "title": "SISTEMA ENDÓCRINO METABÓLICO",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 95,
+    "pageEnd": 102
+  },
+  {
+    "recordId": "emergency:07",
+    "version": "sha256:c9f8318aa3d5feb5479df843180364c91fa352a2b5a9a04d43da175841a3628f",
+    "kind": "emergency",
+    "title": "SISTEMA GENITO-URINÁRIO",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 102,
+    "pageEnd": 114
+  },
+  {
+    "recordId": "emergency:08",
+    "version": "sha256:60970f5115f44e36e9e133e001ca399eae5ba5e5706c7d2ba7df15651f1b9d67",
+    "kind": "emergency",
+    "title": "SISTEMA REPRODUTOR",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 114,
+    "pageEnd": 118
+  },
+  {
+    "recordId": "emergency:09",
+    "version": "sha256:e99926521aa787601c19e6321688c5fc4f15a1cc72390541053fff184fe8c0bc",
+    "kind": "emergency",
+    "title": "SISTEMA OSTEOMUSCULAR",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 118,
+    "pageEnd": 125
+  },
+  {
+    "recordId": "emergency:10",
+    "version": "sha256:6758c8e89986ee67ca710cf2c488e367b68328b3742c0a4f7e6439262c14353d",
+    "kind": "emergency",
+    "title": "PSIQUIATRIA",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 125,
+    "pageEnd": 131
+  },
+  {
+    "recordId": "emergency:11",
+    "version": "sha256:dcbddcf3edb931d90a1eb911daa0b8759c9c8b0f48ffe000f20b424335f67c75",
+    "kind": "emergency",
+    "title": "DISTÚRBIOS HIDROELETROLÍTICOS",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 132,
+    "pageEnd": 141
+  },
+  {
+    "recordId": "emergency:12",
+    "version": "sha256:4212bfbcf86c6ee225af46de60f4cae8955ad872aea11d415817645122ab72dc",
+    "kind": "emergency",
+    "title": "INFECÇÕES",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 141,
+    "pageEnd": 155
+  },
+  {
+    "recordId": "emergency:13",
+    "version": "sha256:cb105730cde519dfe0debb098161f9a5fb4ede9d0b8e2ead3ee1085afedc8a2d",
+    "kind": "emergency",
+    "title": "INFECÇÕES CUTÂNEAS",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 156,
+    "pageEnd": 165
+  },
+  {
+    "recordId": "emergency:14",
+    "version": "sha256:efb0ebfc65bfedc87fc4442fe208dd31f57da943e79a20d4816c005017f4d40b",
+    "kind": "emergency",
+    "title": "ANAFILAXIA E ALERGIAS",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 165,
+    "pageEnd": 169
+  },
+  {
+    "recordId": "emergency:15",
+    "version": "sha256:f6730eb262a4ec1fe81015d0dd5d3c6bffe534470315c8631c1c39c6dcfc0538",
+    "kind": "emergency",
+    "title": "INTOXICAÇÃO EXÓGENA",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 169,
+    "pageEnd": 176
+  },
+  {
+    "recordId": "emergency:16",
+    "version": "sha256:f103d1070ea68010a8a2febbb4c6a76495ba38ecb4b7f04f53ce3bda93da8fb4",
+    "kind": "emergency",
+    "title": "CAUSAS EXTERNAS",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 176,
+    "pageEnd": 184
+  },
+  {
+    "recordId": "emergency:17",
+    "version": "sha256:c5be5cf906c1a8de021aeba7da84fc5d531857d27bd9e4e76dac3b37192cbf06",
+    "kind": "emergency",
+    "title": "HEMOCOMPONENTES",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 185,
+    "pageEnd": 187
+  },
+  {
+    "recordId": "emergency:18",
+    "version": "sha256:a576c8b55a2e92723e2b61006ec5d721cb1c46de2aff97fa53309cd53c8b900e",
+    "kind": "emergency",
+    "title": "ANTIMICROBIANOS",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 187,
+    "pageEnd": 191
+  },
+  {
+    "recordId": "emergency:19",
+    "version": "sha256:f7835ded764b6edfb6aa05ba2cc8540339853d98903927c97151390b35fa82ee",
+    "kind": "emergency",
+    "title": "ANALGÉSICOS",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 191,
+    "pageEnd": 193
+  },
+  {
+    "recordId": "emergency:20",
+    "version": "sha256:6d7e78c342cae2455888e20959c8618d2e1c9972f338f857160521c128973430",
+    "kind": "emergency",
+    "title": "AMINAS VASOATIVAS",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 193,
+    "pageEnd": 195
+  },
+  {
+    "recordId": "emergency:21",
+    "version": "sha256:ba1373d38a7fef87b45d90bdbe0aa0e0f59d82a6c67e33b475e088093883bd16",
+    "kind": "emergency",
+    "title": "INTUBAÇÃO",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 196,
+    "pageEnd": 204
+  },
+  {
+    "recordId": "emergency:22",
+    "version": "sha256:938a7017fffc993ac9c9866ee4f1fe99975c8b28e4aa055a87724377b7b7e712",
+    "kind": "emergency",
+    "title": "Especial: GESTANTES",
+    "source": "Guia de prescrições da emergência — 2026 — Atualizado",
+    "sourceSha256": "d82a21877b11cf659f424adf60177bc6f85726f7f71735e9fb4b3413e2c7baac",
+    "pageStart": 204,
+    "pageEnd": 206
+  }
+]

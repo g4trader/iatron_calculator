@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
-import { Activity, Droplets, FileText, Menu, Pill, Syringe } from "lucide-react";
+import { Activity, Droplets, FileText, Menu, Pill } from "lucide-react";
 import { ProductUserPanel } from "@/components/ProductUserPanel";
 
 export type ProductNavKey = "prescription" | "doses" | "fluids" | "intubation" | "pcr";
@@ -16,10 +16,9 @@ type CalculatorShellProps = {
 };
 
 const links = [
-  { href: "/dashboard/modelo-prescricao", label: "Modelo de prescrição", key: "prescription", icon: FileText },
+  { href: "/dashboard/modelo-prescricao", label: "Prescrições de Emergência", key: "prescription", icon: FileText },
   { href: "/dashboard/doses-medicacoes", label: "Doses de medicações", key: "doses", icon: Pill },
-  { href: "/dashboard/soroterapia", label: "Cálculo de soroterapia", key: "fluids", icon: Droplets },
-  { href: "/dashboard/intubacao-rapida", label: "Sequência rápida de intubação", key: "intubation", icon: Syringe },
+  { href: "/dashboard/soroterapia", label: "Infusão contínua", key: "fluids", icon: Droplets },
   { href: "/dashboard/pcr", label: "Folha de PCR", key: "pcr", icon: Activity }
 ];
 

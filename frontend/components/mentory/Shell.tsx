@@ -3,16 +3,15 @@ import Link from '@/components/mentory/NavigationLink';
 import { usePathname } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { signOut } from 'next-auth/react';
-import { MessageCircle, BookOpen, LayoutDashboard, Library, GraduationCap, Menu, X, ChevronDown, UserRound, ShieldCheck, Settings2, CreditCard, LogOut, Gift, Activity, FileText, Pill, Droplets, Syringe, KeyRound } from 'lucide-react';
+import { MessageCircle, BookOpen, LayoutDashboard, Library, GraduationCap, Menu, X, ChevronDown, UserRound, ShieldCheck, Settings2, CreditCard, LogOut, Gift, Activity, FileText, Pill, Droplets, KeyRound } from 'lucide-react';
 const accountLinks = [{path:'perfil',label:'Meu perfil',icon:UserRound},{path:'seguranca',label:'Segurança e senha',icon:ShieldCheck},{path:'preferencias',label:'Preferências',icon:Settings2},{path:'assinatura',label:'Minha assinatura',icon:CreditCard}];
 const study = [{ href: '/mentory/aprender', label: 'Início', icon: LayoutDashboard }, { href: '/mentory/modulos', label: 'Meus módulos', icon: BookOpen }, { href: '/mentory/materiais', label: 'Materiais', icon: Library },];
 const bonusLinks = [
  {href:'/mentory/comunidade',label:'Comunidade',icon:MessageCircle},
  {href:'/mentory/bonus/pcr',label:'Folha de PCR',icon:Activity},
- {href:'/mentory/bonus/modelo-prescricao',label:'Modelo de prescrição',icon:FileText},
+ {href:'/mentory/bonus/modelo-prescricao',label:'Prescrições de Emergência',icon:FileText},
  {href:'/mentory/bonus/doses-medicacoes',label:'Doses de medicações',icon:Pill},
- {href:'/mentory/bonus/soroterapia',label:'Soroterapia',icon:Droplets},
- {href:'/mentory/bonus/intubacao-rapida',label:'Intubação rápida',icon:Syringe}
+ {href:'/mentory/bonus/soroterapia',label:'Infusão contínua',icon:Droplets}
 ];
 const management = [{href:'/mentory/admin',label:'Visão geral'}, {href:'/mentory/admin/conteudo',label:'Conteúdo'}, {href:'/mentory/admin/usuarios',label:'Usuários'}, {href:'/mentory/admin/candidaturas',label:'Candidaturas'}, {href:'/mentory/admin/comercial',label:'Produtos e serviços'}, {href:'/mentory/admin/financeiro',label:'Central Financeira'}, {href:'/mentory/admin/tarefas',label:'Tarefas'}, {href:'/mentory/admin/mapa-turma',label:'Mapa da turma'}, {href:'/mentory/admin/suporte',label:'Suporte'}, {href:'/mentory/admin/privacidade',label:'Privacidade'}, {href:'/mentory/admin/acessos',label:'Acessos'}, {href:'/mentory/admin/comunidade',label:'Comunidade'}, {href:'/mentory/admin/revisao-clinica',label:'Revisão clínica'}];
 export default function Shell({children,editor,name,email,admin=false,accountAdmin=false,demo}: {children:React.ReactNode;editor:boolean;name:string|null;email?:string|null;admin?:boolean;accountAdmin?:boolean;demo?:{active:number;navigate:(index:number)=>void}}) {

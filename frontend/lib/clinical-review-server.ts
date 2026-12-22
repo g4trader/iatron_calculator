@@ -3,6 +3,7 @@ import {prisma} from "@/lib/prisma";
 import {validateAdminStepUp} from "@/lib/admin-step-up";
 import {isApprovedVersion,type ReviewState} from "@/lib/clinical-review";
 import {clinicalCatalog} from "@/lib/clinical-catalog";
+import {exactReferencePayload} from "@/lib/clinical-reference-server";
 
 // The current catalog contains identifiers only, not reviewable therapeutic payloads.
 // Approval is deliberately unavailable until versioned clinical content and reviewer authorization exist.
@@ -39,7 +40,8 @@ export async function recordClinicalIndexReview(input:{recordId:string;version:s
  const source=await prisma.clinicalSourceVersion.findUnique({where:{recordId_version:{recordId:input.recordId,version:input.version}},select:{payload:true}});
  const payload=source?.payload;
  const fields=payload&&typeof payload==="object"&&!Array.isArray(payload)&&"fields" in payload?payload.fields:null;
- if(!fields||typeof fields!=="object"||Array.isArray(fields)||Object.keys(fields).length!==11)throw new Error("Ficha incompleta.");
+ const reference=exactReferencePayload(input.recordId,input.version,payload);
+ if(!reference&&(!fields||typeof fields!=="object"||Array.isArray(fields)||Object.keys(fields).length!==11))throw new Error("Ficha incompleta.");
  await validateAdminStepUp({admin:actor,action:input.state==="clinical_homologated"?"clinical.document.homologate":"clinical.document.approve",password:input.password,resourceType:"clinical_review",resourceId:input.recordId,metadata:{version:input.version}});
  }
  if(input.state==="clinical_homologated"){
