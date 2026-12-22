@@ -34,11 +34,28 @@
 .medication {min-width:0;background:#0c1e30;border:1px solid #2c495e;border-radius:10px;overflow:hidden}
 .medicationButton {justify-content:space-between;gap:8px;padding:13px 14px;min-height:48px;font-size:15px;font-weight:650;line-height:1.35}
 .medicationButton span {min-width:0;overflow-wrap:anywhere}
-.details {padding:0 14px 15px;border-top:1px solid #2b495c;overflow-wrap:anywhere}
-.block {margin-top:12px}
-.block h4 {color:#62d2e4;font-size:12px;line-height:1.4;margin:0 0 7px;font-weight:700}
-.block p {font-size:14px;line-height:1.65;margin:0 0 7px;color:#e1eef6;white-space:normal}
-.block p:last-child {margin-bottom:0}
+/* Clinical detail is a structured reading surface, not a preformatted document. */
+.medicationButton[aria-expanded=true] {background:#143346;color:#f1fbff;font-weight:700}
+.details {padding:13px 12px 15px;border-top:1px solid #2b495c;overflow-wrap:anywhere;display:grid;gap:16px}
+.block {min-width:0;margin:0;display:grid;gap:9px}
+.block .blockHeading {font-size:12px;line-height:1.35;margin:0 2px;color:#91b9cc;font-weight:700;letter-spacing:.035em}
+.regimens {display:grid;gap:10px;min-width:0}
+.regimen {min-width:0;border:1px solid #2d4c61;border-radius:10px;overflow:hidden;background:#10283a}
+.regimen[data-titled=true] {border-top:2px solid #50cade}
+.regimen .regimenHeading {margin:0;padding:11px 12px;background:#17384c;border-bottom:1px solid #315568;color:#d8f8ff;font-size:14px;font-weight:750;line-height:1.35;letter-spacing:normal}
+.regimenRows {display:grid;min-width:0;gap:0}
+.regimenRow {display:grid;gap:6px;padding:11px 12px;min-width:0}
+.regimenRow+.regimenRow {border-top:1px solid #29495d}
+.regimenCondition {justify-self:start;max-width:100%;background:#193d51;border:1px solid #2d586c;border-radius:6px;color:#b8e7f1;font-size:12px;font-weight:700;line-height:1.4;padding:3px 8px;font-variant-numeric:tabular-nums}
+.regimen .regimenBody {color:#dcecf5;font-size:14px;font-weight:450;line-height:1.55;white-space:normal;margin:0;min-width:0}
+.regimenBody .doseValue {font-size:17px;font-weight:750;line-height:1.4;color:#f0fbff;font-variant-numeric:tabular-nums}
+.doseTiming {display:block;color:#aec9d8;font-size:13px;line-height:1.5;margin-top:3px}
+.doseRemainder {color:#dcecf5}
+.clinicalNote {display:flex;gap:8px;align-items:flex-start;margin:5px 9px 9px;padding:9px 10px;background:#153546;border:1px solid #244d61;border-radius:7px;min-width:0}
+.clinicalNote svg {color:#6fc5d6;flex:none;margin-top:2px}
+.regimen .clinicalNote p {font-size:12px;line-height:1.55;color:#bcd9e7;margin:0;min-width:0}
+@media(min-width:960px){.regimenRow[data-conditioned=true] {grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);align-items:start;gap:10px}.regimenCondition {margin-top:2px}}
+@media(max-width:480px){.details {padding:10px 9px 12px}.regimen .regimenHeading {padding:9px 10px}.regimenRow {padding:10px;gap:5px}.clinicalNote {margin:4px 7px 7px;padding:8px}.regimenBody .doseValue {font-size:16px}}
 .empty {text-align:center;display:grid;justify-items:center;gap:8px;padding:30px 16px;border:1px dashed #365568;border-radius:14px;color:#a7c1d2}
 .empty h3,.empty p {margin:0}.empty h3 {color:#f1f8fd;font-size:17px}.empty p {font-size:14px;line-height:1.5}
 @media(max-width:720px){.toolbar{grid-template-columns:1fr;gap:12px;padding:13px}.grid,.conditions{grid-template-columns:minmax(0,1fr)}.categoryButton{padding:13px;min-height:68px}.categoryIcon{width:39px;height:39px}.conditions{padding:13px;gap:14px}.catalog{gap:12px}.notice{font-size:12px}}

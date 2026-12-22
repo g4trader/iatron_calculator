@@ -1,8 +1,9 @@
 "use client";
 import {useMemo,useState} from "react";
-import {Activity,BookOpen,ChevronDown,HeartPulse,Search,ShieldCheck,X} from "lucide-react";
+import {Activity,BookOpen,ChevronDown,HeartPulse,Info,Search,ShieldCheck,X} from "lucide-react";
 import {referenceSearch} from "@/lib/clinical-reference-types";
 import type {PediatricEmergencyCard} from "@/lib/pediatric-emergency-types";
+import {formatMedicationText} from "@/lib/pediatric-emergency-format";
 import styles from "./PediatricEmergencyView.module.css";
 
 const categoryOrder=["Cardiovascular","Respiratório","Neurologia","Otorrinolaringologia","Gastrointestinal","Endócrino e metabólico","Hematologia","Geniturinário","Infectologia","Dermatologia","Alergia e imunologia","Antimicrobianos","Analgésicos"];
@@ -13,9 +14,26 @@ function groupBy<T>(items:T[],key:(item:T)=>string){
  for(const item of items){const value=key(item);if(!grouped.has(value))grouped.set(value,[]);grouped.get(value)!.push(item);}
  return grouped;
 }
-// Preserve the original values and qualifiers while allowing readable breaks at self-contained sentences.
-function paragraphs(text:string){
- return text.replace(/([.;])\s+(?=(?:\d+\s*(?:a|anos|meses)|[<>≤≥]\s*\d|Maiores? de|Menores? de|Acima de|Dose máxima:|Equivale|Equivalência|Inalação|Nebulização|Após a primeira hora|Classificação:|Leve:|Moderada:|Grave:))/g,"$1\n").split("\n");
+function MedicationContent({label,text}:{label:string;text:string}){
+ const sections=formatMedicationText(text);
+ return <section className={styles.block}>
+  <h4 className={styles.blockHeading}>{label}</h4>
+  <div className={styles.regimens}>
+   {sections.map((section,i)=><div key={i} className={styles.regimen} data-titled={!!section.heading}>
+    {section.heading&&<h5 className={styles.regimenHeading}>{section.heading}</h5>}
+    <div className={styles.regimenRows}>
+     {section.rows.map((row,j)=>{
+      const separateTiming=!!row.lead&&/^\s+(?:a cada|por\b|dividid|em\s+\d)/i.test(row.tail);
+      if(row.kind==="note")return <div key={j} className={styles.clinicalNote}><Info size={16} aria-hidden="true"/><p>{row.body}</p></div>;
+      return <div key={j} className={styles.regimenRow} data-conditioned={!!row.condition}>
+       {row.condition&&<div className={styles.regimenCondition}>{row.condition}</div>}
+       <p className={styles.regimenBody}>{row.lead?<><strong className={styles.doseValue}>{row.lead}</strong><span className={separateTiming?styles.doseTiming:styles.doseRemainder}>{row.tail}</span></>:row.body}</p>
+      </div>;
+     })}
+    </div>
+   </div>)}
+  </div>
+ </section>;
 }
 export function PediatricEmergencyView({records}:{records:PediatricEmergencyCard[]}){
  const [query,setQuery]=useState("");
@@ -55,7 +73,7 @@ export function PediatricEmergencyView({records}:{records:PediatricEmergencyCard
        <h3>{condition}</h3>
        {entries.map(item=>{const opened=openCards.includes(item.id);return <div key={item.id} className={styles.medication}>
         <button type="button" className={styles.medicationButton} aria-expanded={opened} aria-controls={item.id+"-content"} onClick={()=>toggleCard(item.id)}><span>{item.medication}</span><ChevronDown size={18} className={styles.chevron}/></button>
-        {opened&&<div id={item.id+"-content"} className={styles.details}>{item.content.map((block,i)=><div key={i} className={styles.block}><h4>{block.label}</h4>{paragraphs(block.text).map((text,j)=><p key={j}>{text}</p>)}</div>)}</div>}
+        {opened&&<div id={item.id+"-content"} className={styles.details}>{item.content.map((block,i)=><MedicationContent key={i} label={block.label} text={block.text}/>)}</div>}
        </div>;})}
       </section>)}
      </div>}
