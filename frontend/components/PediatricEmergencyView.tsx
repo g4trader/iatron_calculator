@@ -15,7 +15,7 @@ function groupBy<T>(items:T[],key:(item:T)=>string){
 }
 // Preserve the original values and qualifiers while allowing readable breaks at self-contained sentences.
 function paragraphs(text:string){
- return text.split(/(?<=[.;])\s+(?=(?:\d+\s*(?:a|anos|meses)|[<>≤≥]\s*\d|Maiores? de|Menores? de|Acima de|Dose máxima:|Equivale|Equivalência|Inalação|Nebulização|Após a primeira hora|Classificação:|Leve:|Moderada:|Grave:))/u);
+ return text.replace(/([.;])\s+(?=(?:\d+\s*(?:a|anos|meses)|[<>≤≥]\s*\d|Maiores? de|Menores? de|Acima de|Dose máxima:|Equivale|Equivalência|Inalação|Nebulização|Após a primeira hora|Classificação:|Leve:|Moderada:|Grave:))/g,"$1\n").split("\n");
 }
 export function PediatricEmergencyView({records}:{records:PediatricEmergencyCard[]}){
  const [query,setQuery]=useState("");

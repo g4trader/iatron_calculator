@@ -22,9 +22,9 @@ export function selectPediatricEmergency(records:readonly SourceRecord[],mode:Cl
   for(const span of entry.spans){
    if(!Number.isSafeInteger(span.offset)||!Number.isSafeInteger(span.length)||span.offset<0||span.length<1||span.offset+span.length>lines.length)break;
    const selected=lines.slice(span.offset,span.offset+span.length).join("\n");
-   if(createHash("sha256").update(selected).digest("hex")!==span.sha256||/\badult[oa]s?\b|\bgestantes?\b|\bpág(?:ina|\.)/iu.test(selected))break;
+   if(createHash("sha256").update(selected).digest("hex")!==span.sha256||/\badult[oa]s?\b|\bgestantes?\b|\bpág(?:ina|\.)/i.test(selected))break;
    // Remove only the duplicated generic label; preserve all medication values, units and qualifiers.
-   const text=selected.replace(/\s+/g," ").trim().replace(/^Dose pediátrica:\s*/iu,"");
+   const text=selected.replace(/\s+/g," ").trim().replace(/^Dose pediátrica:\s*/i,"");
    if(!text)break;
    content.push({label:span.label,text});
   }
