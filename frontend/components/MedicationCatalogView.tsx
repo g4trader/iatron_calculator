@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BookOpen, ChevronDown, FilterX, Search, ShieldCheck } from "lucide-react";
+import { BookOpen, ChevronDown, FilterX, Search, BookOpenCheck } from "lucide-react";
 import type { MedicationEntry } from "@/lib/clinical-medication-catalog";
 import { filterMedicationEntries, medicationStatusLabels } from "@/lib/clinical-medication-filters";
 
@@ -14,7 +14,7 @@ export function MedicationCatalogView({entries}:{entries:MedicationEntry[]}){
  const categoryOptions=useMemo(()=>options(entries.map(item=>item.category)),[entries]);
  const routeOptions=useMemo(()=>options(entries.flatMap(item=>item.route?[item.route]:[])),[entries]);
  const filtered=useMemo(()=>filterMedicationEntries(entries,filters),[entries,filters]);
- const homologated=entries.filter(item=>item.status==="clinical_homologated").length;
+ const available=entries.filter(item=>!!item.fields).length;
  const unsynced=entries.filter(item=>item.status==="not_synced").length;
  const update=(key:keyof typeof emptyFilters,value:string)=>setFilters(old=>({...old,[key]:value}));
  return <section className="medication-catalog" aria-label="Catálogo de medicamentos">
@@ -22,7 +22,7 @@ export function MedicationCatalogView({entries}:{entries:MedicationEntry[]}){
    <div><div className="medication-catalog-icon"><BookOpen size={22} aria-hidden="true"/></div><h2>Catálogo de medicamentos</h2><p>{entries.length} fichas · {new Set(entries.map(item=>item.name)).size} medicamentos · {categoryOptions.length} categorias</p></div>
    <span className="medication-catalog-review"><ShieldCheck size={17} aria-hidden="true"/>{homologated} fichas homologadas</span>
   </header>
-  <p className="medication-catalog-note" role="note">Consulta documental. Os dados de dose, limites, preparo e alertas são exibidos somente após homologação clínica da versão correspondente. Não há cálculo automático nem recomendação individual de tratamento.</p>
+  <p className="medication-catalog-note" role="note">Consulta documental das fontes originais. Materiais com revisão pendente estão disponíveis para estudo durante o desenvolvimento. Verifique a fonte e a adequação ao paciente; a consulta não constitui protocolo homologado, prescrição ou cálculo de dose.</p>
   {unsynced>0&&<p className="medication-catalog-note medication-catalog-sync">{unsynced} fichas ainda não possuem uma versão correspondente à planilha no banco de dados. A identificação permanece disponível.</p>}
   <div className="medication-catalog-filters">
    <label className="medication-catalog-search">Buscar medicamento<div><Search size={18} aria-hidden="true"/><input type="search" value={filters.query} onChange={e=>update("query",e.target.value)} placeholder="Nome, categoria ou apresentação" autoComplete="off"/></div></label>
@@ -43,8 +43,9 @@ export function MedicationCatalogView({entries}:{entries:MedicationEntry[]}){
      <ChevronDown className="medication-catalog-chevron" size={18} aria-hidden="true"/>
     </summary>
     <div className="medication-catalog-detail">
+     {item.fields&&item.status!=="clinical_homologated"&&<p className="medication-catalog-note" role="note">Material de estudo · versão sem homologação clínica.</p>}
      <p className="medication-catalog-reference">Ficha {item.row} · Fonte: {item.source??"Versão correspondente não disponível"}</p>
-     {item.fields?<dl className="medication-catalog-fields">{detailLabels.map(label=><div key={label} className={["Preparo/Diluição","Alertas/Restrições","Fonte"].includes(label)?"medication-catalog-wide":undefined}><dt>{label}</dt><dd>{item.fields?.[label]??"Não informado"}</dd></div>)}</dl>:<p className="medication-catalog-locked">Os campos de posologia e preparo desta ficha aguardam a conferência e homologação da versão original.</p>}
+     {item.fields?<dl className="medication-catalog-fields">{detailLabels.map(label=><div key={label} className={["Preparo/Diluição","Alertas/Restrições","Fonte"].includes(label)?"medication-catalog-wide":undefined}><dt>{label}</dt><dd>{item.fields?.[label]??"Não informado"}</dd></div>)}</dl>:<p className="medication-catalog-locked">Detalhes indisponíveis nesta versão. Consulte a situação da ficha.</p>}
     </div>
    </details>)}
    {!filtered.length&&<div className="medication-catalog-empty"><Search size={28} aria-hidden="true"/><h3>Nenhuma ficha encontrada</h3><p>Altere os filtros ou busque outro medicamento.</p><button type="button" className="medication-catalog-reset" onClick={()=>setFilters(emptyFilters)}>Limpar filtros</button></div>}

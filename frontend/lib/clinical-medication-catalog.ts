@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import {canReadClinicalDocument,type ClinicalDocumentMode} from "./clinical-documentary-policy";
 
 export const medicationFields = ["Categoria", "Medicamento", "Apresentação", "Dose habitual", "Intervalo", "Dose máxima", "Via", "Preparo/Diluição", "Macete (fator)", "Alertas/Restrições", "Fonte"] as const;
 export type MedicationField = typeof medicationFields[number];
@@ -27,14 +28,13 @@ export function exactMedicationFields(record: MedicationRecord, source: Medicati
   return fingerprint===expectedFingerprint ? fields as MedicationFields : null;
 }
 
-export function medicationCatalogEntry(record: MedicationRecord, source: MedicationSource|null, fields: MedicationFields|null, review:MedicationReview|null): MedicationEntry {
+export function medicationCatalogEntry(record: MedicationRecord, source: MedicationSource|null, fields: MedicationFields|null, review:MedicationReview|null,mode:ClinicalDocumentMode="homologated"): MedicationEntry {
   if (!source || !fields) return {...record,status:"not_synced",presentation:null,route:null,source:null,fields:null};
   const exactReview=review && review.recordId===source.recordId && review.version===source.version ? review : null;
   const states:MedicationStatus[]=["pending_review","in_review","correction_required","document_approved","clinical_homologated","revoked"];
   let status=states.includes(exactReview?.state as MedicationStatus)?exactReview!.state as MedicationStatus:"pending_review";
-  // Read-only documentary reference requires exact-version clinical homologation.
-  // This does not make the record therapeutically eligible for calculation.
+  // Authentic review metadata is preserved; documentary availability does not confer clinical approval.
   const confirmed = status==="clinical_homologated" && !!exactReview?.reviewerId.trim() && !!exactReview.reference.trim() && Number.isFinite(exactReview.reviewedAt.getTime()) && exactReview.reviewedAt.getTime()<=Date.now();
   if (status==="clinical_homologated" && !confirmed) status="pending_review";
-  return {...record,status,presentation:fields["Apresentação"],route:fields.Via,source:fields.Fonte,fields:confirmed?fields:null};
+  return {...record,status,presentation:fields["Apresentação"],route:fields.Via,source:fields.Fonte,fields:canReadClinicalDocument(status,mode)?fields:null};
 }

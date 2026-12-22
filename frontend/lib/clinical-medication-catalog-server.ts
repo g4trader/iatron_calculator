@@ -4,6 +4,7 @@ import { getClinicalProductEntitlement } from "@/lib/commercial-access";
 import { getCurrentUser } from "@/lib/authz";
 import { getAdminCurrentUser, hasAdminPermission } from "@/lib/admin-permissions";
 import { clinicalCatalog } from "@/lib/clinical-catalog";
+import {clinicalDocumentMode} from "@/lib/clinical-documentary-policy";
 import { medicationSourceFingerprints } from "@/lib/clinical-medication-source";
 import { exactMedicationFields, medicationCatalogEntry, type MedicationFields, type MedicationEntry, type MedicationSource } from "@/lib/clinical-medication-catalog";
 
@@ -25,11 +26,10 @@ export async function loadMedicationCatalog():Promise<MedicationEntry[]|null>{
  const seen=new Set<string>();
  for(const source of versions){
   if(seen.has(source.recordId))continue;
-  seen.add(source.recordId);
   const record=clinicalCatalog.find(item=>String(item.row)===source.recordId);
   if(!record)continue;
   const fields=exactMedicationFields(record,source,medicationSourceFingerprints[record.row]);
-  if(fields)byRecord.set(source.recordId,{source,fields});
+  if(fields){seen.add(source.recordId);byRecord.set(source.recordId,{source,fields});}
  }
  // Query decision records only for the matching, exact source versions.
  const decisionKeys=Array.from(byRecord.values()).map(({source})=>({recordId:source.recordId,version:source.version}));
@@ -45,6 +45,6 @@ export async function loadMedicationCatalog():Promise<MedicationEntry[]|null>{
  }
  return clinicalCatalog.map(record=>{
   const item=byRecord.get(String(record.row));
-  return medicationCatalogEntry(record,item?.source??null,item?.fields??null,item?latest.get(item.source.recordId+":"+item.source.version)??null:null);
+  return medicationCatalogEntry(record,item?.source??null,item?.fields??null,item?latest.get(item.source.recordId+":"+item.source.version)??null:null,clinicalDocumentMode(process.env.CLINICAL_DOCUMENT_ACCESS_MODE));
  });
 }

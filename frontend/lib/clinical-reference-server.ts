@@ -5,6 +5,7 @@ import {getCurrentUser} from "@/lib/authz";
 import {getClinicalProductEntitlement} from "@/lib/commercial-access";
 import {getAdminCurrentUser,hasAdminPermission} from "@/lib/admin-permissions";
 import rawManifest from "@/lib/clinical-reference-manifest.json";
+import {canReadClinicalDocument,clinicalDocumentMode} from "@/lib/clinical-documentary-policy";
 import type {ReferenceIndex,ReferenceKind,ReferencePayload,ReferenceView} from "@/lib/clinical-reference-types";
 
 export const referenceManifest=rawManifest as ReferenceIndex[];
@@ -35,7 +36,8 @@ export async function readReferenceRecords(kind?:ReferenceKind){
   const payload=exactReferencePayload(index.recordId,index.version,v?.payload,v?.sourceSha256);
   const review=reviews.find(x=>x.recordId===index.recordId&&x.version===index.version);
   const trusted=review?.reviewerId&&review.reference?.trim()&&review.reviewedAt.getTime()<=Date.now();
-  return {index,payload,status:payload?(trusted?review!.state:"pending_review"):"not_synced"};
+  const withdrawn=review?.state==="revoked"||review?.state==="correction_required";
+  return {index,payload,status:payload?((withdrawn||trusted)?review!.state:"pending_review"):"not_synced"};
  });
 }
 export async function loadReferenceCatalog(kind:ReferenceKind):Promise<ReferenceView[]|null>{
@@ -48,7 +50,7 @@ export async function loadReferenceCatalog(kind:ReferenceKind):Promise<Reference
  }
  const records=await readReferenceRecords(kind);
  return records.map(({index,payload,status})=>{
-  const visible=status==="clinical_homologated";
+  const visible=canReadClinicalDocument(status,clinicalDocumentMode(process.env.CLINICAL_DOCUMENT_ACCESS_MODE));
   const result:ReferenceView={...index,status,imported:!!payload};
   if(payload?.kind==="infusion"){
    result.row=payload.row;

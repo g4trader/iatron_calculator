@@ -47,3 +47,16 @@ test("filters combine name, category, route and status without accent sensitivit
  assert.equal(filterMedicationEntries([entry],{...filters,route:"outro"}).length,0);
  assert.equal(filterMedicationEntries([entry],{...filters,status:"revoked"}).length,0);
 });
+
+test("documentary development access exposes source details but never fabricates approval",()=>{
+ for(const state of ["pending_review","in_review","document_approved"]){
+  const entry=medicationCatalogEntry(record,source,fields,{...review,state},"documentary");
+  assert.equal(entry.status,state);
+  assert.deepEqual(entry.fields,fields);
+ }
+ assert.equal(medicationCatalogEntry(record,source,fields,null,"documentary").status,"pending_review");
+ for(const state of ["revoked","correction_required"]){
+  assert.equal(medicationCatalogEntry(record,source,fields,{...review,state},"documentary").fields,null);
+ }
+ assert.equal(medicationCatalogEntry(record,null,null,null,"documentary").fields,null);
+});
