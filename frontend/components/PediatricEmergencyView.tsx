@@ -4,6 +4,8 @@ import {Activity,BookOpen,ChevronDown,HeartPulse,Info,Search,ShieldCheck,X} from
 import {referenceSearch} from "@/lib/clinical-reference-types";
 import type {PediatricEmergencyCard} from "@/lib/pediatric-emergency-types";
 import {formatMedicationText} from "@/lib/pediatric-emergency-format";
+import {EmergencyPatientForm,EmergencyDosePanel} from "./PediatricEmergencyDose";
+import type {EmergencyPatient} from "@/lib/pediatric-emergency-dose";
 import styles from "./PediatricEmergencyView.module.css";
 
 const categoryOrder=["Cardiovascular","Respiratório","Neurologia","Otorrinolaringologia","Gastrointestinal","Endócrino e metabólico","Hematologia","Geniturinário","Infectologia","Dermatologia","Alergia e imunologia","Antimicrobianos","Analgésicos"];
@@ -36,6 +38,7 @@ function MedicationContent({label,text}:{label:string;text:string}){
  </section>;
 }
 export function PediatricEmergencyView({records}:{records:PediatricEmergencyCard[]}){
+ const [patient,setPatient]=useState<EmergencyPatient|null>(null);
  const [query,setQuery]=useState("");
  const [category,setCategory]=useState("");
  const [openOverrides,setOpenOverrides]=useState<Record<string,boolean>>({});
@@ -49,6 +52,7 @@ export function PediatricEmergencyView({records}:{records:PediatricEmergencyCard
  function toggleCategory(name:string,open:boolean){setOpenOverrides(old=>({...old,[name]:!open}));}
  function toggleCard(id:string){setOpenCards(old=>old.includes(id)?old.filter(value=>value!==id):[...old,id]);}
  return <section className={styles.catalog} aria-label="Consulta pediátrica">
+  <EmergencyPatientForm patient={patient} onApply={setPatient}/>
   <div className={styles.toolbar}>
    <div className={styles.searchBox}>
     <label htmlFor="pediatric-emergency-search">Encontre uma condição ou medicamento</label>
@@ -73,7 +77,7 @@ export function PediatricEmergencyView({records}:{records:PediatricEmergencyCard
        <h3>{condition}</h3>
        {entries.map(item=>{const opened=openCards.includes(item.id);return <div key={item.id} className={styles.medication}>
         <button type="button" className={styles.medicationButton} aria-expanded={opened} aria-controls={item.id+"-content"} onClick={()=>toggleCard(item.id)}><span>{item.medication}</span><ChevronDown size={18} className={styles.chevron}/></button>
-        {opened&&<div id={item.id+"-content"} className={styles.details}>{item.content.map((block,i)=><MedicationContent key={i} label={block.label} text={block.text}/>)}</div>}
+        {opened&&<div id={item.id+"-content"} className={styles.details}>{item.content.some(block=>block.label.startsWith("Posologia"))&&<EmergencyDosePanel patient={patient} medication={item.medication}/>}{item.content.map((block,i)=><MedicationContent key={i} label={block.label} text={block.text}/>)}</div>}
        </div>;})}
       </section>)}
      </div>}
