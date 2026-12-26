@@ -37,8 +37,9 @@ test("invalid provider and denied federation fail closed without leaking provide
 });
 
 test("legacy JWT and signing remain available; WIF configuration needs no private key", async (t) => {
-  const old = Object.fromEntries(["GCP_PROJECT_ID", "GCP_SERVICE_ACCOUNT_EMAIL", "GCP_PRIVATE_KEY", "GCP_WIF_PROVIDER"].map(k => [k, process.env[k]]));
+  const old = Object.fromEntries(["GCP_PROJECT_ID", "GCP_SERVICE_ACCOUNT_EMAIL", "GCP_PRIVATE_KEY", "GCP_WIF_PROVIDER", "VERCEL_ENV"].map(k => [k, process.env[k]]));
   t.after(() => { for (const [k, v] of Object.entries(old)) v === undefined ? delete process.env[k] : process.env[k] = v; });
+  delete process.env.VERCEL_ENV;
   process.env.GCP_PROJECT_ID = "test-project";
   process.env.GCP_SERVICE_ACCOUNT_EMAIL = serviceAccount;
   delete process.env.GCP_PRIVATE_KEY;
@@ -63,4 +64,21 @@ test("legacy JWT and signing remain available; WIF configuration needs no privat
   assert.equal(await getGoogleCloudAccessToken(scope), "legacy-test-token");
   assert.equal(await getGoogleCloudAccessToken(scope), "legacy-test-token");
   assert.equal(spy.mock.callCount(), 1);
+});
+
+
+test("production refuses the legacy key even when it was accidentally configured", async (t) => {
+  const keys = ["GCP_PROJECT_ID", "GCP_SERVICE_ACCOUNT_EMAIL", "GCP_PRIVATE_KEY", "GCP_WIF_PROVIDER", "VERCEL_ENV"];
+  const saved = Object.fromEntries(keys.map(k => [k, process.env[k]]));
+  t.after(() => { for (const [k, v] of Object.entries(saved)) v === undefined ? delete process.env[k] : process.env[k] = v; });
+  process.env.VERCEL_ENV = "production";
+  process.env.GCP_PROJECT_ID = "test-project";
+  process.env.GCP_SERVICE_ACCOUNT_EMAIL = serviceAccount;
+  process.env.GCP_PRIVATE_KEY = "not-a-valid-key";
+  delete process.env.GCP_WIF_PROVIDER;
+  assert.equal(googleCloudConfigured(), false);
+  await assert.rejects(getGoogleCloudAccessToken(scope), /Credenciais GCP ausentes/);
+  await assert.rejects(signGoogleCloudBlob("test-payload"), /Credenciais GCP ausentes/);
+  process.env.GCP_WIF_PROVIDER = provider;
+  assert.equal(googleCloudConfigured(), true);
 });

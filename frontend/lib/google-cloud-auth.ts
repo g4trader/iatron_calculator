@@ -11,6 +11,8 @@ function base64Url(input: Buffer | string) {
 }
 
 function googlePrivateKey() {
+  // Corporate production must use workload identity, never a static private key.
+  if (process.env.VERCEL_ENV === "production") return undefined;
   return process.env.GCP_PRIVATE_KEY?.replace(/\\n/g, "\n");
 }
 
@@ -42,7 +44,7 @@ async function postJson<T>(url: string, body: unknown, failure: string, accessTo
 
 // Vercel Functions inject a short-lived, signed OIDC JWT in each request.
 // Never read a production build token or fall back to a legacy key if WIF was selected.
-export async function getRuntimeOidcToken() {
+async function getRuntimeOidcToken() {
   const { headers } = await import("next/headers");
   const token = (await headers()).get("x-vercel-oidc-token")?.trim();
   if (!token) throw new Error("Token OIDC da Vercel indisponível nesta execução.");

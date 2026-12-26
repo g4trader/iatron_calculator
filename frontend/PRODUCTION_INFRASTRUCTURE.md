@@ -226,8 +226,19 @@ O projeto corporativo de destino é `proud-structure-518518-v0` (479964933228). 
 - `RATE_LIMIT_PROVIDER=firestore`; `FIRESTORE_DATABASE_ID=(default)`.
 - Compartilhar a pasta privada original do Drive com as duas contas de serviço corporativas que acessam vídeos: Vercel e HLS Worker.
 
-Vercel usa o emissor OIDC Team, com escopo de confiança limitado aos IDs do projeto/time e ao ambiente de produção. O código troca o token por uma credencial Google temporária através de STS e IAM Credentials. A assinatura de URLs privadas usa IAM signBlob. A antiga chave JSON não é utilizada quando `GCP_WIF_PROVIDER` está definido, e deve ser retirada após o período de rollback. Não desabilitar a política corporativa de bloqueio de criação de chaves.
+Vercel usa o emissor OIDC Team, com escopo de confiança limitado aos IDs do projeto/time e ao ambiente de produção. O código troca o token por uma credencial Google temporária através de STS e IAM Credentials. A assinatura de URLs privadas usa IAM signBlob. A chave JSON legada não é utilizada no modo federado. Após a aceitação, o valor da variável `GCP_PRIVATE_KEY` de produção foi esvaziado na Vercel; o código de produção exige WIF. O modo legado fica restrito a ambientes não produtivos. Deployments antigos e a infraestrutura de origem permanecem preservados para eventual recuperação. Não desabilitar a política corporativa de bloqueio de criação de chaves.
 
 O workflow de backend usa os segredos `GCP_WORKLOAD_IDENTITY_PROVIDER_V2` e `GCP_DEPLOY_SERVICE_ACCOUNT_V2` no ambiente GitHub production. Staging legado permanece inalterado enquanto o projeto anterior existir. Não executar deploy de código da API durante a transferência do container validado.
 
-Validação: `/api/health` em modo federado verifica, sem retornar dados privados, acesso Firestore, três buckets, pasta Drive e assinatura IAM; confirmar também a API clínica, reprodução de HLS e login. Manter o deployment anterior disponível para rollback; não excluir recursos do projeto anterior antes da aceitação.
+Validação: `/api/health` em modo federado verifica, sem retornar dados privados, acesso Firestore, três buckets, pasta Drive e assinatura IAM; confirmar também a API clínica, reprodução de HLS e login. Manter o deployment anterior disponível para rollback; não excluir recursos do projeto anterior antes de conferir dependências compartilhadas e definir a janela de retenção.
+
+
+### Aceitação operacional — 26/12/2026
+
+- Projeto corporativo ativo; API clínica respondeu `/health` com status ok.
+- Três imagens de container migradas com digest idêntico; Firestore importou 42 documentos no snapshot inicial.
+- Comparação entre os três buckets: archives 0 objetos, media 0 objetos, HLS 542 objetos; sem divergências de tamanho, CRC32C e metadados na verificação executada.
+- GitHub Actions: execução `51990647055` validou a federação corporativa e a leitura do serviço Cloud Run (modo validate_only, sem substituir o container migrado).
+- Vercel: deployment `dpl_Dem9Ey66gSzFCcawYUjVfnkAfXYC`, commit `af444a0803e8380b37f23ee82498d8889edbc674`, produção `https://www.pediatron.com.br`. Readiness corporativo confirmado e usuário confirmou acesso normal ao sistema.
+- Limpeza pós-aceitação: esvaziar a configuração temporária `GCP_CUTOVER_PREFLIGHT`, remover o endpoint de comparação e manter a verificação normal de GCP em `/api/health`.
+- Não desativar o projeto de origem, apagar backups nem revogar antigas credenciais antes de revisar dependências e acordar a retenção. A validação do usuário não substitui testes específicos de todos os uploads, reproduções ou fluxos clínicos.
