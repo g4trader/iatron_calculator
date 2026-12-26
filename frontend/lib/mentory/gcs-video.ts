@@ -1,5 +1,5 @@
 import { createHash, createSign, randomUUID } from 'node:crypto';
-import { getGoogleCloudAccessToken } from '../google-cloud-auth';
+import { getGoogleCloudAccessToken, signGoogleCloudBlob } from '../google-cloud-auth';
 import { MentoryError } from './domain';
 const prefix = 'iatron-mentory-media/';
 export const VIDEO_MAX_BYTES = 2_000_000_000;
@@ -57,7 +57,8 @@ export async function verifiedMedia(id: string, kind: string) {
   return info;
 }
 const encode = (value: string) => encodeURIComponent(value).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
-export function signedMediaUrl(input: { bucket: string; id: string; email: string; privateKey: string; expiresAt: Date; generation: string; now?: Date }) {
+type SignedMediaInput = { bucket: string; id: string; email: string; expiresAt: Date; generation: string; now?: Date };
+function mediaSignatureRequest(input: SignedMediaInput) {
   const now = input.now || new Date();
   const seconds = Math.min(300, Math.floor((input.expiresAt.getTime() - now.getTime()) / 1000));
   if (seconds < 1) throw new MentoryError(403, 'Acesso expirado.');
@@ -67,14 +68,22 @@ export function signedMediaUrl(input: { bucket: string; id: string; email: strin
   const query = Object.entries({ 'X-Goog-Algorithm': 'GOOG4-RSA-SHA256', 'X-Goog-Credential': input.email + '/' + scope, 'X-Goog-Date': timestamp, 'X-Goog-Expires': String(seconds), 'X-Goog-SignedHeaders': 'host', generation: input.generation }).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k,v]) => encode(k) + '=' + encode(v)).join('&');
   const canonical = ['GET', path, query, 'host:storage.googleapis.com\n', 'host', 'UNSIGNED-PAYLOAD'].join('\n');
   const toSign = ['GOOG4-RSA-SHA256', timestamp, scope, createHash('sha256').update(canonical).digest('hex')].join('\n');
+  return { url: `https://storage.googleapis.com${path}?${query}`, toSign };
+}
+
+// Kept for deterministic legacy URL-signing tests and local development.
+export function signedMediaUrl(input: SignedMediaInput & { privateKey: string }) {
+  const { url, toSign } = mediaSignatureRequest(input);
   const signature = createSign('RSA-SHA256').update(toSign).sign(input.privateKey.replace(/\\n/g, '\n'), 'hex');
-  return `https://storage.googleapis.com${path}?${query}&X-Goog-Signature=${signature}`;
+  return `${url}&X-Goog-Signature=${signature}`;
 }
 export async function gcsPlayback(id: string, expiresAt: Date) {
   const info = await verifiedMedia(id, 'video');
-  const email = process.env.GCP_SERVICE_ACCOUNT_EMAIL; const privateKey = process.env.GCP_PRIVATE_KEY;
-  if (!email || !privateKey) throw new MentoryError(503, 'Credenciais de vídeo indisponíveis.');
-  return signedMediaUrl({ bucket: bucket(), id, email, privateKey, expiresAt, generation: info.generation });
+  const email = process.env.GCP_SERVICE_ACCOUNT_EMAIL?.trim();
+  if (!email) throw new MentoryError(503, 'Credenciais de vídeo indisponíveis.');
+  const { url, toSign } = mediaSignatureRequest({ bucket: bucket(), id, email, expiresAt, generation: info.generation });
+  const signature = await signGoogleCloudBlob(toSign);
+  return `${url}&X-Goog-Signature=${signature}`;
 }
 export async function readCaptions(id: string) {
   const info = await verifiedMedia(id, 'captions');

@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.target }}
     env:
-      GCP_PROJECT_ID: stg1-508713
+      GCP_PROJECT_ID: ${{ inputs.target == 'production' && 'proud-structure-518518-v0' || 'stg1-508713' }}
       CLOUD_RUN_SERVICE: ${{ inputs.service }}
       CLOUD_RUN_REGION: ${{ inputs.region }}
       CORS_ORIGINS: ${{ vars.CORS_ORIGINS }}
@@ -36,7 +36,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Authenticate to Google Cloud
+      - name: Authenticate to Google Cloud (Pediatron production)
+        if: inputs.target == 'production'
+        uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ env.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER_V2 }}
+          service_account: ${{ secrets.GCP_DEPLOY_SERVICE_ACCOUNT_V2 }}
+
+      - name: Authenticate to Google Cloud (legacy staging)
+        if: inputs.target == 'staging'
         uses: google-github-actions/auth@v2
         with:
           project_id: ${{ env.GCP_PROJECT_ID }}

@@ -23,7 +23,7 @@ export function getAdminReleaseReadinessItems(): ReleaseReadinessItem[] {
   const gcsConfigured = archiveProvider === "gcs"
     && present("GCP_PROJECT_ID")
     && present("GCP_SERVICE_ACCOUNT_EMAIL")
-    && present("GCP_PRIVATE_KEY")
+    && (present("GCP_WIF_PROVIDER") || present("GCP_PRIVATE_KEY"))
     && (present("ARCHIVE_GCS_BUCKET") || present("ARCHIVE_S3_BUCKET"));
   const archiveConfigured = s3Configured || gcsConfigured;
   const stripeConfigured = present("STRIPE_SECRET_KEY")
@@ -33,7 +33,7 @@ export function getAdminReleaseReadinessItems(): ReleaseReadinessItem[] {
   const firestoreConfigured = process.env.RATE_LIMIT_PROVIDER?.trim().toLowerCase() === "firestore"
     && present("GCP_PROJECT_ID")
     && present("GCP_SERVICE_ACCOUNT_EMAIL")
-    && present("GCP_PRIVATE_KEY");
+    && (present("GCP_WIF_PROVIDER") || present("GCP_PRIVATE_KEY"));
   const rateLimitConfigured = redisConfigured || firestoreConfigured;
   const stagingConfigured = present("ADMIN_STAGING_BASE_URL");
   const inlineFallback = present("ADMIN_EXPORT_ALLOW_INLINE_FALLBACK");

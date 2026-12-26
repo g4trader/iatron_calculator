@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && node scripts/import-reference-batch.cjs && node scripts/import-medication-release.cjs && npm run test:clinical-documentary && next build",
+    "build": "npm run test:gcp-federation && prisma generate && node scripts/import-reference-batch.cjs && node scripts/import-medication-release.cjs && npm run test:clinical-documentary && next build",
     "postinstall": "prisma generate",
     "env:check": "node scripts/check-env.mjs",
     "prisma:deploy": "node scripts/prisma-deploy.mjs",
@@ -16,6 +16,7 @@
     "e2e:seed": "node scripts/e2e-seed.mjs",
     "test:auth": "node --test --import tsx tests/auth-routes.test.ts",
     "test:session": "node --test --import tsx tests/session-control.test.ts",
+    "test:gcp-federation": "node --test --import tsx tests/gcp-federation.test.mjs",
     "test:security": "node --test --import tsx tests/security-contracts.test.ts",
     "test:admin": "node --test --import tsx tests/admin-permissions.test.ts",
     "test:admin-admin-users": "node --test --import tsx tests/admin-admin-users.test.ts",

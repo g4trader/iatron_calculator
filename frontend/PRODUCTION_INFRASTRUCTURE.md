@@ -207,3 +207,27 @@ Banco:
 ## Próxima Ação Operacional
 
 Aplicar migrations com `DIRECT_URL` real e reproduzir `/admin/operations` autenticado. Sem isso, produção ampla está bloqueada.
+
+
+## Migração GCP corporativa — dezembro de 2026
+
+O projeto corporativo de destino é `proud-structure-518518-v0` (479964933228). O projeto `stg1-508713` permanece disponível para recuperação durante a transição. PostgreSQL/Prisma, Stripe e autenticação dos usuários não fazem parte desta migração GCP.
+
+### Configuração de produção após a virada
+
+- `GCP_PROJECT_ID=proud-structure-518518-v0`
+- `GCP_SERVICE_ACCOUNT_EMAIL=iatron-vercel-admin@proud-structure-518518-v0.iam.gserviceaccount.com`
+- `GCP_WIF_PROVIDER=projects/479964933228/locations/global/workloadIdentityPools/vercel-pediatron/providers/vercel`
+- `ARCHIVE_GCS_BUCKET=iatron-admin-archives-proud-structure-518518-v0`
+- `MENTORY_VIDEO_BUCKET=iatron-mentory-media-proud-structure-518518-v0`
+- `MENTORY_HLS_BUCKET=iatron-mentory-hls-proud-structure-518518-v0`
+- `MENTORY_HLS_JOB=projects/proud-structure-518518-v0/locations/southamerica-east1/jobs/mentory-hls-worker`
+- `NEXT_PUBLIC_API_URL=https://iatron-calculator-api-479964933228.us-central1.run.app`
+- `RATE_LIMIT_PROVIDER=firestore`; `FIRESTORE_DATABASE_ID=(default)`.
+- Compartilhar a pasta privada original do Drive com as duas contas de serviço corporativas que acessam vídeos: Vercel e HLS Worker.
+
+Vercel usa o emissor OIDC Team, com escopo de confiança limitado aos IDs do projeto/time e ao ambiente de produção. O código troca o token por uma credencial Google temporária através de STS e IAM Credentials. A assinatura de URLs privadas usa IAM signBlob. A antiga chave JSON não é utilizada quando `GCP_WIF_PROVIDER` está definido, e deve ser retirada após o período de rollback. Não desabilitar a política corporativa de bloqueio de criação de chaves.
+
+O workflow de backend usa os segredos `GCP_WORKLOAD_IDENTITY_PROVIDER_V2` e `GCP_DEPLOY_SERVICE_ACCOUNT_V2` no ambiente GitHub production. Staging legado permanece inalterado enquanto o projeto anterior existir. Não executar deploy de código da API durante a transferência do container validado.
+
+Validação: `/api/health` em modo federado verifica, sem retornar dados privados, acesso Firestore, três buckets, pasta Drive e assinatura IAM; confirmar também a API clínica, reprodução de HLS e login. Manter o deployment anterior disponível para rollback; não excluir recursos do projeto anterior antes da aceitação.

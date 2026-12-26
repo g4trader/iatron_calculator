@@ -57,13 +57,20 @@ checkFile("ADMIN_RELEASE_REVIEW.md", /Revisão Controlada/);
 for (const env of ["DATABASE_URL", "DIRECT_URL", "AUTH_SECRET", "AUTH_URL"]) checkEnv(env);
 for (const env of ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"]) checkEnv(env, strict);
 
+function checkGcpCredentials() {
+  checkEnv("GCP_PROJECT_ID");
+  checkEnv("GCP_SERVICE_ACCOUNT_EMAIL");
+  checkEnv(hasEnv("GCP_WIF_PROVIDER") ? "GCP_WIF_PROVIDER" : "GCP_PRIVATE_KEY");
+}
+
 const storageProvider = process.env.ARCHIVE_STORAGE_PROVIDER?.trim();
 if (storageProvider === "s3") {
   for (const env of ["ARCHIVE_S3_ENDPOINT", "ARCHIVE_S3_BUCKET", "ARCHIVE_S3_ACCESS_KEY_ID", "ARCHIVE_S3_SECRET_ACCESS_KEY"]) checkEnv(env);
   checkEnv("ARCHIVE_S3_REGION", false);
   checkEnv("ARCHIVE_S3_PREFIX", false);
 } else if (storageProvider === "gcs") {
-  for (const env of ["GCP_PROJECT_ID", "GCP_SERVICE_ACCOUNT_EMAIL", "GCP_PRIVATE_KEY", "ARCHIVE_GCS_BUCKET"]) checkEnv(env);
+  checkGcpCredentials();
+  checkEnv("ARCHIVE_GCS_BUCKET");
   checkEnv("ARCHIVE_GCS_PREFIX", false);
 } else if (process.env.NODE_ENV === "production") {
   add("archive:provider", "fail", "produção exige ARCHIVE_STORAGE_PROVIDER=gcs ou s3");
@@ -74,7 +81,7 @@ if (storageProvider === "s3") {
 }
 
 if (process.env.RATE_LIMIT_PROVIDER === "firestore") {
-  for (const env of ["GCP_PROJECT_ID", "GCP_SERVICE_ACCOUNT_EMAIL", "GCP_PRIVATE_KEY"]) checkEnv(env);
+  checkGcpCredentials();
   checkEnv("FIRESTORE_DATABASE_ID", false);
   checkEnv("RATE_LIMIT_FIRESTORE_COLLECTION", false);
 } else if (hasEnv("UPSTASH_REDIS_REST_URL") && hasEnv("UPSTASH_REDIS_REST_TOKEN")) {
