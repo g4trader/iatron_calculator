@@ -38,8 +38,8 @@ async function bucketIndex(bucket: string, token: string) {
 async function compareBuckets(label: string, source: string, dest: string, sourceToken: string, targetToken: string) {
   const [a, b] = await Promise.all([bucketIndex(source, sourceToken), bucketIndex(dest, targetToken)]);
   let differences = 0;
-  for (const [name, metadata] of a) if (b.get(name) !== metadata) differences++;
-  for (const name of b.keys()) if (!a.has(name)) differences++;
+  a.forEach((metadata, name) => { if (b.get(name) !== metadata) differences++; });
+  b.forEach((_metadata, name) => { if (!a.has(name)) differences++; });
   console.info("[gcp-cutover]", label, { sourceCount: a.size, targetCount: b.size, differences });
   return differences === 0;
 }
