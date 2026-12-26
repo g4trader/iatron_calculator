@@ -10,6 +10,10 @@ on:
         options:
           - staging
           - production
+      validate_only:
+        description: "Validate federation without deploying a revision"
+        type: boolean
+        default: false
       service:
         description: "Cloud Run service name"
         required: true
@@ -55,7 +59,16 @@ jobs:
       - name: Setup gcloud
         uses: google-github-actions/setup-gcloud@v2
 
+      - name: Validate federated Cloud Run access
+        if: inputs.validate_only
+        run: |
+          gcloud run services describe "$CLOUD_RUN_SERVICE" \
+            --project "$GCP_PROJECT_ID" \
+            --region "$CLOUD_RUN_REGION" \
+            --format="value(status.url)"
+
       - name: Deploy to Cloud Run from source
+        if: ${{ !inputs.validate_only }}
         run: |
           python3 - <<'PY'
           import json, os

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getGcpCutoverPreflight } from "@/lib/gcp-cutover-preflight";
 import { googleWorkloadIdentityConfigured, getGoogleCloudAccessToken, signGoogleCloudBlob } from "@/lib/google-cloud-auth";
 
 export const runtime = "nodejs";
@@ -47,7 +48,7 @@ function currentGcpProbe() {
   return gcpProbe.result;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   let database: "connected" | "disconnected" = "disconnected";
 
   try {
@@ -61,7 +62,9 @@ export async function GET() {
   const facebookConfigured = isPresent(process.env.FACEBOOK_CLIENT_ID) && isPresent(process.env.FACEBOOK_CLIENT_SECRET);
 
   const gcp = googleWorkloadIdentityConfigured() ? (await currentGcpProbe() ? "connected" : "disconnected") : "legacy";
+  const migration = new URL(request.url).searchParams.get("gcp-preflight") === "1" ? await getGcpCutoverPreflight() : undefined;
   return NextResponse.json({
+    migration,
     ok: database === "connected" && isPresent(process.env.AUTH_SECRET) && gcp !== "disconnected",
     gcp,
     database,
