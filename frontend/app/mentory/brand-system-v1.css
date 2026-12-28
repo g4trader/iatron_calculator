@@ -292,3 +292,19 @@ body[data-skin="light"] .mentory .mentor-final :is(td,th){color:var(--ink)!impor
  .mentory .mentor-final .access-product.access-record>details{flex-basis:100%}
  .mentory .mentor-final .access-history{padding:10px}
 }
+
+
+/* Editorial navigation and account creation: same dark surfaces as the admin design system. */
+.mentory .mentor-final.admin-workspace .content-tabs button{background:#10243B;color:#D6E7F3;border:1px solid #587A9E;font-weight:650;min-height:44px;padding:10px 18px}
+.mentory .mentor-final.admin-workspace .content-tabs button:hover{background:#19364E;color:#fff;border-color:#22D3EE}
+.mentory .mentor-final.admin-workspace .content-tabs button[aria-pressed="true"]{background:#22D3EE;color:#071B30;border-color:#22D3EE}
+.mentory .mentor-final.admin-workspace .content-tabs button:focus-visible{outline:2px solid #22D3EE;outline-offset:3px}
+.mentory .mentor-final.admin-workspace .content-subnav a{display:flex;align-items:center;gap:9px;min-width:0}
+.mentory .mentor-final.admin-workspace .content-subnav a svg{flex:none}
+.mentory .mentor-final.admin-workspace .content-subnav a:hover{color:#22D3EE}
+.mentory .mentor-final.admin-workspace .user-list-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.mentory .mentor-final.admin-workspace .user-list-heading .page-heading{margin-bottom:0}
+.mentory .mentor-final.admin-workspace .user-list-heading .btn{flex-shrink:0}
+.mentory .mentor-final.admin-workspace .user-create-success{display:grid;gap:12px}
+.mentory .mentor-final.admin-workspace .user-create-success .row-actions{flex-wrap:wrap}
+@media(max-width:600px){.mentory .mentor-final.admin-workspace .user-list-heading{align-items:stretch}.mentory .mentor-final.admin-workspace .user-list-heading>.btn{width:100%;justify-content:center}.mentory .mentor-final.admin-workspace .content-tabs{gap:6px}.mentory .mentor-final.admin-workspace .content-tabs button{flex:1 1 auto;padding:10px 12px}}

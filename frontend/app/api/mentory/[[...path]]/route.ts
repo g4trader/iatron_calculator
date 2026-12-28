@@ -11,6 +11,7 @@ import { identity, lessonAccess, subscriptionFor, adminData } from '@/lib/mentor
 import { MentoryError, mentoryPayment, sixMonthsAfter, MENTORY_PRICE_CENTS } from '@/lib/mentory/domain';
 import { openCommunity, saveCommunity } from '@/lib/mentory/community';
 import { mutate } from '@/lib/mentory/mutations';
+import { createMentoryUser } from '@/lib/mentory/admin-user-creation';
 import { assetSignature, verifyAssetSignature, videoPlayback } from '@/lib/mentory/assets';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -39,6 +40,7 @@ async function run(req: NextRequest, context: { params: Promise<{ path?: string[
     if (write && path.join('/') === 'community/settings') return json(await saveCommunity(actor, await req.json()));
     if (write && path.join('/') === 'community/join') return json(await openCommunity(actor, await req.json()));
     if (!write && path.join('/') === 'admin/content') return json(await adminData(actor, undefined, 'conteudo'));
+    if (write && path.join('/') === 'admin/users') return json(await createMentoryUser(actor, await req.json()), 201);
     if (write && path.join('/') === 'admin/student-access') {
       if(!actor.admin) throw new MentoryError(403,'Apenas administradores podem liberar acessos.');
       const body=await req.json();
