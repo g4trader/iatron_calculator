@@ -22,6 +22,7 @@ export async function mutate(actor: Identity, input: unknown) {
   const parsed = schema.safeParse(input);
   if (!parsed.success) throw new MentoryError(400, 'Dados inválidos. Verifique os campos.');
   const v = parsed.data;
+  if (v.action === 'role') throw new MentoryError(409, 'Gerencie as permissões na Gestão de usuários.');
   if (v.action === 'lesson.save') {
     if (v.videoAssetId.startsWith('hls_')) { const r = await readHlsObject(v.videoAssetId, 'index.m3u8'); await r.body?.cancel(); }
     if (v.videoAssetId.startsWith('gcs_')) await verifiedMedia(v.videoAssetId, 'video');
@@ -78,12 +79,9 @@ export async function mutate(actor: Identity, input: unknown) {
         if (v.publish && (!lessons.some(l => l.status === 'PUBLISHED'))) throw new MentoryError(423, 'Publique ao menos uma aula revisada antes de liberar o módulo.');
         await tx.mentoryModule.update({ where: { id: v.id }, data: { status: v.publish ? 'PUBLISHED' : 'DRAFT' } });
       }
-    } else if (v.action === 'role') {
-      if (v.userId === actor.id && !v.grant && v.role === 'mentory_admin') throw new MentoryError(409, 'Não remova sua própria permissão administrativa.');
-      if (v.grant) await tx.mentoryRoleGrant.upsert({ where: { userId_role: { userId: v.userId, role: v.role } }, create: { userId: v.userId, role: v.role }, update: {} });
-      else await tx.mentoryRoleGrant.deleteMany({ where: { userId: v.userId, role: v.role } }); entityId = v.userId;
     }
-    await tx.mentoryAuditLog.create({ data: { actorId: actor.id, action: v.action, entityId, metadata: { kind: 'kind' in v ? v.kind : v.action, ...(v.action === 'role' ? { role: v.role, grant: v.grant } : {}), ...(v.action === 'publication' ? { publish: v.publish } : {}) } } });
+    await tx.mentoryAuditLog.create({ data: { actorId: actor.id, action: v.action, entityId, metadata: { kind: 'kind' in v ? v.kind : v.action, ...(v.action === 'publication' ? { publish: v.publish } : {}) } } });
     return { id: entityId };
   });
 }
+

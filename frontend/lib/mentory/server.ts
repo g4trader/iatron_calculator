@@ -98,14 +98,14 @@ export async function adminData(actor: Identity, filter: { query: string; status
     !section ? prisma.mentoryLesson.count({ where: { status: 'PUBLISHED' } }) : Promise.resolve(0)
   ]);
   // Eligible existing accounts, not evidence of payment. Admin must confirm it.
-  const pendingRegistrations = actor.admin && section === 'alunos'
+  const pendingRegistrations = actor.enrollmentManager && section === 'alunos'
     ? await prisma.user.findMany({
         where: {
           emailVerified: { not: null },
           passwordCredential: { isNot: null },
-          mentoryRoles: { none: { role: 'mentory_student' } },
+          mentoryRoles: { none: { role: {in:['mentory_student','mentory_admin','mentory_editor','mentory_enrollment_manager']} } },
           NOT: commercialStudent,
-          funnelEvents: { some: { step: 'account_created', source: 'mentory_registration' } },
+          funnelEvents: { some: { step: 'account_created', source: {in:['mentory_registration','mentory_admin_registration']} } },
           ...(filter.query ? userFilter : {})
         },
         select: { id: true, name: true, email: true, emailVerified: true, commercialStage: true, commercialPaymentReference: true },
@@ -115,3 +115,4 @@ export async function adminData(actor: Identity, filter: { query: string; status
     : [];
   return { modules, students, subscriptions, audit, filter, studentCount, subscriptionCount, moduleCount, publishedLessonCount, pendingRegistrations };
 }
+

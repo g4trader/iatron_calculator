@@ -356,3 +356,39 @@ body[data-skin="light"] .mentory .mentor-final :is(td,th){color:var(--ink)!impor
  .mentory .mentor-final.admin-workspace .editor-surface>h3{font-size:18px}
  .mentory .mentor-final.admin-workspace :is(.editor-form,.library-tools) label{gap:6px}
 }
+
+
+/* User directory: staff permissions and student entitlements have separate actions. */
+.mentory .mentor-final.admin-workspace .user-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.mentory .mentor-final.admin-workspace .user-filter-card{display:flex;gap:12px;align-items:center;padding:16px;border:1px solid #30465D;background:#10243B;color:#DDE9F6;border-radius:12px;text-decoration:none;min-width:0;transition:border-color .15s,background .15s}
+.mentory .mentor-final.admin-workspace .user-filter-card svg{color:#22D3EE;flex-shrink:0}
+.mentory .mentor-final.admin-workspace .user-filter-card span{display:grid;gap:5px;font-size:.84rem;line-height:1.35}
+.mentory .mentor-final.admin-workspace .user-filter-card strong{font-size:1.5rem;line-height:1.1;color:#F6FAFF}
+.mentory .mentor-final.admin-workspace .user-filter-card.active,.mentory .mentor-final.admin-workspace .user-filter-card:hover{border-color:#22D3EE;background:#15364C}
+.mentory .mentor-final.admin-workspace .user-search-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mentory .mentor-final.admin-workspace .user-search-toolbar input:not([type=hidden]){flex:1 1 220px;min-width:0;background:#0A1B33;color:#F6FAFF;border-color:#30465D}
+.mentory .mentor-final.admin-workspace .user-directory-card{display:grid;grid-template-columns:minmax(200px,1.3fr) minmax(135px,.7fr) minmax(240px,1fr);gap:20px;align-items:center;padding:20px}
+.mentory .mentor-final.admin-workspace .user-directory-identity{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.mentory .mentor-final.admin-workspace .user-directory-identity>div{min-width:0;overflow-wrap:anywhere}
+.mentory .mentor-final.admin-workspace .user-directory-identity>div>strong{font-size:1.03rem;color:#F6FAFF}
+.mentory .mentor-final.admin-workspace .user-directory-identity p{margin:3px 0 8px;color:#B6C8DA}
+.mentory .mentor-final.admin-workspace .user-role-badges{display:flex;flex-wrap:wrap;gap:6px}
+.mentory .mentor-final.admin-workspace .user-role-badge{display:inline-block;border:1px solid #2B5168;background:#143348;color:#B5E8F0;font-size:.76rem;font-weight:600;border-radius:5px;padding:4px 8px}
+.mentory .mentor-final.admin-workspace .user-directory-status{display:grid;align-items:start;justify-items:start;gap:6px;min-width:0}
+.mentory .mentor-final.admin-workspace .user-directory-status small{color:#B6C8DA;font-size:.76rem}
+.mentory .mentor-final.admin-workspace .user-directory-actions,.mentory .mentor-final.admin-workspace .staff-permission-actions{display:grid;gap:8px;min-width:0}
+.mentory .mentor-final.admin-workspace .user-directory-actions .row-actions{justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.mentory .mentor-final.admin-workspace .user-directory-actions .btn{font-size:.8rem;min-height:40px;white-space:normal;text-align:center}
+.mentory .mentor-final.admin-workspace .user-profile-picker,.mentory .mentor-final.admin-workspace .staff-role-options{display:grid;gap:8px}
+.mentory .mentor-final.admin-workspace .user-profile-option,.mentory .mentor-final.admin-workspace .staff-role-option{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid #30465D;border-radius:10px;padding:13px;background:#0A1B33;color:#F6FAFF;cursor:pointer}
+.mentory .mentor-final.admin-workspace .user-profile-option:hover,.mentory .mentor-final.admin-workspace .staff-role-option:hover{border-color:#22D3EE;background:#15364C}
+.mentory .mentor-final.admin-workspace .user-profile-option>svg{color:#22D3EE;flex-shrink:0}
+.mentory .mentor-final.admin-workspace .user-profile-option span,.mentory .mentor-final.admin-workspace .staff-role-option span{display:grid;gap:4px;flex:1;min-width:0}
+.mentory .mentor-final.admin-workspace .user-profile-option small,.mentory .mentor-final.admin-workspace .staff-role-option small{color:#B6C8DA;font-size:.81rem;line-height:1.4}
+.mentory .mentor-final.admin-workspace .staff-role-option input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;accent-color:#22D3EE}
+.mentory .mentor-final.admin-workspace .user-profile-back{justify-self:start}
+.mentory .mentor-final.admin-workspace .user-action-feedback{display:flex;align-items:center;gap:6px;color:#A7F3D0;font-size:.82rem}
+.mentory .mentor-final.admin-workspace .user-history-item{padding:12px 0;border-bottom:1px solid #30465D}
+.mentory .mentor-final.admin-workspace .user-history-item p{margin:3px 0;color:#B6C8DA}
+@media(max-width:1250px){.mentory .mentor-final.admin-workspace .user-directory-card{grid-template-columns:1fr 1fr}.mentory .mentor-final.admin-workspace .user-directory-actions{grid-column:1/-1}.mentory .mentor-final.admin-workspace .user-directory-actions .row-actions{justify-content:flex-start}}
+@media(max-width:700px){.mentory .mentor-final.admin-workspace .user-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mentory .mentor-final.admin-workspace .user-filter-card{padding:12px;gap:8px}.mentory .mentor-final.admin-workspace .user-directory-card{grid-template-columns:minmax(0,1fr);gap:13px;padding:15px}.mentory .mentor-final.admin-workspace .user-directory-actions .btn{flex:1}.mentory .mentor-final.admin-workspace .user-search-toolbar>.btn{flex:1}.mentory .mentor-final.admin-workspace .user-search-toolbar input:not([type=hidden]){flex-basis:100%}}

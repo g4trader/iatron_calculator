@@ -11,7 +11,7 @@ import { identity, lessonAccess, subscriptionFor, adminData } from '@/lib/mentor
 import { MentoryError, mentoryPayment, sixMonthsAfter, MENTORY_PRICE_CENTS } from '@/lib/mentory/domain';
 import { openCommunity, saveCommunity } from '@/lib/mentory/community';
 import { mutate } from '@/lib/mentory/mutations';
-import { createMentoryUser } from '@/lib/mentory/admin-user-creation';
+import { createMentoryUser, manageMentoryUser } from '@/lib/mentory/admin-user-creation';
 import { assetSignature, verifyAssetSignature, videoPlayback } from '@/lib/mentory/assets';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -40,12 +40,14 @@ async function run(req: NextRequest, context: { params: Promise<{ path?: string[
     if (write && path.join('/') === 'community/settings') return json(await saveCommunity(actor, await req.json()));
     if (write && path.join('/') === 'community/join') return json(await openCommunity(actor, await req.json()));
     if (!write && path.join('/') === 'admin/content') return json(await adminData(actor, undefined, 'conteudo'));
+    if (write && path.join('/') === 'admin/users/manage') return json(await manageMentoryUser(actor, await req.json()));
     if (write && path.join('/') === 'admin/users') return json(await createMentoryUser(actor, await req.json()), 201);
     if (write && path.join('/') === 'admin/student-access') {
-      if(!actor.admin) throw new MentoryError(403,'Apenas administradores podem liberar acessos.');
+      if(!actor.enrollmentManager) throw new MentoryError(403,'Permissão de matrícula necessária.');
       const body=await req.json();
       const email=typeof body.email==='string'?body.email.trim().toLowerCase():'';
       const type=body.type;
+      if(!actor.admin&&type==='commercial')throw new MentoryError(403,'Contratação comercial restrita à administração.');
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||!['trial','courtesy','commercial'].includes(type))throw new MentoryError(400,'Informe email e tipo de acesso válidos.');
       const days=Number(body.days);
       if(type!=='commercial'&&(!Number.isInteger(days)||days<1||days>730))throw new MentoryError(400,'Informe de 1 a 730 dias.');
@@ -270,3 +272,4 @@ async function run(req: NextRequest, context: { params: Promise<{ path?: string[
 }
 export const GET = (r: NextRequest, c: { params: Promise<{ path?: string[] }> }) => run(r, c, false);
 export const POST = (r: NextRequest, c: { params: Promise<{ path?: string[] }> }) => run(r, c, true);
+

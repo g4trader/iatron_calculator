@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
-export function ResetPasswordForm({ token }: { token: string }) {
+export function ResetPasswordForm({ token, invite }: { token: string; invite?:string }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -15,7 +15,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
         event.preventDefault();
         setError("");
         setSuccess("");
-        const formData = new FormData(event.currentTarget);
+        const form = event.currentTarget;
+        const formData = new FormData(form);
         const password = String(formData.get("password") ?? "");
         const confirmPassword = String(formData.get("confirmPassword") ?? "");
 
@@ -25,10 +26,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
         }
 
         startTransition(async () => {
+          try {
           const response = await fetch("/api/auth/reset-password", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ token, password })
+            body: JSON.stringify({ token, password, ...(invite?{invite}:{}) })
           });
           const data = await response.json();
           if (!response.ok) {
@@ -36,7 +38,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
             return;
           }
           setSuccess(data.message);
-          event.currentTarget.reset();
+          form.reset();
+          } catch { setError("Não foi possível concluir. Verifique sua conexão e tente novamente."); }
         });
       }}
     >
@@ -51,11 +54,12 @@ export function ResetPasswordForm({ token }: { token: string }) {
       {error ? <p className="text-sm font-semibold text-red-200">{error}</p> : null}
       {success ? <p className="rounded-md border border-emerald-300/20 bg-emerald-300/10 p-3 text-sm font-semibold text-emerald-100">{success}</p> : null}
       <button className="h-12 rounded-md bg-cyan-300 text-sm font-black text-slate-950 transition hover:bg-cyan-200 disabled:opacity-70" disabled={isPending || Boolean(success)} type="submit">
-        {isPending ? "Redefinindo..." : "Redefinir senha"}
+        {isPending ? "Salvando..." : invite ? "Ativar minha conta" : "Redefinir senha"}
       </button>
-      <Link href="/login" className="text-center text-sm font-semibold text-slate-300 hover:text-white">
-        Voltar para login
+      <Link href="/minha-pediatron" className="text-center text-sm font-semibold text-slate-300 hover:text-white">
+        Ir para o login
       </Link>
     </form>
   );
 }
+
