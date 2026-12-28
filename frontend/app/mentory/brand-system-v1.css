@@ -308,3 +308,51 @@ body[data-skin="light"] .mentory .mentor-final :is(td,th){color:var(--ink)!impor
 .mentory .mentor-final.admin-workspace .user-create-success{display:grid;gap:12px}
 .mentory .mentor-final.admin-workspace .user-create-success .row-actions{flex-wrap:wrap}
 @media(max-width:600px){.mentory .mentor-final.admin-workspace .user-list-heading{align-items:stretch}.mentory .mentor-final.admin-workspace .user-list-heading>.btn{width:100%;justify-content:center}.mentory .mentor-final.admin-workspace .content-tabs{gap:6px}.mentory .mentor-final.admin-workspace .content-tabs button{flex:1 1 auto;padding:10px 12px}}
+
+/* Editorial forms use the administrative palette, including all lesson steps.
+   Keep the base styling token-driven so light legacy surfaces cannot hide text. */
+.mentory .mentor-final.admin-workspace{
+ --editor-accent-ink:#071B30;
+ --editor-control-border:#587A9E;
+ --editor-error-surface:#39232C;
+ --editor-error-border:#D86B70;
+ --editor-error-ink:#FFC3BE;
+ --editor-success-ink:#A4F5C5;
+}
+.mentory .mentor-final.admin-workspace :is(.editor-surface,.editor-dialog){
+ background:var(--surface);color:var(--ink);border-color:var(--border)
+}
+.mentory .mentor-final.admin-workspace .editor-surface>h3{
+ color:var(--ink);font-weight:700
+}
+.mentory .mentor-final.admin-workspace :is(.editor-form,.library-tools) label{
+ color:var(--ink);font-weight:650;display:grid;gap:8px;min-width:0
+}
+.mentory .mentor-final.admin-workspace :is(.editor-form,.library-tools) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+ background-color:var(--canvas);color:var(--ink);border-color:var(--editor-control-border);min-width:0
+}
+.mentory .mentor-final.admin-workspace :is(.editor-form,.library-tools) :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+.mentory .mentor-final.admin-workspace :is(.editor-form,.library-tools) select{
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23B9CBDF' stroke-width='1.8'%3E%3Cpath d='m5 7 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px
+}
+.mentory .mentor-final.admin-workspace .editor-stepper button{background:transparent;color:#D6E7F3;border:0;min-width:0}
+.mentory .mentor-final.admin-workspace .editor-stepper button>span{background:var(--surface);border-color:var(--editor-control-border);color:var(--brand-700)}
+.mentory .mentor-final.admin-workspace .editor-stepper button:hover:not(:disabled)>span{border-color:var(--brand-700)}
+.mentory .mentor-final.admin-workspace .editor-stepper button[aria-current="step"]{color:var(--brand-700)}
+.mentory .mentor-final.admin-workspace .editor-stepper button[aria-current="step"]>span{background:var(--brand-700);color:var(--editor-accent-ink);border-color:var(--brand-700)}
+.mentory .mentor-final.admin-workspace .review-form{background:var(--canvas);color:var(--ink);border-color:var(--border)}
+.mentory .mentor-final.admin-workspace .upload-drop{background:var(--canvas);color:var(--ink);border-color:var(--editor-control-border)}
+.mentory .mentor-final.admin-workspace .upload-drop label{color:var(--ink)}
+.mentory .mentor-final.admin-workspace :is(.editor-form,.upload-drop) input[type=file]{color:var(--ink);max-width:100%;overflow:hidden}
+.mentory .mentor-final.admin-workspace :is(.editor-form,.upload-drop) input[type=file]::file-selector-button{
+ background:#19364E;color:var(--ink);border:1px solid var(--editor-control-border);border-radius:8px;padding:8px 12px;margin-right:10px;cursor:pointer;font:inherit
+}
+.mentory .mentor-final.admin-workspace .upload-confirmation{color:var(--editor-success-ink)}
+.mentory .mentor-final.admin-workspace .editor-error{background:var(--editor-error-surface);border-left-color:var(--editor-error-border);color:var(--editor-error-ink);border-radius:8px}
+.mentory .mentor-final.admin-workspace :is(.editor-error p,.editor-error strong){color:var(--editor-error-ink)}
+.mentory .mentor-final.admin-workspace :is(.editor-surface,.editor-dialog,.editor-fields,.review-form,.upload-drop){min-width:0;overflow-wrap:anywhere}
+@media(max-width:767px){
+ .mentory .mentor-final.admin-workspace .editor-stepper button{font-size:12px;line-height:1.35}
+ .mentory .mentor-final.admin-workspace .editor-surface>h3{font-size:18px}
+ .mentory .mentor-final.admin-workspace :is(.editor-form,.library-tools) label{gap:6px}
+}
