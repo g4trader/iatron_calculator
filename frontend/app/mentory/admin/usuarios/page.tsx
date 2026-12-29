@@ -1,3 +1,5 @@
+import {operationalAccessSummary,legacyMentoryHolder,commercialHolder} from '@/lib/mentory/operational-access';
+import {upcomingCommercialRenewals} from '@/lib/mentory/commercial-finance-summary';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {Users as UsersIcon,ShieldCheck,GraduationCap,UserRound} from 'lucide-react';
@@ -13,9 +15,9 @@ import type {Prisma} from '@prisma/client';
 export const dynamic='force-dynamic';
 const filters=[{key:'all',label:'Todos os usuários',icon:UsersIcon},{key:'team',label:'Equipe administrativa',icon:ShieldCheck},{key:'students',label:'Alunos',icon:GraduationCap},{key:'accounts',label:'Contas sem matrícula',icon:UserRound}] as const;
 const date=(d:Date)=>d.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'});
-export default async function Users({searchParams}:{searchParams:Promise<{q?:string;page?:string;view?:string;access?:string;product?:string;status?:string;mode?:string;message?:string;error?:string}>}){
+export default async function Users({searchParams}:{searchParams:Promise<{q?:string;page?:string;view?:string;access?:string;product?:string;status?:string;mode?:string;scope?:string;message?:string;error?:string}>}){
  const actor=await pageIdentity();if(!actor.admin)redirect('/mentory/admin/alunos');
- const params=await searchParams;const accessFilters=parseAccessFilters(params);const accessFiltered=Object.values(accessFilters).some(Boolean);const filterNow=new Date();const accessWhere=userAccessFilter(accessFilters,filterNow);const q=(params.q||'').trim().slice(0,200);const page=Math.max(1,Math.min(100000,parseInt(params.page||'1',10)||1));const view=filters.find(f=>f.key===params.view)?.key??'all';
+ const params=await searchParams;const accessFilters=parseAccessFilters(params);const scope=["expiring","financial-expiring","active-students"].includes(params.scope||"")?params.scope!:"";const accessFiltered=Object.values(accessFilters).some(Boolean)||!!scope;const filterNow=new Date();const scopeWhere:Prisma.UserWhereInput=scope==="expiring"?{id:{in:(await operationalAccessSummary(filterNow)).expiringIds}}:scope==="financial-expiring"?{commercialSubscriptions:{some:upcomingCommercialRenewals(filterNow)}}:scope==="active-students"?{OR:[legacyMentoryHolder(filterNow),commercialHolder("MENTORY",filterNow)]}:{};const accessWhere:Prisma.UserWhereInput={AND:[userAccessFilter(accessFilters,filterNow),scopeWhere]};const q=(params.q||'').trim().slice(0,200);const page=Math.max(1,Math.min(100000,parseInt(params.page||'1',10)||1));const view=filters.find(f=>f.key===params.view)?.key??'all';
  const search:Prisma.UserWhereInput=q?{OR:[{name:{contains:q,mode:'insensitive'}},{email:{contains:q,mode:'insensitive'}}]}:{};
  const changes=await prisma.mentoryAuditLog.findMany({where:{action:'user.staff.permissions_updated'},distinct:['entityId'],orderBy:[{timestamp:'desc'},{id:'desc'}],select:{entityId:true,metadata:true}});
  const restored=new Map(changes.flatMap(e=>{const m=e.metadata as {roles?:string[];previousRoles?:string[]}|null;return m&&Array.isArray(m.roles)&&!m.roles.length&&Array.isArray(m.previousRoles)?[[e.entityId,staffRoles(m.previousRoles)] as const]:[];}));
@@ -30,7 +32,7 @@ export default async function Users({searchParams}:{searchParams:Promise<{q?:str
  const total=counts[filters.findIndex(f=>f.key===view)];
  const directoryPath='/mentory/admin/usuarios';
  // Use document navigation for filters: this authenticated, dynamic list must never reuse a stale client-router result.
- const href=(v:string,p=1,query=q)=>directoryPath+'?'+new URLSearchParams({view:v,q:query,page:String(p),...accessFilters});
+ const href=(v:string,p=1,query=q)=>directoryPath+'?'+new URLSearchParams({view:v,q:query,page:String(p),...accessFilters,scope});
  const now=new Date();
  const items=users.map(u=>{
   const roles=staffRoles(u.mentoryRoles.map(r=>r.role));
@@ -46,7 +48,7 @@ export default async function Users({searchParams}:{searchParams:Promise<{q?:str
   <nav className="user-filter-grid" aria-label="Filtrar por tipo de usuário">{filters.map(({key,label,icon:Icon},i)=><a key={key} href={href(key)} aria-current={key===view?'page':undefined} className={'user-filter-card'+(key===view?' active':'')}><Icon size={23}/><span>{label}<strong>{counts[i]}</strong></span></a>)}</nav>
   {params.message&&<p role="status" className="user-access-feedback success">{params.message}</p>}{params.error&&<p role="alert" className="user-access-feedback error">{params.error}</p>}
   <form className="user-directory-filters" action={directoryPath} method="get">
-    <input type="hidden" name="view" value={view}/>
+    <input type="hidden" name="view" value={view}/><input type="hidden" name="scope" value={scope}/>{scope&&<p className="notice">{scope==="expiring"?"Mentoria: usuários ativos cujo acesso contínuo termina nos próximos 30 dias.":scope==="financial-expiring"?"Contratos comerciais a vencer nos próximos 30 dias, sem assinatura sucessora. A lista agrupa contratos por usuário.":"Alunos com acesso à Mentoria vigente."}</p>}
     <div className="user-search-toolbar"><input name="q" aria-label="Buscar por nome ou e-mail" defaultValue={q} placeholder="Buscar por nome ou e-mail"/><button className="btn btn-outline">Buscar</button>{(q||accessFiltered)&&<a href={directoryPath+'?view='+view} className="btn btn-outline">Limpar filtros</a>}</div>
     <details className="user-access-filter-panel" open={accessFiltered}>
       <summary>Filtrar acessos e licenças{accessFiltered?' · filtros ativos':''}</summary>

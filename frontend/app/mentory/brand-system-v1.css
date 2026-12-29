@@ -422,3 +422,12 @@ body[data-skin="light"] .mentory .mentor-final :is(td,th){color:var(--ink)!impor
 .mentory .mentor-final.admin-workspace .user-commercial-record{border:1px solid #30465D;border-radius:10px;padding:16px;display:grid;gap:10px}
 .mentory .mentor-final.admin-workspace .user-commercial-record details[open]{flex-basis:100%}
 @media(max-width:700px){.mentory .mentor-final.admin-workspace .user-profile-tabs{gap:4px;padding:6px}.mentory .mentor-final.admin-workspace .user-profile-tabs a{flex:1 1 125px;min-width:0;padding:10px;text-align:center}.mentory .mentor-final.admin-workspace .user-access-summary{gap:6px}.mentory .mentor-final.admin-workspace .user-access-summary>div{padding:10px}.mentory .mentor-final.admin-workspace .user-access-summary span{font-size:.7rem}.mentory .mentor-final.admin-workspace .user-access-primary>*{flex:1 1 100%;text-align:center}.mentory .mentor-final.admin-workspace .user-access-primary .access-add[open]{text-align:left}.mentory .mentor-final.admin-workspace .user-directory-secondary{justify-content:flex-start}}
+
+/* Consistent contrast for classroom preview, account navigation and content filters. */
+.mentory .mentor-final .preview-label{padding:12px 16px;background:#15364C;color:#C4FAFF;border:1px solid #326477;border-radius:10px;font-weight:600}
+.mentory .mentor-final :is(.back-link,.account-back){color:#63D7EA}
+.mentory .mentor-final .account-nav a{color:#D6E7F3;background:transparent}
+.mentory .mentor-final .account-nav a[aria-current=page]{color:#071B30;background:#22D3EE}
+.mentory .mentor-final .demo-video-tools select{background:#0A1B33;color:#F6FAFF;border-color:#587A9E}
+.mentory .mentor-final .content-manager .library-tools{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.mentory .mentor-final .content-pagination{justify-content:flex-end;flex-wrap:wrap;align-items:center}

@@ -21,9 +21,9 @@ export async function operationalAccessSummary(now:Date){
  prisma.user.count({where:{AND:[legacyMentoryHolder(now,'manual-trial'),{NOT:paid}]}}),
  prisma.user.count({where:{OR:[commercialHolder('PCR',now),{folhaPcrBenefitUntil:{gt:now}}]}}),
  prisma.user.count({where:commercialHolder('WHATSAPP_CLOSED',now)}),
- prisma.user.findMany({where:{OR:[legacy,commercial]},select:{mentoryRoles:{where:{role:'mentory_student'},select:{role:true}},mentoryEnrollments:{where:{status:'ACTIVE',subscription:{status:'ACTIVE',expiresAt:{gt:now}}},select:{subscription:{select:{startedAt:true,expiresAt:true}}}},commercialSubscriptions:{where:{revokedAt:null,contract:{status:'FORMALIZED'}},select:{startsAt:true,grants:{where:{serviceCode:'MENTORY',revokedAt:null,endsAt:{gt:now}},select:{startsAt:true,endsAt:true}}}}}})
+ prisma.user.findMany({where:{OR:[legacy,commercial]},select:{id:true,mentoryRoles:{where:{role:'mentory_student'},select:{role:true}},mentoryEnrollments:{where:{status:'ACTIVE',subscription:{status:'ACTIVE',expiresAt:{gt:now}}},select:{subscription:{select:{startedAt:true,expiresAt:true}}}},commercialSubscriptions:{where:{revokedAt:null,contract:{status:'FORMALIZED'}},select:{startsAt:true,grants:{where:{serviceCode:'MENTORY',revokedAt:null,endsAt:{gt:now}},select:{startsAt:true,endsAt:true}}}}}})
  ],{isolationLevel:'RepeatableRead'});
  const horizon=new Date(now.getTime()+30*86400000);
- const expiring=holders.filter(u=>expiresWithin([...(u.mentoryRoles.length?u.mentoryEnrollments.map(e=>({startsAt:e.subscription.startedAt,endsAt:e.subscription.expiresAt})):[]),...u.commercialSubscriptions.flatMap(s=>s.grants.map(g=>({startsAt:new Date(Math.max(s.startsAt.getTime(),g.startsAt.getTime())),endsAt:g.endsAt})))],now,horizon)).length;
- return {active,commercialHolders,experimentalOnly,pcr,whatsapp,expiring};
+ const expiringIds=holders.filter(u=>expiresWithin([...(u.mentoryRoles.length?u.mentoryEnrollments.map(e=>({startsAt:e.subscription.startedAt,endsAt:e.subscription.expiresAt})):[]),...u.commercialSubscriptions.flatMap(s=>s.grants.map(g=>({startsAt:new Date(Math.max(s.startsAt.getTime(),g.startsAt.getTime())),endsAt:g.endsAt})))],now,horizon)).map(u=>u.id);
+ return {active,commercialHolders,experimentalOnly,pcr,whatsapp,expiring:expiringIds.length,expiringIds};
 }

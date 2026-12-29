@@ -89,7 +89,7 @@ export default async function CommercialCatalog({searchParams}:{searchParams:Pro
  const activeProducts=records.filter(r=>r.product.active);
  const liveOffers=records.reduce((n,r)=>n+r.offers.filter(o=>o.valid).length,0);
  const sellable=activeProducts.filter(r=>r.conditions.some(c=>c.available&&c.offerCode!=='MENTORY_RENEWAL')).length;
- const navigation=[{href:root,label:'Produtos e serviços',active:view==='catalog'},{href:root+'?view=offers',label:'Ofertas e pagamentos',active:view==='offers'},{href:root+'/simulador',label:'Simulador'},{href:root+'/propostas',label:'Propostas e contratos'},{href:'/mentory/admin/acessos',label:'Assinaturas e acessos'},{href:'/mentory/admin/financeiro',label:'Central Financeira'}];
+ const navigation=[{href:root,label:'Produtos e serviços',active:view==='catalog'},{href:root+'?view=offers',label:'Ofertas e pagamentos',active:view==='offers'},{href:root+'/simulador',label:'Simulador'},{href:root+'/propostas',label:'Propostas e contratos'},{href:'/mentory/admin/usuarios?access=1',label:'Assinaturas e acessos'},{href:'/mentory/admin/financeiro',label:'Central Financeira'}];
  return <Shell editor={actor.editor} admin={actor.admin} name={actor.name} email={actor.email}>
  <div className={styles.page}>
  <header className="page-heading"><span className="eyebrow">GESTÃO COMERCIAL</span><h1>{view==='catalog'?'Produtos e serviços':'Ofertas e pagamentos'}</h1><p>{view==='catalog'?'Gerencie o catálogo, os preços e a vigência de cada serviço.':'Configure ofertas vigentes e condições para novas vendas.'}</p><a className="btn btn-primary" href={root+'/simulador'}>Nova proposta</a></header>

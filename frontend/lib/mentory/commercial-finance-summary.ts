@@ -1,7 +1,9 @@
+import type {Prisma} from '@prisma/client';
 import {summarizeReceivables} from './commercial-finance-balances';
 import {summarizeProducts} from './commercial-finance-products';
 import {prisma} from '@/lib/prisma';
 import {pageIdentity} from '@/lib/mentory/server';
+export function upcomingCommercialRenewals(now:Date):Prisma.MentoryCommercialSubscriptionWhereInput {return {startsAt:{lte:now},endsAt:{gt:now,lte:new Date(now.getTime()+30*86400000)},revokedAt:null,successor:null,contract:{status:'FORMALIZED'}};}
 export async function commercialFinanceSummary(){
  const actor=await pageIdentity();if(!actor.admin)return null;
  const now=new Date();const local=new Date(now.getTime()-3*3600000);
@@ -16,7 +18,7 @@ export async function commercialFinanceSummary(){
  tx.mentoryCommercialReceivable.findMany({where:{status:'OPEN',contract:{status:'FORMALIZED'}},select:{contract:{select:{snapshot:true}},amountCents:true,dueAt:true,receipts:{where:{reversal:null},select:{amountCents:true}}}}),
  tx.mentoryCommercialReceipt.aggregate({where:{reconciliation:null,reversal:null},_sum:{amountCents:true}}),
  tx.mentoryCommercialContract.aggregate({where:{status:'FORMALIZED',formalizedAt:period,proposal:{renewalOfId:{not:null}}},_sum:{totalCents:true},_count:true}),
- tx.mentoryCommercialSubscription.count({where:{startsAt:{lte:now},endsAt:{gt:now,lte:new Date(now.getTime()+30*86400000)},revokedAt:null,successor:null,contract:{status:'FORMALIZED'}}}),
+ tx.mentoryCommercialSubscription.count({where:upcomingCommercialRenewals(now)}),
  tx.mentoryCommercialContract.findMany({where:{status:'FORMALIZED',formalizedAt:period},select:{snapshot:true,totalCents:true,proposal:{select:{renewalOfId:true}}}}),
  tx.mentoryCommercialReceipt.findMany({where:{OR:[{paidAt:period},{reversal:{is:{reversedAt:period}}}]},select:{amountCents:true,paidAt:true,reversal:{select:{reversedAt:true}},receivable:{select:{contract:{select:{snapshot:true}}}}}})
  ]);

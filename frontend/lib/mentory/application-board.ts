@@ -9,6 +9,7 @@ export type BoardCandidate={
  createdAt:string;
  updatedAt:string;
  hasAccount:boolean;
+ matchingAccount?:boolean;
 };
 
 export const unknownBoardStatus='UNKNOWN' as const;

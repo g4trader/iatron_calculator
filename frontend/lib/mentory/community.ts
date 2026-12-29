@@ -9,9 +9,8 @@ export async function communitySettings() {
   const row = await prisma.appSetting.findUnique({ where: { key: COMMUNITY_SETTING } });
   return { config: row ? communityConfigSchema.parse(JSON.parse(row.value)) : { ...communityDefaults }, version: row?.updatedAt.toISOString() ?? null };
 }
-// A separate product entitlement boundary. The only enabled source today is
-// an active Mentory enrollment; standalone sales must supply their own grant later.
-export async function communityAccess(actor: Identity) {
+// Separate entitlement: the closed group has an independent validity period.
+export async function communityAccess(actor: Pick<Identity,'id'>) {
 
   const now = new Date();
   const standalone = await prisma.license.findFirst({where:{userId:actor.id,clinicalProduct:'comunidade-fechada',organizationId:null,subscriptionId:null,status:'ACTIVE',revokedAt:null,endsAt:{gt:now},OR:[{startsAt:null},{startsAt:{lte:now}}]},orderBy:{endsAt:'desc'}});
@@ -20,8 +19,13 @@ export async function communityAccess(actor: Identity) {
     orderBy: { subscription: { expiresAt: 'desc' } },
     select: { subscription: { select: { expiresAt: true } } },
   });
-  if(standalone?.endsAt&&(!enrollment||standalone.endsAt>enrollment.subscription.expiresAt))return {product:COMMUNITY_PRODUCT,source:'MANUAL_LICENSE' as const,expiresAt:standalone.endsAt};
-  return enrollment ? { product: COMMUNITY_PRODUCT, source: 'MENTORY_BONUS' as const, expiresAt: enrollment.subscription.expiresAt } : null;
+  const commercial=await prisma.mentoryCommercialServiceGrant.findFirst({where:{serviceCode:'WHATSAPP_CLOSED',startsAt:{lte:now},endsAt:{gt:now},revokedAt:null,subscription:{userId:actor.id,startsAt:{lte:now},revokedAt:null,contract:{status:'FORMALIZED'}}},orderBy:{endsAt:'desc'},select:{endsAt:true}});
+  const candidates=[
+   ...(standalone?.endsAt?[{product:COMMUNITY_PRODUCT,source:'MANUAL_LICENSE' as const,expiresAt:standalone.endsAt}]:[]),
+   ...(enrollment?[{product:COMMUNITY_PRODUCT,source:'MENTORY_BONUS' as const,expiresAt:enrollment.subscription.expiresAt}]:[]),
+   ...(commercial?[{product:COMMUNITY_PRODUCT,source:'COMMERCIAL_GRANT' as const,expiresAt:commercial.endsAt}]:[]),
+  ];
+  return candidates.sort((a,b)=>b.expiresAt.getTime()-a.expiresAt.getTime())[0]??null;
 }
 export async function saveCommunity(actor: Identity, body: unknown) {
   if (!actor.admin) throw new MentoryError(403, 'Somente administradores podem configurar a comunidade.');
@@ -52,6 +56,6 @@ export async function openCommunity(actor: Identity, body: unknown) {
   const [grant, settings] = await Promise.all([communityAccess(actor), communitySettings()]);
   if (!grant) throw new MentoryError(403, 'O grupo fechado exige uma licença válida.');
   if (!settings.config.enabled || !settings.config.inviteUrl) throw new MentoryError(423, 'A entrada na comunidade está temporariamente indisponível.');
-  await prisma.mentoryAuditLog.create({ data: { actorId: actor.id, action: 'community.invite.opened', entityId: COMMUNITY_PRODUCT, metadata: { source: grant.source, expiresAt: grant.expiresAt.toISOString() } } });
+  await prisma.mentoryAuditLog.create({ data: { actorId: actor.id, action: 'community.invite.manual_required', entityId: COMMUNITY_PRODUCT, metadata: { source: grant.source, expiresAt: grant.expiresAt.toISOString() } } });
   throw new MentoryError(403, 'A inclusão no grupo fechado é realizada manualmente pela equipe.');
 }
