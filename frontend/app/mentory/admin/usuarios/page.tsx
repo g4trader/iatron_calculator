@@ -27,7 +27,9 @@ export default async function Users({searchParams}:{searchParams:Promise<{q?:str
   Promise.all(filters.map(f=>prisma.user.count({where:{AND:[search,whereByView[f.key]]}})))
  ]);
  const total=counts[filters.findIndex(f=>f.key===view)];
- const href=(v:string,p=1)=>'?'+new URLSearchParams({view:v,q,page:String(p)});
+ const directoryPath='/mentory/admin/usuarios';
+ // Use document navigation for filters: this authenticated, dynamic list must never reuse a stale client-router result.
+ const href=(v:string,p=1,query=q)=>directoryPath+'?'+new URLSearchParams({view:v,q:query,page:String(p)});
  const now=new Date();
  const items=users.map(u=>{
   const roles=staffRoles(u.mentoryRoles.map(r=>r.role));
@@ -40,13 +42,13 @@ export default async function Users({searchParams}:{searchParams:Promise<{q?:str
  });
  return <Shell editor={actor.editor} admin={actor.admin} name={actor.name} email={actor.email}>
   <div className="user-list-heading"><div className="page-heading"><span className="eyebrow">ADMINISTRAÇÃO</span><h1>Gestão de usuários</h1><p>Gerencie a equipe, contas Pediatron e matrículas.</p></div><CreateUserButton/></div>
-  <nav className="user-filter-grid" aria-label="Filtrar por tipo de usuário">{filters.map(({key,label,icon:Icon},i)=><Link key={key} href={href(key)} aria-current={key===view?'page':undefined} className={'user-filter-card'+(key===view?' active':'')}><Icon size={23}/><span>{label}<strong>{counts[i]}</strong></span></Link>)}</nav>
-  <form className="user-search-toolbar"><input type="hidden" name="view" value={view}/><input name="q" aria-label="Buscar por nome ou e-mail" defaultValue={q} placeholder="Buscar por nome ou e-mail"/><button className="btn btn-outline">Buscar</button>{q&&<Link href={'?view='+view} className="btn btn-outline">Limpar</Link>}<Link className="btn btn-outline" href="/mentory/admin/alunos">Gestão de matrículas</Link></form>
+  <nav className="user-filter-grid" aria-label="Filtrar por tipo de usuário">{filters.map(({key,label,icon:Icon},i)=><a key={key} href={href(key)} aria-current={key===view?'page':undefined} className={'user-filter-card'+(key===view?' active':'')}><Icon size={23}/><span>{label}<strong>{counts[i]}</strong></span></a>)}</nav>
+  <form className="user-search-toolbar" action={directoryPath} method="get"><input type="hidden" name="view" value={view}/><input name="q" aria-label="Buscar por nome ou e-mail" defaultValue={q} placeholder="Buscar por nome ou e-mail"/><button className="btn btn-outline">Buscar</button>{q&&<a href={href(view,1,'')} className="btn btn-outline">Limpar</a>}<Link className="btn btn-outline" href="/mentory/admin/alunos">Gestão de matrículas</Link></form>
   <div className="access-user-list">{items.length?items.map(({u,roles,restorable,suspended,isStudent,studentStatus,active})=><section className="panel user-directory-card" key={u.id}>
    <div className="user-directory-identity"><span className="student-avatar"><UserRound size={22}/></span><div><strong>{u.name||'Usuário'}</strong><p>{u.email||'Sem e-mail'}</p><div className="user-role-badges">{roles.map(r=><span key={r} className="user-role-badge">{profileLabels[r]}</span>)}{isStudent&&<span className="user-role-badge">Aluno</span>}{!roles.length&&!isStudent&&<span className="user-role-badge">{suspended?'Equipe administrativa':'Conta Pediatron'}</span>}</div></div></div>
    <div className="user-directory-status">{(roles.length>0||suspended)&&<span className={'student-status '+(suspended?'canceled':u.emailVerified?'active':'pending')}>{suspended?'Acesso administrativo suspenso':u.emailVerified?'Equipe ativa':'Convite pendente'}</span>}{studentStatus&&<span className={'student-status '+(active?'active':'pending')}>{studentStatus}</span>}<small>{u.emailVerified?'E-mail verificado':'E-mail pendente de confirmação'}</small><small>Último acesso: {u.userSessions[0]?date(u.userSessions[0].lastSeenAt):'Ainda não registrado'}</small></div>
    <div className="user-directory-actions"><div className="row-actions"><Link className="btn btn-primary" href={'/mentory/admin/usuarios/'+encodeURIComponent(u.id)}>Ver cadastro</Link>{(isStudent||!roles.length&&!suspended)&&<Link className="btn btn-outline" href={'/mentory/admin/acessos?user='+encodeURIComponent(u.id)}>Matrícula e acessos</Link>}</div><StaffPermissions id={u.id} name={u.name||'Usuário'} email={u.email} roles={roles} self={u.id===actor.id} verified={!!u.emailVerified} restorable={suspended?restorable:[]}/></div>
   </section>):<div className="panel students-empty"><UsersIcon size={32}/><h2>Nenhum usuário encontrado</h2><p>Altere a busca ou selecione outro perfil.</p></div>}</div>
-  <div className="row-actions">{page>1&&<Link className="btn btn-outline" href={href(view,page-1)}>Anterior</Link>}<span>Página {page} · {total} resultados</span>{page*25<total&&<Link className="btn btn-outline" href={href(view,page+1)}>Próxima</Link>}</div>
+  <div className="row-actions">{page>1&&<a className="btn btn-outline" href={href(view,page-1)}>Anterior</a>}<span>Página {page} · {total} resultados</span>{page*25<total&&<a className="btn btn-outline" href={href(view,page+1)}>Próxima</a>}</div>
  </Shell>;
 }
