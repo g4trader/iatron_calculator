@@ -28,3 +28,14 @@ export function groupAccessRows<T extends {status:AccessDisplayStatus;endsAt:Dat
  const history=rows.filter(r=>r.status!=="active"&&r.status!=="pending"&&r.status!=="scheduled").sort((a,b)=>(b.endsAt?.getTime()??0)-(a.endsAt?.getTime()??0));
  return {active,upcoming,history};
 }
+
+
+export function commercialAccessDisplayStatus(grant: {startsAt:Date;endsAt:Date;revokedAt:Date|null;subscription:{startsAt:Date;revokedAt:Date|null;contract:{status:string}}}, now:Date):AccessDisplayStatus {
+ if(grant.revokedAt||grant.subscription.revokedAt)return "revoked";
+ if(grant.subscription.contract.status!=="FORMALIZED")return "inactive";
+ const start=new Date(Math.max(grant.startsAt.getTime(),grant.subscription.startsAt.getTime()));
+ if(grant.endsAt<=start)return "inactive";
+ if(grant.endsAt<=now)return "expired";
+ if(start>now)return "scheduled";
+ return "active";
+}
