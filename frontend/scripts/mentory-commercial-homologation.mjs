@@ -77,16 +77,16 @@ try {
  const settle=async (id,amount,method)=>{
   assert.equal(await transitionCommercialProposal(id,0,'SENT'),true);
   assert.equal(await transitionCommercialProposal(id,1,'ACCEPTED'),true);
-  const contract=await formalizeCommercialContract(id,2,'QA synthetic acceptance only',true,[day]);
+  const contract=await formalizeCommercialContract(id,2,'QA synthetic acceptance '+id,true,[day]);
   assert.ok(contract);
   assert.equal(await formalizeCommercialContract(id,2,'QA duplicate',true,[day]),null);
   const obligation=await prisma.mentoryCommercialReceivable.findFirstOrThrow({where:{contractId:contract}});
   assert.equal(obligation.amountCents,amount);
   assert.equal(await recordCommercialReceipt(obligation.id,0,amount+1,method,'QA excessive',new Date(),true),null);
-  const receipt=await recordCommercialReceipt(obligation.id,0,amount,method,'QA simulated receipt',new Date(),true);
+  const receipt=await recordCommercialReceipt(obligation.id,0,amount,method,'QA simulated receipt '+id,new Date(),true);
   assert.ok(receipt);
   assert.equal(await recordCommercialReceipt(obligation.id,0,amount,method,'QA duplicate',new Date(),true),null);
-  assert.equal(await reconcileCommercialReceipt(receipt,'QA simulated reconciliation',true),true);
+  assert.equal(await reconcileCommercialReceipt(receipt,'QA simulated reconciliation '+id,true),true);
   assert.equal(await reconcileCommercialReceipt(receipt,'QA duplicate reconciliation',true),false);
   return {contract,obligation,receipt};
  };
