@@ -5,8 +5,9 @@ import { cache } from 'react';
 import { auth } from '@/auth';
 import { validateCurrentUserSession } from '@/lib/session-control';
 import { prisma } from '@/lib/prisma';
-import { activeAccess, MentoryError } from './domain';
-import { hasCommercialEntitlement } from './commercial-entitlements';
+import { MentoryError } from './domain';
+import { authorizedLesson, lessonAccessFor, premiumAccessEnd } from './learning-access';
+import { lessonMediaReady } from './learning-progress';
 
 // Deduplicate within one RSC request only. Every navigation rechecks revocation
 // and current role grants; no cross-request cache of authorization or contracts.
@@ -34,37 +35,22 @@ export async function pageIdentity(admin = false) {
 export async function subscriptionFor(userId: string) {
   return prisma.mentorySubscription.findFirst({ where: { userId }, orderBy: { expiresAt: 'desc' } });
 }
-export async function premium(actor: Identity) {
-  if (await hasCommercialEntitlement(actor.id, 'MENTORY')) return;
-  if (!actor.student) throw new MentoryError(403, 'Sua conta ainda não possui matrícula Ped Expert Mentory.');
-  const enrollment = await prisma.mentoryEnrollment.findFirst({ where: { userId: actor.id, status: 'ACTIVE', subscription: { status: 'ACTIVE', startedAt: { lte: new Date() }, expiresAt: { gt: new Date() } } }, include: { subscription: true } });
-  if (!enrollment || !activeAccess(enrollment.subscription)) throw new MentoryError(403, 'Acesso indisponível ou expirado. Consulte sua assinatura para renovar.');
-}
-async function authorizedLessonWhere(actor: Identity, id: string, preview: boolean): Promise<Prisma.MentoryLessonWhereInput> {
-  if (preview) { if (!actor.editor) throw new MentoryError(403, 'Preview restrita à equipe Ped Expert Mentory.'); }
-  else await premium(actor);
-  return { id, ...(preview ? {} : { status: 'PUBLISHED', module: { status: 'PUBLISHED' } }) };
-}
-// Media/progress endpoints need scalar lesson fields, not the full material library.
-export async function lessonAccess(actor: Identity, id: string, preview = false) {
-  const lesson = await prisma.mentoryLesson.findFirst({ where: await authorizedLessonWhere(actor, id, preview), select: { id: true, duration: true, videoAssetId: true, captionsAssetId: true } });
-  if (!lesson) throw new MentoryError(404, 'Aula indisponível.');
-  return lesson;
-}
+export const premium = premiumAccessEnd;
+export const lessonAccess = lessonAccessFor;
 export async function lessonFor(actor: Identity, id: string, preview = false) {
   const lesson = await prisma.mentoryLesson.findFirst({
-    where: await authorizedLessonWhere(actor, id, preview),
+    where: (await authorizedLesson(actor, id, preview)).where,
     include: { module: { select: { title: true } }, materials: {
       orderBy: [{ position: 'asc' }, { id: 'asc' }],
       select: { id: true, title: true, type: true, asset: { select: { byteSize: true } } }
     } }
   });
-  if (!lesson) throw new MentoryError(404, 'Aula indisponível.');
+  if (!lesson || !preview && !lessonMediaReady(lesson)) throw new MentoryError(404, 'Aula indisponível.');
   return lesson;
 }
 export async function studentData(actor: Identity) {
   const [modules, progress, hasAccess] = await Promise.all([
-    prisma.mentoryModule.findMany({ orderBy: [{ position: 'asc' }, { id: 'asc' }], select: { id: true, title: true, description: true, status: true, lessons: { orderBy: [{ position: 'asc' }, { id: 'asc' }], select: { id: true, title: true, duration: true, status: true } } } }),
+    prisma.mentoryModule.findMany({ orderBy: [{ position: 'asc' }, { id: 'asc' }], select: { id: true, title: true, description: true, status: true, lessons: { orderBy: [{ position: 'asc' }, { id: 'asc' }], select: { id: true, title: true, duration: true, videoAssetId: true, status: true } } } }),
     prisma.mentoryLessonProgress.findMany({ where: { userId: actor.id }, select: { lessonId: true, completedAt: true, lastPositionSeconds: true, updatedAt: true }, orderBy: { updatedAt: 'desc' } }),
     premium(actor).then(() => true).catch(e => { if (!(e instanceof MentoryError)) throw e; return false; })
   ]);
@@ -115,4 +101,5 @@ export async function adminData(actor: Identity, filter: { query: string; status
     : [];
   return { modules, students, subscriptions, audit, filter, studentCount, subscriptionCount, moduleCount, publishedLessonCount, pendingRegistrations };
 }
+
 

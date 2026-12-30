@@ -5,6 +5,8 @@ on:
     branches: [design/lp4-v1-production]
     paths:
       - 'frontend/lib/mentory/commercial-*.ts'
+      - 'frontend/lib/mentory/learning-*.ts'
+      - 'frontend/tests/mentory-learning-*.test.ts'
       - 'frontend/lib/mentory/application-*.ts'
       - 'frontend/scripts/mentory-commercial-homologation.mjs'
       - 'frontend/tests/mentory-commercial-*.test.ts'
@@ -47,4 +49,6 @@ jobs:
       - run: npm ci
       - run: npx prisma db push --skip-generate
       - run: npm run test:mentory-commercial
+      - run: node --test --import tsx tests/mentory-learning-progress.test.ts
       - run: node --experimental-transform-types scripts/mentory-commercial-homologation.mjs
+

@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createHash } from 'node:crypto';
 import { prisma } from '@/lib/prisma';
 import { sendEmail } from '@/lib/email';
+import { materialAccessFor,saveLessonProgress } from '@/lib/mentory/learning-access';
 import { identity, lessonAccess, subscriptionFor, adminData } from '@/lib/mentory/server';
 import { MentoryError, mentoryPayment, sixMonthsAfter, MENTORY_PRICE_CENTS } from '@/lib/mentory/domain';
 import { openCommunity, saveCommunity } from '@/lib/mentory/community';
@@ -189,6 +190,7 @@ async function run(req: NextRequest, context: { params: Promise<{ path?: string[
     if (!write && path.join('/') === 'subscription') return json(await subscriptionFor(actor.id));
     if (!write && path.join('/') === 'progress') return json(await prisma.mentoryLessonProgress.findMany({ where: { userId: actor.id } }));
     if (path[0] === 'lessons' && path[1]) {
+      if(write&&path[2]==='progress'&&path.length===3)return json(await saveLessonProgress(actor,path[1],preview,await req.json()));
       const lesson = await lessonAccess(actor, path[1], preview);
       if (path[2] === 'thumbnail' && path.length === 3) {
         const assetId = lesson.videoAssetId || '';
@@ -232,33 +234,26 @@ async function run(req: NextRequest, context: { params: Promise<{ path?: string[
           await readHlsObject(lesson.videoAssetId, 'index.m3u8').then(r => r.body?.cancel());
           return json({ url: `/api/mentory/lessons/${lesson.id}/hls/${preview ? 'staff' : 'student'}/index.m3u8`, kind: 'hls', watermark: preview ? 'Prévia editorial' : 'Aluno '+createHash('sha256').update(actor.id).digest('hex').slice(0,12), captions: lesson.captionsAssetId?.startsWith('gcs_') ? `/api/mentory/lessons/${lesson.id}/captions?preview=${preview ? '1' : '0'}` : null });
         }
-        const subscription = await subscriptionFor(actor.id);
-        return json({ url: await videoPlayback(lesson.videoAssetId, preview ? new Date(Date.now() + 300000) : subscription!.expiresAt), kind: lesson.videoAssetId?.startsWith('gcs_') ? 'mp4' : 'iframe', captions: lesson.captionsAssetId?.startsWith('gcs_') ? `/api/mentory/lessons/${lesson.id}/captions?preview=${preview ? '1' : '0'}` : null });
+        return json({ url: await videoPlayback(lesson.videoAssetId, lesson.accessExpiresAt), kind: lesson.videoAssetId?.startsWith('gcs_') ? 'mp4' : 'iframe', captions: lesson.captionsAssetId?.startsWith('gcs_') ? `/api/mentory/lessons/${lesson.id}/captions?preview=${preview ? '1' : '0'}` : null });
       }
       if (!write && path[2] === 'captions') {
         if (!lesson.captionsAssetId?.startsWith('gcs_')) throw new MentoryError(404, 'Legendas não cadastradas.');
         return new NextResponse(await readCaptions(lesson.captionsAssetId), { headers: { ...headers, 'Content-Type': 'text/vtt; charset=utf-8', 'Content-Security-Policy': "default-src 'none'" } });
       }
-      if (write && path[2] === 'progress') {
-        if (preview) throw new MentoryError(403, 'Preview não altera progresso.');
-        const body = await req.json();
-        if (Object.keys(body).some(k => !['completed', 'lastPositionSeconds'].includes(k)) || (body.completed !== undefined && typeof body.completed !== 'boolean') || !Number.isInteger(body.lastPositionSeconds) || body.lastPositionSeconds < 0 || body.lastPositionSeconds > lesson.duration) throw new MentoryError(400, 'Progresso inválido.');
-        const completedAt = body.completed === undefined ? undefined : body.completed ? new Date() : null;
-        return json(await prisma.mentoryLessonProgress.upsert({ where: { userId_lessonId: { userId: actor.id, lessonId: lesson.id } }, create: { userId: actor.id, lessonId: lesson.id, lastPositionSeconds: body.lastPositionSeconds, completedAt }, update: { lastPositionSeconds: body.lastPositionSeconds, completedAt } }));
-      }
+
     }
     if (!write && path[0] === 'materials' && path[1]) {
-      const material = await prisma.mentoryMaterial.findUnique({ where: { id: path[1] } });
-      if (!material) throw new MentoryError(404, 'Material indisponível.');
-      await lessonAccess(actor, material.lessonId, preview);
+      const material=await materialAccessFor(actor,path[1],preview);
       if (path[2] === 'download') {
         const expiry = Number(req.nextUrl.searchParams.get('expires'));
         if (!verifyAssetSignature(actor.id, material.id, expiry, preview, req.nextUrl.searchParams.get('signature') || '')) throw new MentoryError(403, 'Link inválido ou expirado. Solicite um novo acesso.');
         if (!material.storageKey) throw new MentoryError(404, 'Arquivo indisponível.');
-        const asset = await prisma.mentoryPrivateAsset.findUniqueOrThrow({ where: { id: material.storageKey } });
+        const asset = await prisma.mentoryPrivateAsset.findUnique({ where: { id: material.storageKey } });
+        if(!asset||asset.contentType!=='application/pdf')throw new MentoryError(404,'Arquivo indisponível.');
         return new NextResponse(new Uint8Array(asset.content), { headers: { ...headers, 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="material-Ped Expert Mentory.pdf"', 'Content-Security-Policy': "sandbox; default-src 'none'" } });
       }
       if (material.type === 'TEXT') return json({ title: material.title, body: material.body });
+      if(!material.storageKey)throw new MentoryError(404,'Arquivo indisponível.');
       const expiry = Date.now() + 60000;
       return json({ url: `/api/mentory/materials/${material.id}/download?expires=${expiry}&preview=${preview ? '1' : '0'}&signature=${assetSignature(actor.id, material.id, expiry, preview)}` });
     }
@@ -272,4 +267,5 @@ async function run(req: NextRequest, context: { params: Promise<{ path?: string[
 }
 export const GET = (r: NextRequest, c: { params: Promise<{ path?: string[] }> }) => run(r, c, false);
 export const POST = (r: NextRequest, c: { params: Promise<{ path?: string[] }> }) => run(r, c, true);
+
 
