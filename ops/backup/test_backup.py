@@ -59,6 +59,9 @@ class BackupTests(unittest.TestCase):
             self.assertEqual(len(sha),64)
             self.assertGreater(size,0)
             subprocess.run(["createdb","recovery_ci"],env=env,check=True)
+            # Only a newly created, empty, disposable CI database.
+            subprocess.run(["psql","-X","-d","recovery_ci","-v","ON_ERROR_STOP=1",
+                            "-c","DROP SCHEMA public RESTRICT"],env=env,check=True)
             subprocess.run(["pg_restore","--exit-on-error","--no-owner","--no-privileges",
                             "--dbname=recovery_ci",str(path)],env=env,check=True)
             for table in backup.REQUIRED_TABLES:
