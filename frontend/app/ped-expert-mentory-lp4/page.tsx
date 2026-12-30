@@ -53,7 +53,7 @@ const pillars = [
   { icon: Video, title: "Mentoria ao vivo com o Dr. Aristóteles Pires:", text: "aulas mais aprofundadas, atualizações sobre temas específicos, convidados especiais, discussão de casos reais e sessões de Q&A. Uma oportunidade ímpar para interagir e compartilhar conhecimento. Se não conseguir participar ao vivo, não se preocupe, as mentorias ficarão gravadas na plataforma." },
   { icon: BookOpen, title: "Trilha de conteúdo:", text: "uma trilha de aprendizado, que aborda todos os temas de urgência e emergência pediátrica, organizada por sistemas, desde conhecimentos básicos da emergência, como cálculo de medicações e drogas, até o domínio da sala vermelha." },
   { icon: Users, title: "Comunidade PED EXPERT:", text: "acesso a um grupo seleto de mentorados. Um ecossistema para discutir casos reais, dúvidas, dificuldades com exames e decisões práticas do plantão. Neste grupo, o Dr. Aristóteles vai ajudar você a tomar as melhores condutas, com a interação de vários colegas mentorados que querem fazer o melhor pelos seus pacientes." },
-  { icon: Monitor, title: "PEDIATRON:", text: "a sua ferramenta de IA, desenvolvida especialmente para cálculo de drogas de urgência, folha de PCR, sequência rápida de intubação e as doses dos principais fármacos utilizados na emergência pediátrica, além dos protocolos para as principais condutas do seu plantão." }
+  { icon: Monitor, title: "PEDIATRON:", text: "suas ferramentas de apoio à prática pediátrica: Folha PCR, consulta de doses de medicações, referências de infusão contínua e prescrições de emergência pediátrica." }
 ];
 
 const extras = [
