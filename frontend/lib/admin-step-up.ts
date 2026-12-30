@@ -39,8 +39,14 @@ function expiresAt(now = new Date()) {
 }
 
 async function currentSessionId() {
-  const session = await auth().catch(() => null);
-  return session?.user?.sessionId ?? null;
+  // Session metadata is supplemental to the caller's validated authorization.
+  // Auth.js may throw synchronously outside a Next.js request (or reject asynchronously).
+  try {
+    const session = await auth();
+    return session?.user?.sessionId ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export async function validateAdminStepUp(input: {

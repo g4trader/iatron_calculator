@@ -100,21 +100,21 @@ test("staff and student creation separate roles from enrollment; denied edits do
   const admin=await user(), stale=await user();
   await prisma.mentoryRoleGrant.create({data:{userId:admin.id,role:"mentory_admin"}});
   const actor={id:admin.id,admin:true};
-  await assert.rejects(createMentoryUser({id:stale.id,admin:false},{name:"Unauthorized",email:email(),profile:"student"}));
+  await assert.rejects(createMentoryUser({id:stale.id,admin:false},{name:"Unauthorized",email:email(),profile:"student"}),{status:403});
   // A stale privileged UI flag is insufficient after a server-side revocation.
-  await assert.rejects(createMentoryUser({id:stale.id,admin:true},{name:"Unauthorized",email:email(),profile:"student"}));
+  await assert.rejects(createMentoryUser({id:stale.id,admin:true},{name:"Unauthorized",email:email(),profile:"student"}),{status:403});
   const student=await createMentoryUser(actor,{name:"CI student",email:email(),profile:"student"});
   assert.equal(student.inviteSent,true);
   assert.equal(await prisma.mentoryRoleGrant.count({where:{userId:student.id}}),0);
   assert.equal(await prisma.mentoryEnrollment.count({where:{userId:student.id}}),0);
-  await assert.rejects(createMentoryUser(actor,{name:"CI staff",email:email(),profile:"mentory_admin",stepUpPassword:"incorrect password"}));
+  await assert.rejects(createMentoryUser(actor,{name:"CI staff",email:email(),profile:"mentory_admin",stepUpPassword:"incorrect password"}),{status:403});
   const staff=await createMentoryUser(actor,{name:"CI staff",email:email(),profile:"mentory_admin",stepUpPassword:pwd});
   assert.equal(staff.inviteSent,true);
   const record=await prisma.user.findUniqueOrThrow({where:{id:staff.id}});
   assert.equal(record.role,"USER");
   assert.ok(await prisma.mentoryRoleGrant.findUnique({where:{userId_role:{userId:staff.id,role:"mentory_admin"}}}));
   assert.equal(await prisma.mentoryEnrollment.count({where:{userId:staff.id}}),0);
-  await assert.rejects(manageMentoryUser(actor,{action:"staff",userId:admin.id,roles:[],stepUpPassword:pwd}));
+  await assert.rejects(manageMentoryUser(actor,{action:"staff",userId:admin.id,roles:[],stepUpPassword:pwd}),{status:409});
   await manageMentoryUser(actor,{action:"staff",userId:staff.id,roles:[],stepUpPassword:pwd});
   assert.equal(await prisma.mentoryRoleGrant.count({where:{userId:staff.id}}),0);
 });
