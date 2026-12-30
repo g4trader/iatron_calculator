@@ -8,6 +8,7 @@ const publicPageRoutes = new Set([
   "/forgot-password", "/reset-password", "/verify-email", "/resend-verification",
   "/mentory/privacidade", "/mentory/termos"
 ]);
+const accountTokenRoutes = new Set(["/reset-password", "/verify-email", "/forgot-password", "/resend-verification"]);
 const retiredLandingRoutes = new Set([
   "/mentory", "/ped-expert-mentory", "/ped-expert-mentory-lancamento",
   "/ped-expert-mentory-premium", "/ped-expert-mentory-lp4",
@@ -83,6 +84,15 @@ export default function middleware(req: NextRequest) {
     return persistCampaignSkin(response, req, campaignSkin);
   }
 
+  // Recover previously issued links pointing at the production deployment alias.
+  // The destination is fixed, and tokens never enter a different route or host.
+  if (req.method === "GET" && accountTokenRoutes.has(route) && req.nextUrl.hostname === "frontend-two-lovat-72.vercel.app" && process.env.VERCEL_ENV === "production") {
+    const canonical = new URL(req.nextUrl.pathname + req.nextUrl.search, "https://pediatron.com.br");
+    const response = NextResponse.redirect(canonical, 307);
+    response.headers.set("Referrer-Policy", "no-referrer");
+    return response;
+  }
+
   // Keep API/webhooks and framework resources untouched. Server handlers retain authorization.
   if (route === "/api" || route.startsWith("/api/") || route.startsWith("/_next/")) return nextWithRequestId();
   if (retiredLandingRoutes.has(route)) return toHome();
@@ -109,3 +119,4 @@ export default function middleware(req: NextRequest) {
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"]
 };
+

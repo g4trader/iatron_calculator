@@ -9,6 +9,13 @@ on:
       - 'frontend/tests/mentory-learning-*.test.ts'
       - 'frontend/lib/mentory/application-*.ts'
       - 'frontend/scripts/mentory-commercial-homologation.mjs'
+      - 'frontend/scripts/mentory-commercial-browser-qa.mjs'
+      - 'frontend/app/mentory/admin/comercial/**'
+      - 'frontend/app/mentory/admin/candidaturas/**'
+      - 'frontend/app/mentory/admin/acessos/**'
+      - 'frontend/app/mentory/admin/usuarios/**'
+      - 'frontend/lib/account-public-origin.ts'
+      - 'frontend/components/auth/ResetPasswordForm.tsx'
       - 'frontend/tests/mentory-commercial-*.test.ts'
       - 'frontend/prisma/schema.prisma'
       - '.github/workflows/mentory-commercial-homologation.yml'
@@ -17,7 +24,7 @@ permissions:
 jobs:
   commercial-qa:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -51,4 +58,23 @@ jobs:
       - run: npm run test:mentory-commercial
       - run: node --test --import tsx tests/mentory-learning-progress.test.ts
       - run: node --experimental-transform-types scripts/mentory-commercial-homologation.mjs
-
+      - name: Verify TypeScript
+        run: npx tsc --noEmit
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: Commercial browser regression
+        env:
+          AUTH_URL: http://127.0.0.1:3000
+          NEXTAUTH_URL: http://127.0.0.1:3000
+          AUTH_SECRET: ci-only-commercial-browser-secret-never-used-in-production
+          RATE_LIMIT_ALLOW_MEMORY_FALLBACK: 'true'
+          TEMP_LOGIN_ENABLED: 'false'
+        run: |
+          npm run dev -- --hostname 127.0.0.1 --port 3000 > /tmp/mentory-browser-next.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" || true; tail -n 100 /tmp/mentory-browser-next.log' EXIT
+          for attempt in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3000/minha-pediatron -o /dev/null; then break; fi
+            sleep 2
+          done
+          node scripts/mentory-commercial-browser-qa.mjs

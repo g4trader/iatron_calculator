@@ -1,3 +1,4 @@
+import {accountPublicOrigin} from '@/lib/account-public-origin';
 import { Role, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
@@ -15,7 +16,7 @@ function normalizeEmail(email: string) {
 }
 
 function getAppUrl() {
-  return process.env.AUTH_URL ?? process.env.NEXTAUTH_URL ?? "http://localhost:3000";
+  return accountPublicOrigin();
 }
 
 function buildUrl(path: string, token: string) {
@@ -248,4 +249,5 @@ export async function resendVerificationEmail(emailInput: string) {
   auditAuthEvent("verification_resent", { userId: user.id });
   return { ok: true as const, status: "sent" as const };
 }
+
 

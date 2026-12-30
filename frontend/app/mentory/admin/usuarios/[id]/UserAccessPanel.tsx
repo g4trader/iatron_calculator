@@ -84,7 +84,11 @@ export default async function UserAccessPanel({ id, message, error, revocation }
   const activeMentory=items.some(item=>item.title==='Ped Expert Mentory'&&item.status==='active');
   const scheduledMentory=items.some(item=>item.title==='Ped Expert Mentory'&&item.status==='scheduled');
   const trial=u.mentoryEnrollments.some(e=>e.subscription.renewalTermsVersion.startsWith('manual-trial-'));
+  const legacyPaid=u.mentoryEnrollments.some(e=>e.subscription.renewalTermsVersion.startsWith('manual-commercial-')&&['active','scheduled'].includes(enrollmentDisplayStatus(e.status,e.subscription,now)));
   const commercialCoverage=u.commercialSubscriptions.some(s=>s.grants.some(g=>g.serviceCode==='MENTORY'&&['active','scheduled'].includes(commercialStatus(s,g))));
+  const applications= u.email?await prisma.mentoryApplication.findMany({where:{status:{in:['NEW','IN_REVIEW','INTERVIEW','NEGOTIATION','APPROVED']},OR:[{userId:id},{userId:null,email:{equals:u.email,mode:'insensitive'}}]},select:{id:true},orderBy:{createdAt:'desc'},take:2}):[];
+  const existing=await prisma.mentoryCommercialProposal.findFirst({where:{OR:[{customerId:id},{applicationId:{in:applications.map(a=>a.id)}}],snapshot:{path:['productCode'],equals:'MENTORY'},AND:[{OR:[{status:{in:['DRAFT','SENT']},validUntil:{gt:now}},{status:'ACCEPTED',contract:{is:null}},{status:'ACCEPTED',contract:{is:{status:'FORMALIZED',commercialSubscription:{is:null}}}}]}]},select:{id:true},orderBy:{createdAt:'desc'}});
+  const commercialUrl=existing?'/mentory/admin/comercial/propostas?proposal='+encodeURIComponent(existing.id):'/mentory/admin/comercial/simulador?'+new URLSearchParams(applications.length===1?{application:applications[0].id,product:'MENTORY'}:{customer:id,product:'MENTORY'});
   return <>
    <section className="panel access-user" id="acessos">
     <header className="access-user-heading"><div><h2>Acessos e licenças</h2><p>Concessões, vigências e histórico deste usuário.</p></div>{active.length>0?<StatusBadge status="active" label={active.length===1?'1 registro ativo':active.length+' registros ativos'}/>:<StatusBadge status="inactive" label="Nenhum registro ativo"/>}</header>
@@ -98,10 +102,10 @@ export default async function UserAccessPanel({ id, message, error, revocation }
       <div><span>Histórico</span><strong>{history.length}</strong></div>
     </div>
     <div className="user-access-primary">
-      {u.email&&<details className="access-add"><summary>+ Adicionar acesso</summary><GrantAccess key={String(activeMentory||scheduledMentory)} email={u.email} userId={u.id} products={products} presets={presetOptions} mentoryAllowed={!activeMentory&&!scheduledMentory}/></details>}
-      {!commercialCoverage&&(!activeMentory&&!scheduledMentory||trial)&&<Link className="btn btn-outline" href={'/mentory/admin/comercial/simulador?customer='+encodeURIComponent(id)}>{trial?'Converter acesso experimental':'Nova contratação comercial'}</Link>}
+      {u.email&&<details className="access-add"><summary>+ Adicionar acesso</summary><GrantAccess key={String(activeMentory||scheduledMentory)} email={u.email} userId={u.id} commercialUrl={commercialUrl} products={products} presets={presetOptions} mentoryAllowed={!activeMentory&&!scheduledMentory}/></details>}
+      {!commercialCoverage&&!legacyPaid&&<Link className="btn btn-primary" href={commercialUrl}>{existing?"Continuar contratação":trial?"Converter acesso experimental":"Contratar Mentoria"}</Link>}
     </div>
-    {!items.length&&<p>Nenhum acesso vinculado. Adicione um acesso ou inicie uma contratação comercial.</p>}
+    {!commercialCoverage&&!legacyPaid&&<p>Para liberar acesso pago, registre a proposta, formalize a contratação e confirme a quitação e a conciliação. Adicionar acesso permite somente concessões sem cobrança à Mentoria.</p>}{!items.length&&<p>Nenhum acesso vinculado. Adicione um acesso ou inicie uma contratação comercial.</p>}
     {active.length>0&&<section className="access-record-group" aria-label="Acessos ativos"><h3>Acessos ativos</h3>{active.map(item=><AccessRow key={item.id} item={item}/>)}</section>}
     {upcoming.length>0&&<section className="access-record-group" aria-label="Acessos pendentes e agendados"><h3>Pendentes e agendados</h3>{upcoming.map(item=><AccessRow key={item.id} item={item}/>)}</section>}
     {history.length>0&&<details className="access-history" open={active.length===0}><summary>Histórico de acessos <span className="access-history-count">{history.length}</span></summary>{history.map(item=><AccessRow key={item.id} item={item}/>)}</details>}
@@ -117,3 +121,4 @@ export default async function UserAccessPanel({ id, message, error, revocation }
    </section>}
   </>;
 }
+

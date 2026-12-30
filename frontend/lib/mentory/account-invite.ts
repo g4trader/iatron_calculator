@@ -1,6 +1,7 @@
 import 'server-only';
 import {prisma} from '@/lib/prisma';
 import {createRawToken,hashToken,addMinutes} from '@/lib/token';
+import {accountPublicOrigin} from '@/lib/account-public-origin';
 import {sendEmail} from '@/lib/email';
 import {hashPassword} from '@/lib/password';
 
@@ -19,7 +20,7 @@ export async function sendAccountInvite(userId:string,email:string){
   await tx.emailVerificationToken.create({data:{userId,tokenHash:hashToken(verification),expiresAt}});
   await tx.passwordResetToken.create({data:{userId,tokenHash:hashToken(token),expiresAt}});
  });
- const url=new URL('/reset-password',process.env.AUTH_URL??process.env.NEXTAUTH_URL??'https://www.pediatron.com.br');
+ const url=new URL('/reset-password',accountPublicOrigin());
  url.searchParams.set('token',token);url.searchParams.set('invite',verification);
  const delivery=await sendEmail({to:email,subject:'Seu convite para a Pediatron',text:'Você recebeu um convite para acessar a Pediatron. Confirme seu e-mail e defina sua senha pelo link de uso único, válido por 24 horas: '+url.toString()+'\nSe não reconhece este convite, ignore a mensagem.'});
  return delivery.delivered;
@@ -51,3 +52,4 @@ export async function acceptAccountInvite(input:{token:string;invite:string;pass
  if(!result)return {ok:false as const};
  return {ok:true as const};
 }
+

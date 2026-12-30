@@ -9,6 +9,7 @@ export const LICENSE_DURATION_PRESETS = {
   "72h": { label: "72h", hours: 72 },
   "7d": { label: "7 dias", hours: 24 * 7 },
   "30d": { label: "30 dias", hours: 24 * 30 },
+  "183d": { label: "183 dias (aprox. 6 meses)", hours: 24 * 183 },
   "365d": { label: "365 dias", hours: 24 * 365 }
 } as const;
 
@@ -202,3 +203,4 @@ export async function updateLicenseStatus(input: {
 
   return license;
 }
+

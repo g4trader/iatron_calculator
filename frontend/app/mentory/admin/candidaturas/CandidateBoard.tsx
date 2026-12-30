@@ -5,6 +5,7 @@ import {useRouter} from 'next/navigation';
 import {ArrowDownUp,ArrowLeft,ArrowRight,ArrowUpRight,CalendarDays,CheckCircle2,GripVertical,LayoutGrid,Search,UserRound,UsersRound,X} from 'lucide-react';
 import {applicationLabels,applicationStatuses,isApplicationStatus,type ApplicationStatus} from '@/lib/mentory/application-status';
 import {boardTransition,filterBoardCandidates,groupBoardCandidates,unknownBoardStatus,updateBoardCandidate,type BoardCandidate,type BoardStatus} from '@/lib/mentory/application-board';
+import {applicationEnrollmentChecklist} from '@/lib/mentory/application-checklist';
 import {moveCandidate} from './actions';
 import styles from './kanban.module.css';
 
@@ -32,6 +33,8 @@ export default function CandidateBoard({initialCards,initialSearch,initialStatus
  const [hover,setHover]=useState<BoardStatus|null>(null);
  const [pending,setPending]=useState<string|null>(null);
  const [decision,setDecision]=useState<Decision|null>(null);
+ const [checklist,setChecklist]=useState<Awaited<ReturnType<typeof applicationEnrollmentChecklist>>>(null);
+ const [checklistLoading,setChecklistLoading]=useState(false);
  const [notice,setNotice]=useState<{kind:'success'|'error';text:string}|null>(null);
  const board=useRef<HTMLDivElement>(null);
  const dialog=useRef<HTMLDialogElement>(null);
@@ -47,6 +50,13 @@ export default function CandidateBoard({initialCards,initialSearch,initialStatus
   if(!decision&&d.open)d.close();
  },[decision]);
 
+ useEffect(()=>{
+  setChecklist(null);
+  if(decision?.target!=='ENROLLED'){setChecklistLoading(false);return;}
+  let active=true;setChecklistLoading(true);
+  applicationEnrollmentChecklist(decision.card.id).then(result=>{if(active)setChecklist(result);}).catch(()=>{}).finally(()=>{if(active)setChecklistLoading(false);});
+  return ()=>{active=false;};
+ },[decision]);
  const groups=useMemo(()=>groupBoardCandidates(cards),[cards]);
  const filtered=useMemo(()=>groupBoardCandidates(filterBoardCandidates(cards,query)),[cards,query]);
  const columns=groups.filter(c=>stage==='ALL'||c.status===stage);
@@ -169,8 +179,9 @@ export default function CandidateBoard({initialCards,initialSearch,initialStatus
     <button type="button" className={styles.close} aria-label="Fechar" onClick={()=>setDecision(null)}><X size={22}/></button>
     <h2 id="kanban-dialog-title">{decision.target==='ENROLLED'?'Conferir matrícula':'Confirmar movimentação'}</h2>
     <p><strong>{decision.card.name}</strong> · {applicationLabels[decision.target]}</p>
-    {decision.target==='ENROLLED'?<><p>O status Matriculado exige uma conta vinculada com acesso ativo e a confirmação da contratação. Confira os requisitos na ficha da candidatura.</p><a className="btn btn-primary" href={cardUrl(decision.card.id)+'#matricula'}>Conferir matrícula <ArrowUpRight size={16}/></a></>:<><p>Essa etapa é final e não pode ser revertida pelo quadro. Confirme somente se a decisão já foi registrada pela equipe.</p><div className={styles.actions}><button type="button" className="btn btn-outline" onClick={()=>setDecision(null)}>Cancelar</button><button type="button" className="btn btn-primary" onClick={()=>{const current=decision;setDecision(null);void move(current.card,current.target);}}>Confirmar mudança</button></div></>}
+    {decision.target==='ENROLLED'?<><p>A matrícula exige conta verificada e contratação ativa da Mentoria. Acesso experimental ou cortesia não habilita esta etapa.</p>{checklistLoading?<p role="status">Consultando requisitos…</p>:checklist?<div style={{display:"grid",gap:10,maxHeight:"45vh",overflowY:"auto"}}>{checklist.rows.map(r=><div key={r.label}><strong style={{color:r.done?"#99f1cf":"#f4d595"}}>{r.done?"✓":"○"} {r.label}</strong><p>{r.detail}</p>{!r.done&&<a href={r.href}>{r.action}</a>}</div>)}</div>:<p>Não foi possível consultar os requisitos. Abra a ficha para conferi-los.</p>}<a className="btn btn-primary" href={cardUrl(decision.card.id)+'#matricula'}>{checklist?.ready?"Confirmar matrícula na ficha":"Abrir ficha da candidatura"} <ArrowUpRight size={16}/></a></>:<><p>Essa etapa é final e não pode ser revertida pelo quadro. Confirme somente se a decisão já foi registrada pela equipe.</p><div className={styles.actions}><button type="button" className="btn btn-outline" onClick={()=>setDecision(null)}>Cancelar</button><button type="button" className="btn btn-primary" onClick={()=>{const current=decision;setDecision(null);void move(current.card,current.target);}}>Confirmar mudança</button></div></>}
    </div>}
   </dialog>
  </div>;
 }
+

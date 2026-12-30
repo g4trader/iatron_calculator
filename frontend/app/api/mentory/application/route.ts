@@ -27,7 +27,7 @@ export async function POST(req:NextRequest){
   if(Object.keys(result.errors).length)return reply({errors:result.errors},422);
   const applicationId=await prisma.$transaction(async tx=>{
    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${'mentory-application:'+email}))::text`;
-   const recent=await tx.mentoryApplication.findFirst({where:{email,createdAt:{gte:new Date(Date.now()-24*60*60*1000)}},select:{id:true}});
+   const recent=await tx.mentoryApplication.findFirst({where:{email:{equals:email,mode:'insensitive'},OR:[{status:{in:['NEW','IN_REVIEW','INTERVIEW','NEGOTIATION','APPROVED']}},{createdAt:{gte:new Date(Date.now()-24*60*60*1000)}}]},select:{id:true}});
    if(!recent){const application=await tx.mentoryApplication.create({data:{versionId:v.id,email,answers:{...result.answers,email} as Prisma.InputJsonValue},select:{id:true}});return application.id;}
    return null;
   });
@@ -35,3 +35,4 @@ export async function POST(req:NextRequest){
   return reply({received:true},202);
  }catch{return reply({error:'Não foi possível receber a aplicação. Tente novamente.'},503);}
 }
+

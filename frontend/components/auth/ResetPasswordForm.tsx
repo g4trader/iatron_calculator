@@ -1,13 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useRef } from "react";
+import {useRouter} from "next/navigation";
+import { useState, useRef, useEffect } from "react";
 
 export function ResetPasswordForm({ token, invite }: { token: string; invite?:string }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isPending, setPending] = useState(false);
   const submitting = useRef(false);
+  const router=useRouter();
+  useEffect(()=>{
+    if(!success)return;
+    const timer=window.setTimeout(()=>router.replace("/minha-pediatron"),2500);
+    return ()=>window.clearTimeout(timer);
+  },[success,router]);
+  if(success)return <div className="mt-8 grid gap-4"><p role="status" className="rounded-md border border-emerald-300/20 bg-emerald-300/10 p-4 text-sm font-semibold text-emerald-100">{success} Você será direcionado para o login.</p><Link href="/minha-pediatron" className="h-12 rounded-md bg-cyan-300 text-sm font-black text-slate-950 flex items-center justify-center">Ir para o login agora</Link></div>;
+
 
   return (
     <form
@@ -40,7 +49,7 @@ export function ResetPasswordForm({ token, invite }: { token: string; invite?:st
             setError(data.error ?? "Não foi possível redefinir a senha.");
             return;
           }
-          setSuccess(data.message);
+          setSuccess(data.message || (invite ? "Conta ativada com sucesso." : "Senha atualizada com sucesso."));
           form.reset();
         } catch {
           setError("Não foi possível concluir. Verifique sua conexão e tente novamente.");
@@ -70,5 +79,6 @@ export function ResetPasswordForm({ token, invite }: { token: string; invite?:st
     </form>
   );
 }
+
 
 
