@@ -3,13 +3,15 @@ import {prisma} from '@/lib/prisma';
 import {pageIdentity} from '@/lib/mentory/server';
 import {validateServiceComposition,type CommercialService} from './commercial-service-composition';
 
+import {commercialPaymentReadiness} from './commercial-payment-readiness';
 import {renewalPeriod} from './commercial-renewal-period';
 export async function activateCommercialSubscription(contractId:string,userId:string,confirmed:boolean){
  const actor=await pageIdentity();
  if(!actor.admin||!confirmed)return null;
  try{return await prisma.$transaction(async tx=>{
- const contract=await tx.mentoryCommercialContract.findUnique({where:{id:contractId},include:{commercialSubscription:true,proposal:{include:{application:true}}}});
+ const contract=await tx.mentoryCommercialContract.findUnique({where:{id:contractId},include:{commercialSubscription:true,receivables:{include:{receipts:{select:{amountCents:true,reconciliation:{select:{receiptId:true}},reversal:{select:{receiptId:true}}}}}},proposal:{include:{application:true}}}});
  if(!contract||contract.status!=='FORMALIZED'||contract.commercialSubscription)return null;
+ if(!commercialPaymentReadiness(contract.totalCents,contract.receivables).ready)return null;
  const user=await tx.user.findUnique({where:{id:userId},select:{email:true,emailVerified:true}});
  if(!user?.emailVerified||!user.email)return null;
  const p=contract.proposal;
@@ -50,3 +52,4 @@ export async function activateCommercialSubscription(contractId:string,userId:st
 export async function hasCommercialService(userId:string,service:CommercialService,now=new Date()){
  return !!await prisma.mentoryCommercialServiceGrant.findFirst({where:{serviceCode:service,startsAt:{lte:now},endsAt:{gt:now},revokedAt:null,subscription:{userId,startsAt:{lte:now},revokedAt:null,contract:{status:'FORMALIZED'}}},select:{subscriptionId:true}});
 }
+

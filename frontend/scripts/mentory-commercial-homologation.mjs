@@ -33,6 +33,7 @@ const {recordCommercialReceipt,reconcileCommercialReceipt,reverseCommercialRecei
 const {activateCommercialSubscription,hasCommercialService}=await import('../lib/mentory/commercial-subscription.ts');
 const {enrollApprovedApplication,eligibleApplicationAccountWhere}=await import('../lib/mentory/application-enrollment.ts');
 const {commercialFinanceSummary}=await import('../lib/mentory/commercial-finance-summary.ts');
+const {commercialPaymentReadiness}=await import('../lib/mentory/commercial-payment-readiness.ts');
 const {renewalPeriod}=await import('../lib/mentory/commercial-renewal-period.ts');
 const future=new Date(Date.now()+86400000*7);
 const day=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
@@ -83,9 +84,17 @@ try {
   const obligation=await prisma.mentoryCommercialReceivable.findFirstOrThrow({where:{contractId:contract}});
   assert.equal(obligation.amountCents,amount);
   assert.equal(await recordCommercialReceipt(obligation.id,0,amount+1,method,'QA excessive',new Date(),true),null);
-  const receipt=await recordCommercialReceipt(obligation.id,0,amount,method,'QA simulated receipt '+id,new Date(),true);
+  assert.equal(await activateCommercialSubscription(contract,student.id,true),null,'No payment must block activation.');
+  const partial=await recordCommercialReceipt(obligation.id,0,amount-1,method,'QA partial '+id,new Date(),true);
+  assert.ok(partial);
+  assert.equal(await reconcileCommercialReceipt(partial,'QA partial reconciliation '+id,true),true);
+  assert.equal(await activateCommercialSubscription(contract,student.id,true),null,'Partial payment must block activation.');
+  assert.equal(await reverseCommercialReceipt(partial,'QA reversed partial '+id,'QA synthetic reversal',new Date(),true),true);
+  assert.equal(await activateCommercialSubscription(contract,student.id,true),null,'Reversed payment must not count.');
+  const receipt=await recordCommercialReceipt(obligation.id,2,amount,method,'QA simulated receipt '+id,new Date(),true);
   assert.ok(receipt);
   assert.equal(await recordCommercialReceipt(obligation.id,0,amount,method,'QA duplicate',new Date(),true),null);
+  assert.equal(await activateCommercialSubscription(contract,student.id,true),null,'Unreconciled payment must block activation.');
   assert.equal(await reconcileCommercialReceipt(receipt,'QA simulated reconciliation '+id,true),true);
   assert.equal(await reconcileCommercialReceipt(receipt,'QA duplicate reconciliation',true),false);
   return {contract,obligation,receipt};
@@ -135,8 +144,13 @@ try {
  finance=await commercialFinanceSummary();
  assert.equal(finance.net,600000);
  assert.equal(finance.outstanding,360000);
+ const reversedContract=await prisma.mentoryCommercialContract.findUniqueOrThrow({where:{id:second.contract},include:{receivables:{include:{receipts:{include:{reconciliation:true,reversal:true}}}}}});
+ assert.equal(commercialPaymentReadiness(reversedContract.totalCents,reversedContract.receivables).ready,false);
+ // Finance and revocation are independent; no silent loss of existing services.
+ assert.equal(await hasCommercialService(student.id,'MENTORY',original.endsAt),true);
  globalThis.__qaActor={id:student.id,admin:false};
  assert.equal(await simulateCommercialQuote('QA_NEW_PIX',1,0,1),null);
  assert.equal(await enrollApprovedApplication(student.id,application.id,student.id,4),false);
- console.log('PASS: CRM, verified account, trial exclusion, quote, contract, receipts, reconciliation, activation, expiration, renewal, reversal, permissions and finance.');
+ console.log('PASS: CRM, verified account, trial exclusion, quote, contract, receipts, reconciliation, unpaid/partial/reversed/unreconciled activation blocks, activation, expiration, renewal, reversal, permissions and finance.');
 }finally{delete globalThis.__qaActor;await prisma.$disconnect();}
+
