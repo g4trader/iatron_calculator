@@ -6,7 +6,34 @@ import {commercialPaymentReadiness} from './commercial-payment-readiness';
 
 export async function applicationEnrollmentChecklist(id:string){
  const actor=await identity();if(!actor.admin||!id)return null;
- const a=await prisma.mentoryApplication.findUnique({where:{id},select:{status:true,email:true,userId:true,proposals:{orderBy:{createdAt:'desc'},select:{id:true,status:true,snapshot:true,contract:{select:{status:true,totalCents:true,receivables:{include:{receipts:{select:{amountCents:true,reconciliation:{select:{receiptId:true}},reversal:{select:{receiptId:true}}}}}}}}}}});
+ const a = await prisma.mentoryApplication.findUnique({
+   where: { id },
+   select: {
+     status: true, email: true, userId: true,
+     proposals: {
+       orderBy: { createdAt: 'desc' },
+       select: {
+         id: true, status: true, snapshot: true,
+         contract: {
+           select: {
+             status: true, totalCents: true,
+             receivables: {
+               include: {
+                 receipts: {
+                   select: {
+                     amountCents: true,
+                     reconciliation: { select: { receiptId: true } },
+                     reversal: { select: { receiptId: true } },
+                   },
+                 },
+               },
+             },
+           },
+         },
+       },
+     },
+   },
+ });
  if(!a)return null;
  const [matches,eligible]=await Promise.all([
   prisma.user.findMany({where:{email:{equals:a.email,mode:'insensitive'}},select:{id:true,emailVerified:true},take:2}),

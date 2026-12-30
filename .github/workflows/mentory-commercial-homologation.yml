@@ -58,6 +58,8 @@ jobs:
       - run: npm run test:mentory-commercial
       - run: node --test --import tsx tests/mentory-learning-progress.test.ts
       - run: node --experimental-transform-types scripts/mentory-commercial-homologation.mjs
+      - name: Generate reference assets
+        run: node scripts/import-reference-batch.cjs && node scripts/import-medication-release.cjs
       - name: Verify TypeScript
         run: npx tsc --noEmit
       - name: Install browser
