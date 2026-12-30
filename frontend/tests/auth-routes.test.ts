@@ -61,11 +61,12 @@ describe("auth rate limiting", () => {
   });
 
   it("fails closed in production when distributed rate limit storage is missing", async () => {
-    const originalNodeEnv = process.env.NODE_ENV;
+    const mutableEnv = process.env as Record<string, string | undefined>;
+    const originalNodeEnv = mutableEnv.NODE_ENV;
     const originalUrl = process.env.UPSTASH_REDIS_REST_URL;
     const originalToken = process.env.UPSTASH_REDIS_REST_TOKEN;
     const originalFallback = process.env.RATE_LIMIT_ALLOW_MEMORY_FALLBACK;
-    process.env.NODE_ENV = "production";
+    mutableEnv.NODE_ENV = "production";
     delete process.env.UPSTASH_REDIS_REST_URL;
     delete process.env.UPSTASH_REDIS_REST_TOKEN;
     delete process.env.RATE_LIMIT_ALLOW_MEMORY_FALLBACK;
@@ -75,7 +76,8 @@ describe("auth rate limiting", () => {
       assert.equal(result.allowed, false);
       assert.equal(result.remaining, 0);
     } finally {
-      process.env.NODE_ENV = originalNodeEnv;
+      if (originalNodeEnv === undefined) delete mutableEnv.NODE_ENV;
+      else mutableEnv.NODE_ENV = originalNodeEnv;
       if (originalUrl) process.env.UPSTASH_REDIS_REST_URL = originalUrl;
       if (originalToken) process.env.UPSTASH_REDIS_REST_TOKEN = originalToken;
       if (originalFallback) process.env.RATE_LIMIT_ALLOW_MEMORY_FALLBACK = originalFallback;
