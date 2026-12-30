@@ -1,6 +1,7 @@
 import 'server-only';
 import { getGoogleCloudAccessToken } from '../google-cloud-auth';
 import { MentoryError } from './domain';
+import { hlsVodDuration } from './learning-progress';
 
 export async function readHlsObject(assetId: string, filename: string) {
   if (process.env.MENTORY_HLS_ENABLED !== 'true') throw new MentoryError(503, 'Streaming protegido indisponível.');
@@ -15,4 +16,12 @@ export async function readHlsObject(assetId: string, filename: string) {
   if (response.status === 404) throw new MentoryError(404, 'Mídia indisponível.');
   if (!response.ok || !response.body) throw new MentoryError(503, 'Armazenamento temporariamente indisponível.');
   return response;
+}
+
+
+export async function readHlsDuration(assetId:string){
+ const response=await readHlsObject(assetId,'index.m3u8');
+ const seconds=hlsVodDuration(await response.text());
+ if(seconds===null)throw new MentoryError(423,'O vídeo ainda não contém uma lista VOD completa e válida. Aguarde a conversão.');
+ return seconds;
 }

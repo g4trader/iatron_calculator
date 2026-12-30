@@ -1,4 +1,4 @@
-import { readHlsObject } from './hls';
+import { readHlsDuration } from './hls';
 import { verifiedMedia } from './gcs-video';
 import 'server-only';
 import { z } from 'zod';
@@ -26,19 +26,20 @@ export async function mutate(actor: Identity, input: unknown) {
   const v = parsed.data;
   if (v.action === 'role') throw new MentoryError(409, 'Gerencie as permissões na Gestão de usuários.');
   if (v.action === 'lesson.save') {
-    if (v.videoAssetId.startsWith('hls_')) { const r = await readHlsObject(v.videoAssetId, 'index.m3u8'); await r.body?.cancel(); }
+    if (v.videoAssetId.startsWith('hls_')) v.duration=await readHlsDuration(v.videoAssetId);
     if (v.videoAssetId.startsWith('gcs_')) await verifiedMedia(v.videoAssetId, 'video');
     if (v.captionsAssetId.startsWith('gcs_')) await verifiedMedia(v.captionsAssetId, 'captions');
   }
   if (['review', 'publication', 'role'].includes(v.action) && !actor.admin) throw new MentoryError(403, 'Ação restrita ao administrador Ped Expert Mentory.');
   let checkedPublicationVersion: string | null = null;
+  let verifiedDuration: number | undefined;
   if(v.action==='publication' && v.publish && v.kind==='lesson'){
     if(!process.env.MENTORY_PUBLICATION_APPROVAL?.trim())throw new MentoryError(423,'Publicação bloqueada até homologação clínica e autorização operacional.');
     const lesson=await prisma.mentoryLesson.findUnique({where:{id:v.id}});
     if(!lesson||!lessonMediaReady(lesson))throw new MentoryError(423,'Vincule um vídeo válido e informe a duração antes de publicar.');
     if(!lesson.reviewReference||!lesson.reviewedAt)throw new MentoryError(423,'Registre a revisão médica desta versão antes de publicar.');
     const asset=lesson.videoAssetId!;
-    if(asset.startsWith('hls_')){const r=await readHlsObject(asset,'index.m3u8');await r.body?.cancel();}
+    if(asset.startsWith('hls_'))verifiedDuration=await readHlsDuration(asset);
     else if(asset.startsWith('gcs_'))await verifiedMedia(asset,'video');
     else await videoPlayback(asset,new Date(Date.now()+300000));
     if(lesson.captionsAssetId?.startsWith('gcs_'))await verifiedMedia(lesson.captionsAssetId,'captions');
@@ -107,7 +108,7 @@ export async function mutate(actor: Identity, input: unknown) {
           if(materials.some(m=>m.type==='TEXT'?!m.body.trim():!m.storageKey||m.asset?.contentType!=='application/pdf'||m.asset.byteSize<5))throw new MentoryError(423,'Corrija os materiais vazios ou sem PDF válido antes de publicar.');
         }
         if (v.publish && (!lesson.reviewReference || !lesson.reviewedAt)) throw new MentoryError(423, 'Registre a revisão médica desta versão antes de publicar.');
-        await tx.mentoryLesson.update({ where: { id: v.id }, data: { status: v.publish ? 'PUBLISHED' : 'DRAFT' } });
+        await tx.mentoryLesson.update({ where: { id: v.id }, data: { status: v.publish ? 'PUBLISHED' : 'DRAFT', ...(v.publish&&verifiedDuration!==undefined?{duration:verifiedDuration}:{}) } });
       } else {
         const lessons = await tx.mentoryLesson.findMany({ where: { moduleId: v.id } });
         if (v.publish && (!lessons.some(l => l.status === 'PUBLISHED' && lessonMediaReady(l)))) throw new MentoryError(423, 'Publique ao menos uma aula revisada antes de liberar o módulo.');

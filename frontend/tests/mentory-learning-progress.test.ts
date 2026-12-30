@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {studyPosition,studyResume,studyTime,parseLessonProgress,lessonMediaReady,releasedStudyCounts} from '../lib/mentory/learning-progress';
+import {studyPosition,studyResume,studyTime,parseLessonProgress,lessonMediaReady,releasedStudyCounts,hlsVodDuration} from '../lib/mentory/learning-progress';
 test('Position stays inside the recorded duration and resume restarts at the end',()=>{
  assert.equal(studyPosition(45.9,120),45);
  assert.equal(studyPosition(-5,120),0);
@@ -23,4 +23,13 @@ test('Module progress counts only published lessons with ready media, and respec
  assert.equal(lessonMediaReady(complete),true);
  assert.deepEqual(releasedStudyCounts({status:'PUBLISHED',lessons}),{released:[complete],total:6});
  assert.deepEqual(releasedStudyCounts({status:'DRAFT',lessons}),{released:[],total:6});
+});
+
+test('HLS duration is derived from complete VOD segments without rounding to minutes',()=>{
+ const manifest='#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:6.006,\na.ts\n#EXTINF:3.750,\nb.ts\n#EXT-X-ENDLIST';
+ assert.equal(hlsVodDuration(manifest),9);
+ assert.equal(hlsVodDuration(manifest.replace('#EXT-X-ENDLIST','')),null);
+ assert.equal(hlsVodDuration(manifest.replace('6.006','NaN')),null);
+ assert.equal(hlsVodDuration('#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=100\nindex.m3u8\n#EXT-X-ENDLIST'),null);
+ assert.equal(hlsVodDuration(manifest.replace('6.006','86401')),null);
 });

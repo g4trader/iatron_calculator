@@ -27,3 +27,21 @@ export function releasedStudyCounts<T extends {status:string;duration:number;vid
  const released=module.status==='PUBLISHED'?module.lessons.filter(l=>l.status==='PUBLISHED'&&lessonMediaReady(l)):[];
  return {released,total:module.lessons.length};
 }
+
+// The worker produces complete VOD media playlists. Do not infer duration from
+// a master playlist, an unfinished conversion, or an invalid segment list.
+export function hlsVodDuration(manifest:string):number|null{
+ const lines=manifest.split(/\r?\n/).map(line=>line.trim());
+ if(lines[0]!=='#EXTM3U'||!lines.includes('#EXT-X-ENDLIST'))return null;
+ let seconds=0,segments=0;
+ for(const line of lines){
+  if(!line.startsWith('#EXTINF:'))continue;
+  const match=/^#EXTINF:(\d+(?:\.\d+)?),/.exec(line);
+  if(!match)return null;
+  const length=Number(match[1]);
+  if(!Number.isFinite(length)||length<=0)return null;
+  seconds+=length;segments++;
+ }
+ const whole=Math.floor(seconds+1e-7);
+ return segments>0&&whole>=1&&whole<=86400?whole:null;
+}
