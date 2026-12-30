@@ -27,6 +27,7 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:900}});
  page.setDefaultTimeout(30000);
  page.on('pageerror',e=>console.error('Browser exception:',e.message));
+ page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)console.error('HTTP regression:',r.status(),new URL(r.url()).pathname)});
  await page.goto(base+'/minha-pediatron');
  await page.getByLabel('Email',{exact:true}).fill(admin.email);
  await page.getByLabel('Senha',{exact:true}).fill(password);
@@ -35,7 +36,7 @@ try{
  await page.goto(base+root);
  await expect(page.getByRole('heading',{name:'Propostas e contratos'})).toBeVisible({timeout:60000});
  await page.getByLabel('Nome, e-mail ou número da proposta').fill('qa browser candidate');
- await page.getByLabel('Status',{exact:true}).selectOption('DRAFT');
+ await page.locator('select[name="status"]').selectOption('DRAFT');
  await page.getByRole('button',{name:'Filtrar',exact:true}).click();
  await expect(page.getByRole('heading',{name:student.name})).toBeVisible();
  await expect(page.getByText('Proposta '+proposal.id,{exact:true})).toBeVisible();
@@ -44,7 +45,7 @@ try{
  assert.equal((await prisma.mentoryCommercialProposal.findUniqueOrThrow({where:{id:proposal.id}})).status,'SENT');
  await expect(page.getByRole('link',{name:'Abrir proposta',exact:true})).toBeVisible();
  assert.equal(new URL(page.url()).searchParams.has('proposal'),false);
- await page.getByLabel('Status',{exact:true}).selectOption('SENT');
+ await page.locator('select[name="status"]').selectOption('SENT');
  await page.getByRole('button',{name:'Filtrar',exact:true}).click();
  await expect(page.getByRole('heading',{name:student.name})).toBeVisible();
  await page.reload();
@@ -65,7 +66,7 @@ try{
  await expect(page.getByRole('button',{name:'Ativar assinatura',exact:true})).toHaveCount(0);
  await page.getByRole('link',{name:'Gerenciar recebimento',exact:true}).click();
  await page.getByLabel('Valor em reais').fill(String(contract.totalCents/100));
- await page.getByLabel('Meio',{exact:true}).selectOption('PIX');
+ await page.locator('select[name="method"]').selectOption('PIX');
  await page.locator('input[name="date"]').fill(day);
  await page.getByLabel('Referência do pagamento').fill('QA browser simulated receipt');
  await page.getByLabel(/Confirmo o recebimento efetivo/).check();
