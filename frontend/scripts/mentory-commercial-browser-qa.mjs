@@ -27,10 +27,12 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:900}});
  page.setDefaultTimeout(30000);
  page.on('pageerror',e=>console.error('Browser exception:',e.message));
- await page.goto(base+'/minha-pediatron?callbackUrl='+encodeURIComponent(root));
+ await page.goto(base+'/minha-pediatron');
  await page.getByLabel('Email',{exact:true}).fill(admin.email);
  await page.getByLabel('Senha',{exact:true}).fill(password);
  await page.getByRole('button',{name:'Entrar',exact:true}).click();
+ await page.waitForURL('**/mentory/admin',{timeout:60000});
+ await page.goto(base+root);
  await expect(page.getByRole('heading',{name:'Propostas e contratos'})).toBeVisible({timeout:60000});
  await page.getByLabel('Nome, e-mail ou número da proposta').fill('qa browser candidate');
  await page.getByLabel('Status',{exact:true}).selectOption('DRAFT');
