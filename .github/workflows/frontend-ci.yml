@@ -79,6 +79,9 @@ jobs:
       - name: Run all frontend unit and regression suites
         run: node --test --import tsx --import ./tests/support/server-only.mjs tests/*.test.ts tests/*.test.mjs
 
+      - name: Homologate account activation, recovery and access lifecycle
+        run: node --test --import tsx --import ./tests/support/server-only.mjs tests/auth-lifecycle.integration.ts
+
   validate-backend:
     name: Validate clinical API regression fixtures
     runs-on: ubuntu-latest
@@ -95,3 +98,4 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r requirements.txt
       - run: python -m pytest app/tests -q
+

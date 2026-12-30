@@ -10,7 +10,7 @@ import { auditAuthEvent } from "@/lib/audit";
 import { getClientIp } from "@/lib/auth-request";
 import { trackFunnelEvent } from "@/lib/funnel";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { createExclusiveUserSession, revokeUserSession } from "@/lib/session-control";
+import { createExclusiveUserSession, revokeUserSession, SessionCredentialChangedError } from "@/lib/session-control";
 import type { Provider } from "next-auth/providers";
 
 const providers: Provider[] = [];
@@ -86,12 +86,16 @@ providers.push(
         return null;
       }
 
-      auditAuthEvent("login_succeeded", { userId: user.id });
-      await trackFunnelEvent({ step: "first_login", userId: user.id, source: "auth", scope: "credentials" }).catch(() => null);
       const sessionControl = await createExclusiveUserSession(user.id, {
         ip,
         userAgent: request?.headers.get("user-agent")
+      }, user.passwordCredential.passwordHash).catch(error => {
+        if (error instanceof SessionCredentialChangedError) return null;
+        throw error;
       });
+      if (!sessionControl) return null;
+      auditAuthEvent("login_succeeded", { userId: user.id });
+      await trackFunnelEvent({ step: "first_login", userId: user.id, source: "auth", scope: "credentials" }).catch(() => null);
 
       return {
         id: user.id,
@@ -208,3 +212,4 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }
   }
 });
+

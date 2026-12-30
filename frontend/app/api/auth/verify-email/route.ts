@@ -6,7 +6,7 @@ import { enforceAuthRateLimit, rateLimitedResponse } from "@/lib/auth-request";
 export const runtime = "nodejs";
 
 const verifyEmailSchema = z.object({
-  token: z.string().trim().min(20, "Token inválido.")
+  token: z.string().trim().min(20, "Token inválido.").max(128, "Token inválido.")
 });
 
 export async function POST(request: Request) {
@@ -25,3 +25,4 @@ export async function POST(request: Request) {
 
   return NextResponse.json({ ok: true });
 }
+

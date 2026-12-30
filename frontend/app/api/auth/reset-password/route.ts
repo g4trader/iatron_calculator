@@ -7,7 +7,7 @@ import { enforceAuthRateLimit, rateLimitedResponse } from "@/lib/auth-request";
 export const runtime = "nodejs";
 
 const resetPasswordSchema = z.object({
-  token: z.string().trim().min(20, "Token inválido."),
+  token: z.string().trim().min(20, "Token inválido.").max(128, "Token inválido."),
   invite: z.string().trim().min(20).max(128).optional(),
   password: z.string().min(10, "A senha deve ter pelo menos 10 caracteres.").max(128)
 });
@@ -33,4 +33,5 @@ export async function POST(request: Request) {
     message: parsed.data.invite ? "Conta ativada. Você já pode entrar." : "Senha redefinida. Você já pode entrar."
   });
 }
+
 

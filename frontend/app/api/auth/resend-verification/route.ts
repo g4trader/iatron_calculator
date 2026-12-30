@@ -18,13 +18,15 @@ export async function POST(request: Request) {
   const rateLimit = await enforceAuthRateLimit(request, "resendVerification", parsed.data.email);
   if (!rateLimit.result.allowed) return rateLimitedResponse(rateLimit.result.retryAfter);
 
+  // Provider outages must not disclose whether this email has an account.
   try {
     await resendVerificationEmail(parsed.data.email);
   } catch {
-    return NextResponse.json({ error: "Não foi possível enviar o email de verificação. Tente novamente mais tarde." }, { status: 503 });
+    console.warn("[auth:resend-verification] delivery or persistence failed");
   }
   return NextResponse.json({
     ok: true,
-    message: "Se houver uma conta não verificada para este email, enviaremos um novo link."
+    message: "Se houver uma conta ainda não verificada, você receberá um novo link. Confira também o spam. Se não chegar, tente novamente ou fale com o suporte."
   });
 }
+

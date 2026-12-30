@@ -54,14 +54,22 @@ export function getSessionInvalidReason(input: {
   return null;
 }
 
-export async function createExclusiveUserSession(userId: string, context: SessionContext = {}) {
-  const now = new Date();
+export class SessionCredentialChangedError extends Error {}
+
+export async function createExclusiveUserSession(userId: string, context: SessionContext = {}, expectedPasswordHash?: string) {
   const sessionKey = createSessionKey();
   const sessionKeyHash = hashSessionKey(sessionKey);
 
   const { session, previousSessions, activePreviousSessions } = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
+    const now = new Date();
 
+    // A password could have been reset after credential verification but before
+    // this lock. Do not establish a fresh session with the old credential.
+    if (expectedPasswordHash !== undefined) {
+      const credential = await tx.passwordCredential.findUnique({ where: { userId }, select: { passwordHash: true } });
+      if (credential?.passwordHash !== expectedPasswordHash) throw new SessionCredentialChangedError("Credential changed.");
+    }
     const previousSessions = await tx.userSession.findMany({
       where: {
         userId,
@@ -69,11 +77,16 @@ export async function createExclusiveUserSession(userId: string, context: Sessio
       },
       select: { id: true, ipHash: true, userAgentHash: true, status: true, revokedAt: true }
     });
-    const activePreviousSessions = previousSessions.filter((previousSession) => previousSession.status === UserSessionStatus.ACTIVE && !previousSession.revokedAt);
+    const activePreviousSessions = await tx.userSession.findMany({
+      where: { userId, status: UserSessionStatus.ACTIVE, revokedAt: null },
+      select: { id: true }
+    });
 
     const session = await tx.userSession.create({
       data: {
         userId,
+        createdAt: now,
+        lastSeenAt: now,
         sessionKeyHash,
         expiresAt: addMinutes(now, ABSOLUTE_TIMEOUT_MINUTES),
         idleExpiresAt: addMinutes(now, IDLE_TIMEOUT_MINUTES),
@@ -162,15 +175,22 @@ export async function validateCurrentUserSession(userId: string, sessionId?: str
     throw new SessionControlError("SESSION_NOT_CURRENT");
   }
 
+  // Also reject older sessions left active by legacy code before the fix.
+  const newestActive = await prisma.userSession.findFirst({
+    where: { userId, status: UserSessionStatus.ACTIVE, revokedAt: null },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }], select: { id: true }
+  });
+  if (!newestActive && session.status === UserSessionStatus.ACTIVE && !session.revokedAt) throw new SessionControlError("SESSION_REVOKED");
   const invalidReason = getSessionInvalidReason({
     status: session.status,
     revokedAt: session.revokedAt,
     expiresAt: session.expiresAt,
     idleExpiresAt: session.idleExpiresAt,
     sessionId: session.id,
+    newestActiveSessionId: newestActive?.id,
     now
   });
-  if (invalidReason === "SESSION_REVOKED") throw new SessionControlError("SESSION_REVOKED");
+  if (invalidReason === "SESSION_REVOKED" || invalidReason === "SESSION_NOT_CURRENT") throw new SessionControlError(invalidReason);
   if (invalidReason === "SESSION_EXPIRED") {
     await prisma.userSession.update({
       where: { id: session.id },
@@ -231,3 +251,4 @@ export async function revokeAllUserSessions(userId: string, reason = "password_c
   });
   await auditSecurityEvent({ userId, type: SecurityEventType.SESSION_REVOKED, severity: "warning", metadata: { reason, scope: "all" } });
 }
+

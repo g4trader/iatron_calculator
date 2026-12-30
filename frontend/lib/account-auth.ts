@@ -5,7 +5,7 @@ import { addMinutes, createRawToken, hashToken } from "@/lib/token";
 import { sendEmail } from "@/lib/email";
 import { auditAuthEvent } from "@/lib/audit";
 import { trackFunnelEvent } from "@/lib/funnel";
-import { revokeAllUserSessions } from "@/lib/session-control";
+import { auditSecurityEvent } from "@/lib/security-audit";
 
 const EMAIL_VERIFICATION_TTL_MINUTES = 60 * 24;
 const PASSWORD_RESET_TTL_MINUTES = 30;
@@ -104,30 +104,34 @@ export async function registerUser(input: { name?: string; email: string; passwo
 
 export async function verifyEmailToken(token: string) {
   const tokenHash = hashToken(token);
-  const storedToken = await prisma.emailVerificationToken.findUnique({ where: { tokenHash } });
-  if (!storedToken || storedToken.usedAt || storedToken.expiresAt < new Date()) {
-    return { ok: false as const };
-  }
+  const initial = await prisma.emailVerificationToken.findUnique({ where: { tokenHash }, select: { userId: true } });
+  if (!initial) return { ok: false as const };
 
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: storedToken.userId },
-      data: { emailVerified: new Date() }
-    }),
-    prisma.emailVerificationToken.update({
-      where: { id: storedToken.id },
-      data: { usedAt: new Date() }
-    })
-  ]);
+  // Serialize verification, invite acceptance and resends for this account.
+  const userId = await prisma.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${initial.userId}))`;
+    const now = new Date();
+    const user = await tx.user.findUnique({ where: { id: initial.userId }, select: { emailVerified: true } });
+    if (!user || user.emailVerified) return null;
+    const consumed = await tx.emailVerificationToken.updateMany({
+      where: { tokenHash, userId: initial.userId, usedAt: null, expiresAt: { gt: now } },
+      data: { usedAt: now }
+    });
+    if (consumed.count !== 1) return null;
+    await tx.user.update({ where: { id: initial.userId }, data: { emailVerified: now } });
+    await tx.emailVerificationToken.updateMany({ where: { userId: initial.userId, usedAt: null }, data: { usedAt: now } });
+    return initial.userId;
+  });
+  if (!userId) return { ok: false as const };
 
   // A verified Mentory registration enters the manual-payment review workflow.
   // Notification failure must not undo a successful email verification.
   const intent = await prisma.funnelEvent.findFirst({
-    where: { userId: storedToken.userId, step: 'account_created', source: 'mentory_registration' },
+    where: { userId: userId, step: 'account_created', source: 'mentory_registration' },
     select: { id: true }
-  });
-  if (intent) {
-    const student = await prisma.user.findUnique({ where: { id: storedToken.userId }, select: { name: true, email: true } });
+  }).catch(() => null);
+  if (intent) try {
+    const student = await prisma.user.findUnique({ where: { id: userId }, select: { name: true, email: true } });
     const managers = await prisma.mentoryRoleGrant.findMany({
       where: { role: { in: ['mentory_enrollment_manager', 'mentory_admin'] } },
       select: { user: { select: { email: true } } }
@@ -139,8 +143,8 @@ export async function verifyEmailToken(token: string) {
       subject: 'Pediatron — novo cadastro verificado',
       text: `Novo cadastro verificado: ${student?.name || 'Aluno'} (${student?.email || 'sem e-mail'}). Consulte a fila em https://www.pediatron.com.br/mentory/admin/alunos. A contratação é consultiva; não ative sem confirmação do pagamento.`
     })));
-  }
-  auditAuthEvent("email_verified", { userId: storedToken.userId });
+  } catch { auditAuthEvent("verification_email_pending", { userId }); }
+  auditAuthEvent("email_verified", { userId: userId });
   return { ok: true as const, mentory: Boolean(intent) };
 }
 
@@ -154,20 +158,19 @@ export async function requestPasswordReset(emailInput: string) {
   }
 
   const rawToken = createRawToken();
-  await prisma.passwordResetToken.create({
-    data: {
-      userId: user.id,
-      tokenHash: hashToken(rawToken),
-      expiresAt: addMinutes(new Date(), PASSWORD_RESET_TTL_MINUTES)
-    }
+  await prisma.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${user.id}))`;
+    await tx.passwordResetToken.create({
+      data: { userId: user.id, tokenHash: hashToken(rawToken), expiresAt: addMinutes(new Date(), PASSWORD_RESET_TTL_MINUTES) }
+    });
   });
 
   const resetUrl = buildUrl("/reset-password", rawToken);
   await sendEmail({
     to: user.email,
-    subject: "Redefina sua senha do iatron.PED",
-    text: `Acesse este link para redefinir sua senha no iatron.PED: ${resetUrl}`,
-    html: `<p>Acesse este link para redefinir sua senha no iatron.PED:</p><p><a href="${resetUrl}">Redefinir senha</a></p>`
+    subject: "Redefina sua senha do Pediatron",
+    text: `Acesse este link para redefinir sua senha no Pediatron: ${resetUrl}`,
+    html: `<p>Acesse este link para redefinir sua senha no Pediatron:</p><p><a href="${resetUrl}">Redefinir senha</a></p>`
   });
 
   return { ok: true as const };
@@ -175,34 +178,43 @@ export async function requestPasswordReset(emailInput: string) {
 
 export async function resetPassword(input: { token: string; password: string }) {
   const tokenHash = hashToken(input.token);
-  const storedToken = await prisma.passwordResetToken.findUnique({ where: { tokenHash } });
-  if (!storedToken || storedToken.usedAt || storedToken.expiresAt < new Date()) {
+  const initial = await prisma.passwordResetToken.findUnique({
+    where: { tokenHash }, select: { userId: true, usedAt: true, expiresAt: true }
+  });
+  if (!initial || initial.usedAt || initial.expiresAt <= new Date()) {
     return { ok: false as const, code: "INVALID_TOKEN" as const };
   }
-
   const passwordHash = await hashPassword(input.password);
-  await prisma.$transaction([
-    prisma.passwordCredential.upsert({
-      where: { userId: storedToken.userId },
-      create: { userId: storedToken.userId, passwordHash },
-      update: { passwordHash }
-    }),
-    prisma.passwordResetToken.update({
-      where: { id: storedToken.id },
-      data: { usedAt: new Date() }
-    }),
-    prisma.passwordResetToken.updateMany({
-      where: {
-        userId: storedToken.userId,
-        usedAt: null,
-        id: { not: storedToken.id }
-      },
-      data: { usedAt: new Date() }
-    })
-  ]);
-
-  await revokeAllUserSessions(storedToken.userId, "password_reset");
-  auditAuthEvent("password_reset_completed", { userId: storedToken.userId });
+  // One winner, even with two different links for the same account. Roll back
+  // token consumption if credential/session persistence fails.
+  const user = await prisma.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${initial.userId}))`;
+    const now = new Date();
+    const consumed = await tx.passwordResetToken.updateMany({
+      where: { tokenHash, userId: initial.userId, usedAt: null, expiresAt: { gt: now } },
+      data: { usedAt: now }
+    });
+    if (consumed.count !== 1) return null;
+    const user = await tx.user.findUnique({ where: { id: initial.userId }, select: { id: true, email: true } });
+    if (!user) throw new Error("Account unavailable.");
+    await tx.passwordCredential.upsert({
+      where: { userId: user.id },
+      create: { userId: user.id, passwordHash }, update: { passwordHash }
+    });
+    await tx.passwordResetToken.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: now } });
+    await tx.userSession.updateMany({
+      where: { userId: user.id, status: "ACTIVE", revokedAt: null },
+      data: { status: "REVOKED", revokedAt: now, revokeReason: "password_reset" }
+    });
+    return user;
+  });
+  if (!user) return { ok: false as const, code: "INVALID_TOKEN" as const };
+  await auditSecurityEvent({ userId: user.id, type: "SESSION_REVOKED", severity: "warning", metadata: { reason: "password_reset", scope: "all" } });
+  auditAuthEvent("password_reset_completed", { userId: user.id });
+  if (user.email) await sendEmail({
+    to: user.email, subject: "Sua senha da Pediatron foi alterada",
+    text: "Sua senha foi redefinida. Entre novamente na Pediatron. Se você não solicitou a alteração, procure o suporte."
+  }).catch(() => null);
   return { ok: true as const };
 }
 
@@ -217,17 +229,23 @@ export async function resendVerificationEmail(emailInput: string) {
     return { ok: true as const, status: "noop" as const };
   }
 
-  await prisma.emailVerificationToken.updateMany({
-    where: {
-      userId: user.id,
-      usedAt: null,
-      expiresAt: { gt: new Date() }
-    },
-    data: { usedAt: new Date() }
+  const token = createRawToken();
+  const issued = await prisma.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${user.id}))`;
+    const current = await tx.user.findUnique({ where: { id: user.id }, select: { email: true, emailVerified: true } });
+    if (!current || current.email !== user.email || current.emailVerified) return false;
+    const now = new Date();
+    await tx.emailVerificationToken.updateMany({
+      where: { userId: user.id, usedAt: null }, data: { usedAt: now }
+    });
+    await tx.emailVerificationToken.create({
+      data: { userId: user.id, tokenHash: hashToken(token), expiresAt: addMinutes(now, EMAIL_VERIFICATION_TTL_MINUTES) }
+    });
+    return true;
   });
-
-  const token = await createEmailVerificationToken(user.id);
+  if (!issued) return { ok: true as const, status: "noop" as const };
   await sendVerificationEmail(user.email, token);
   auditAuthEvent("verification_resent", { userId: user.id });
   return { ok: true as const, status: "sent" as const };
 }
+

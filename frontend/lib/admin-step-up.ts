@@ -51,7 +51,7 @@ export async function validateAdminStepUp(input: {
   resourceId?: string | null;
   metadata?: Record<string, unknown>;
 }) {
-  const password = input.password?.trim();
+  const password = input.password;
   const userSessionId = await currentSessionId();
 
   if (!password) {
@@ -123,3 +123,4 @@ export function stepUpPasswordFromForm(formData: FormData) {
   const value = formData.get("stepUpPassword");
   return typeof value === "string" ? value : null;
 }
+
