@@ -14,7 +14,7 @@
     "operational:cleanup": "node --import tsx scripts/cleanup-operational-data.ts",
     "e2e:check": "node scripts/check-e2e-env.mjs",
     "e2e:seed": "node scripts/e2e-seed.mjs",
-    "test:auth": "node --test --import tsx tests/auth-routes.test.ts",
+    "test:auth": "node --test --import tsx --import ./tests/support/server-only.mjs tests/auth-routes.test.ts",
     "test:session": "node --test --import tsx tests/session-control.test.ts",
     "test:gcp-federation": "node --test --import tsx tests/gcp-federation.test.mjs",
     "test:security": "node --test --import tsx tests/security-contracts.test.ts",

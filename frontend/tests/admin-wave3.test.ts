@@ -24,8 +24,14 @@ describe("admin wave 3 operational maturity", () => {
   });
 
   it("instruments critical public and commercial paths", () => {
-    assert.match(read("app/page.tsx"), /FunnelBeacon step="landing_view"/);
-    assert.match(read("app/page.tsx"), /FunnelBeacon step="pricing_view"/);
+    // The current public entry point delegates to the approved LP4.
+    // Do not require tracking before consent or a legacy public pricing page.
+    assert.match(read("app/page.tsx"), /\.\/ped-expert-mentory-lp4\/page/);
+    assert.match(read("app/ped-expert-mentory-lp4/page.tsx"), /FunnelConsent step="premium_view"/);
+    const consent = read("components/mentory/FunnelConsent.tsx");
+    assert.match(consent, /sessionStorage\.getItem\(key\)!=='yes'\)return/);
+    assert.match(consent, /\/api\/mentory\/funnel/);
+    assert.match(consent, /consent:true/);
     assert.match(read("app/checkout/page.tsx"), /pricing_view/);
     assert.match(read("lib/account-auth.ts"), /account_created/);
     assert.match(read("auth.ts"), /first_login/);

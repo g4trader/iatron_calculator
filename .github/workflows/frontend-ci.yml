@@ -77,7 +77,7 @@ jobs:
         run: npm run build
 
       - name: Run all frontend unit and regression suites
-        run: node --test --import tsx tests/*.test.ts tests/*.test.mjs
+        run: node --test --import tsx --import ./tests/support/server-only.mjs tests/*.test.ts tests/*.test.mjs
 
   validate-backend:
     name: Validate clinical API regression fixtures
