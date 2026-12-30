@@ -81,3 +81,54 @@ jobs:
             sleep 2
           done
           node scripts/mentory-commercial-browser-qa.mjs
+
+      - name: Rehearse backup and restore of synthetic QA database
+        env:
+          QA_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          test "$IATRON_ENV" = ci
+          test "$DATABASE_URL" = "postgresql://postgres:postgres@127.0.0.1:5432/mentory_commercial_qa"
+          test "$DIRECT_URL" = "$DATABASE_URL"
+          [[ "$QA_POSTGRES_CONTAINER" =~ ^[a-f0-9]{12,64}$ ]]
+          source_db=mentory_commercial_qa
+          restored_db=mentory_commercial_restore_qa
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          # All commands address the ephemeral Actions service container, never a remote URL.
+          pg() { docker exec -i "$QA_POSTGRES_CONTAINER" "$@"; }
+          test "$(pg psql -XqAt -U postgres -d "$source_db" -c 'SELECT current_database()')" = "$source_db"
+          for table in mentory_commercial_contracts mentory_commercial_receipts mentory_commercial_reconciliations mentory_commercial_service_grants mentory_lesson_progress; do
+            count="$(pg psql -XqAt -v ON_ERROR_STOP=1 -U postgres -d "$source_db" -c "SELECT count(*) FROM public.$table")"
+            test "$count" -gt 0
+          done
+          # Compare counts and order-independent row fingerprints, plus constraints and indexes.
+          cat > "$work/fingerprint.sql" <<'SQL'
+          SELECT format(
+            'SELECT %L, count(*), md5(coalesce(string_agg(to_jsonb(t)::text, chr(10) ORDER BY to_jsonb(t)::text COLLATE "C"), '''')) FROM public.%I AS t',
+            tablename, tablename)
+          FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename COLLATE "C"
+          \gexec
+          SELECT 'constraint', c.relname, con.conname, pg_get_constraintdef(con.oid, true), con.convalidated
+          FROM pg_constraint con JOIN pg_class c ON c.oid=con.conrelid
+          JOIN pg_namespace n ON n.oid=c.relnamespace
+          WHERE n.nspname='public' ORDER BY c.relname COLLATE "C", con.conname COLLATE "C";
+          SELECT 'index', tablename, indexname, indexdef FROM pg_indexes
+          WHERE schemaname='public' ORDER BY tablename COLLATE "C", indexname COLLATE "C";
+          SQL
+          fingerprint() {
+            pg psql -XqAt -v ON_ERROR_STOP=1 -U postgres -d "$1" < "$work/fingerprint.sql" > "$2"
+            test -s "$2"
+          }
+          fingerprint "$source_db" "$work/source.txt"
+          started=$SECONDS
+          pg pg_dump -U postgres -Fc --no-owner --no-privileges "$source_db" > "$work/qa.dump"
+          test -s "$work/qa.dump"
+          pg createdb -U postgres "$restored_db"
+          pg pg_restore -U postgres -d "$restored_db" --no-owner --no-privileges --clean --if-exists --exit-on-error --single-transaction < "$work/qa.dump"
+          fingerprint "$restored_db" "$work/restored.txt"
+          cmp -s "$work/source.txt" "$work/restored.txt"
+          fingerprint "$source_db" "$work/source-after.txt"
+          cmp -s "$work/source.txt" "$work/source-after.txt"
+          echo "PASS: synthetic PostgreSQL data, constraints and indexes restored; source unchanged ($((SECONDS-started)) s)."
+          # Never upload database dumps, even synthetic ones, as workflow artifacts.
