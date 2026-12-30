@@ -17,6 +17,7 @@ on:
       - 'frontend/lib/account-public-origin.ts'
       - 'frontend/components/auth/ResetPasswordForm.tsx'
       - 'frontend/tests/mentory-commercial-*.test.ts'
+      - 'frontend/tests/auth-routes.test.ts'
       - 'frontend/prisma/schema.prisma'
       - '.github/workflows/mentory-commercial-homologation.yml'
 permissions:
