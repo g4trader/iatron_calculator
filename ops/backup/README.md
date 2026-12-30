@@ -1,0 +1,28 @@
+# Private application database backup — operational runbook
+
+The job creates a custom-format PostgreSQL 17 dump of **public** (schema and rows) in a dedicated GCS bucket. It runs at 03:00 America/Sao_Paulo, stores a new object with SHA-256 metadata and verified CRC32C for every successful run, and never prints object contents or credentials. Lifecycle deletion starts at 30 days, with 7-day soft-delete recovery. The first successful job execution is required before the scheduler is installed. These are proposed operational defaults and not proof of a successful production backup.
+
+## One-time setup in a trusted administrator terminal
+
+Prerequisites: authenticated Google Cloud CLI, Python 3, an administrative Supabase session-pooler URL (port 5432), the CA PEM from the database connection settings, and access to the corporate GCP project. Use a checkout of the reviewed commit. Do not paste database URLs or passwords into chat, shell history, GitHub, CI logs or tickets.
+
+```bash
+bash ops/backup/setup.sh GCP_PROJECT GCP_ACCOUNT SUPABASE_PROJECT_REF
+```
+
+The script prompts privately for the admin URL and locally for CA path only if an enabled secret version is absent. It uses a dedicated role with SELECT in public and BYPASSRLS (necessary to dump RLS-protected tables), no admin/write privileges, and a read-only transaction default. It refuses a wrong project/role, unexpected owners, inherited CREATE or table write privileges, or an incorrect existing bucket. It grants future SELECT for objects owned by postgres. The owner credential is not placed in Secret Manager; only the generated dedicated password and CA are stored. The raw password is not included in SQL. The local secret-setting step never prints credentials. If role provisioning fails after commit, inspect the role and secret before rotating or resuming; do not replace it with the administrative database account. Do not weaken TLS verification. If the managed pooler rejects the role or CA, resolve with the provider.
+
+Cloud Build builds from the runtime-only folder; the application and credentials are not part of the build context. If Cloud Build lacks permission on the dedicated registry, authorize only its actual build identity on that repository, not project-wide Editor. The job runs with a dedicated runtime service account granted bucket-level objectCreator and secret-level secretAccessor; the scheduler account only invokes the job. Inherited project/org permissions must be independently reviewed. No service-account key is created.
+
+The script can resume after GCP resource failures; existing resources with the reserved names should be inspected before re-running. It deploys the backup job with a verified image digest and pinned secret version. Never point the script at a different database. Existing scheduler configuration is displayed rather than overwritten.
+
+## Verification after setup
+
+- Confirm Cloud Run job execution succeeded, and the logs contain BACKUP_OK plus size and SHA-256; check that the GCS object exists with matching SHA-256 metadata, correct owner and private access. Check IAM and check next scheduled execution.
+- Confirm first scheduled execution and establish failure/missing-backup alerting for the operational owner. A scheduler HTTP success is not proof of a successful backup.
+- The runtime verifies archive structure (required tables) and decompresses the entire dump. The CI exercises dump/restore against synthetic PostgreSQL 17 data, including RLS-enabled tables; it never uses production credentials or uploads an artifact.
+- Verify the existing application, and record RPO target of 24h (only achieved while job succeeds) and measured RTO from an authorized restore rehearsal.
+
+## Recovery boundary
+
+The dump covers the application public schema, not managed auth/storage/realtime schemas, GCS objects, Firestore, secrets, database roles, or other infrastructure. It intentionally excludes object ownership and ACLs; restore these and provider permissions from reviewed migrations, roles and grants. RLS policies/DDL may depend on managed functions and roles which must already exist at the recovery destination. Before any real recovery, preserve current data, verify the selected object generation and SHA-256, and test restore into an authorized isolated destination with compatible PG17/managed extensions. Never restore over production as a test. See docs/releases/PEDIATRON-1.0-RECOVERY.md.

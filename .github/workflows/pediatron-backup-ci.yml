@@ -1,0 +1,37 @@
+name: Backup job synthetic validation
+on:
+  push:
+    paths:
+      - 'ops/backup/**'
+      - '.github/workflows/pediatron-backup-ci.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify setup syntax
+        run: |
+          bash -n ops/backup/setup.sh
+          python3 -m py_compile ops/backup/provision_role.py
+      - name: Build backup image and exercise PostgreSQL 17
+        run: |
+          docker build -t pediatron-backup-ci ops/backup/runtime
+          docker run --rm --network host --entrypoint /opt/backup-venv/bin/python \
+            -e PGHOST=127.0.0.1 -e PGPORT=5432 -e PGUSER=postgres \
+            -e PGPASSWORD=test-only -e BACKUP_SYNTHETIC_CI=1 \
+            -v "$PWD/ops/backup:/ci:ro" -w /ci pediatron-backup-ci -m unittest -v test_backup
