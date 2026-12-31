@@ -36,3 +36,18 @@ The script can resume after GCP resource failures; existing resources with the r
 ## Recovery boundary
 
 The dump covers the application public schema, not managed auth/storage/realtime schemas, GCS objects, Firestore, secrets, database roles, or other infrastructure. It intentionally excludes object ownership and ACLs; restore these and provider permissions from reviewed migrations, roles and grants. RLS policies/DDL may depend on managed functions and roles which must already exist at the recovery destination. Before any real recovery, preserve current data, verify the selected object generation and SHA-256, and test restore into an authorized isolated destination with compatible PG17/managed extensions. The custom archive includes a CREATE SCHEMA public entry; the disposable CI target explicitly drops its newly created, empty public schema before restoration. For a managed recovery target that already has public, review a pg_restore TOC list and selectively exclude the conflicting schema-creation entry after confirming dependencies. Do not drop an existing application schema as a shortcut. Never restore over production as a test. See docs/releases/PEDIATRON-1.0-RECOVERY.md.
+
+## Ensaio de recuperação real (sem acesso ao banco de produção)
+
+Execute `bash ops/backup/restore-check.sh PROJECT ACCOUNT OBJECT GENERATION SHA256 SIZE TABLES`
+com os metadados do dump selecionado e o total de tabelas esperado no momento do backup.
+O job separado `pediatron-restore-check` usa um PostgreSQL 17 descartável apenas com socket Unix
+local, não recebe a credencial do banco, valida a geração, CRC32C, tamanho e SHA-256 do objeto,
+e restaura o schema public em uma transação. Verifica as tabelas, RLS e a leitura das tabelas
+críticas, sem emitir linhas ou valores de pacientes. A permissão de leitura do objeto é
+temporária (máximo de uma hora) e removida ao final. O job não é agendado.
+O dump e o cluster temporário são descartados ao encerrar o container. A infraestrutura
+de backup, o banco de produção e o agendamento não são alterados.
+A aprovação requer `RESTORE_ARCHIVE_VERIFIED`, `RESTORE_OK` e execução bem-sucedida.
+Não é teste de restauração integral dos schemas gerenciados do Supabase, nem substitui
+a validação de permissões, serviços e conexões na recuperação completa.

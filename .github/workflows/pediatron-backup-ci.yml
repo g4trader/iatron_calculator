@@ -27,6 +27,8 @@ jobs:
       - name: Verify setup syntax
         run: |
           bash -n ops/backup/setup.sh
+          bash -n ops/backup/restore-check.sh
+          python3 -m py_compile ops/backup/runtime/restore_check.py
           python3 -m py_compile ops/backup/provision_role.py
       - name: Build backup image and exercise PostgreSQL 17
         run: |

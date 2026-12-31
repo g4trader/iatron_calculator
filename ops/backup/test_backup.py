@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from runtime import backup
+from runtime import backup, restore_check
 from provision_role import pooler_host, SetupInputError, read_ca, scram_verifier, editor_sql, safe_connection_error
 
 class BackupTests(unittest.TestCase):
@@ -74,6 +74,18 @@ class BackupTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     backup.connection_env({**connection,**change},ca)
 
+    def test_restore_hash_integrity(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "archive.dump"
+            path.write_bytes(b"example")
+            digest = hashlib.sha256(b"example").hexdigest()
+            restore_check.verify_file(path, 7, digest)
+            with self.assertRaises(ValueError):
+                restore_check.verify_file(path, 8, digest)
+            with self.assertRaises(ValueError):
+                restore_check.verify_file(path, 7, "0" * 64)
+
     def test_missing_table_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/"test.dump"
@@ -108,6 +120,11 @@ class BackupTests(unittest.TestCase):
             sha,size = backup.create_dump(path,{**env,"PGUSER":backup.ROLE,"PGPASSWORD":"test-only"})
             self.assertEqual(len(sha),64)
             self.assertGreater(size,0)
+            root = Path(tmp)/"disposable"
+            root.mkdir()
+            result = restore_check.restore_archive(path, root, len(backup.REQUIRED_TABLES))
+            self.assertEqual(result["tables"],len(backup.REQUIRED_TABLES))
+            self.assertEqual(result["rls_tables"],len(backup.REQUIRED_TABLES))
             subprocess.run(["createdb","recovery_ci"],env=env,check=True)
             # Only a newly created, empty, disposable CI database.
             subprocess.run(["psql","-X","-d","recovery_ci","-v","ON_ERROR_STOP=1",
