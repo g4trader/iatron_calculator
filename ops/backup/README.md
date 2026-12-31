@@ -51,3 +51,18 @@ de backup, o banco de produção e o agendamento não são alterados.
 A aprovação requer `RESTORE_ARCHIVE_VERIFIED`, `RESTORE_OK` e execução bem-sucedida.
 Não é teste de restauração integral dos schemas gerenciados do Supabase, nem substitui
 a validação de permissões, serviços e conexões na recuperação completa.
+
+## Monitoramento de backup (Cloud Monitoring)
+
+Após o primeiro backup real, execute `python3 ops/backup/setup_monitoring.py PROJECT ACCOUNT EMAIL --test`.
+A instalação usa autenticação local do gcloud, nenhuma senha do banco e nenhum novo job agendado.
+Cria um canal corporativo, um alerta por logs de falhas do job/agendamento e um alerta
+PromQL caso não haja execução bem-sucedida em 26 horas (mais cinco minutos de avaliação).
+A condição PromQL é validada contra a métrica real de execução e um controle negativo
+inexistente antes de ser instalada. Se não houver dados suficientes, aguarde a ingestão e reexecute.
+O teste de entrega cria uma política isolada, escreve somente um log sintético identificado
+e não simula erro no job real. Confirme o recebimento do e-mail de TESTE pelo destinatário;
+depois execute o mesmo comando substituindo `--test` por `--cleanup-test`.
+O script não altera canais/políticas incompatíveis; em caso de conflito, revise no console.
+Confirme se o canal exige verificação e se a entrega foi recebida. Um alerta de execução
+não substitui ensaios periódicos de recuperação nem assegura todos os serviços do Supabase.

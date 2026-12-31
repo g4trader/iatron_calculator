@@ -30,6 +30,8 @@ jobs:
           bash -n ops/backup/restore-check.sh
           python3 -m py_compile ops/backup/runtime/restore_check.py
           python3 -m py_compile ops/backup/provision_role.py
+          python3 -m py_compile ops/backup/setup_monitoring.py
+          (cd ops/backup && python3 -m unittest -v test_monitoring)
       - name: Build backup image and exercise PostgreSQL 17
         run: |
           docker build -t pediatron-backup-ci ops/backup/runtime
