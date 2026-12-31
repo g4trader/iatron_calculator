@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from runtime import backup
-from provision_role import pooler_host, SetupInputError, read_ca
+from provision_role import pooler_host, SetupInputError, read_ca, scram_verifier, editor_sql, safe_connection_error
 
 class BackupTests(unittest.TestCase):
     def test_pooler_host_accepts_dashboard_template(self):
@@ -36,6 +36,26 @@ class BackupTests(unittest.TestCase):
             for value in (str(path), str(path).replace(" ", "\\ "), '"' + str(path) + '"'):
                 with patch("builtins.input", return_value=value):
                     self.assertEqual(read_ca(), (path.resolve(), path.read_text()))
+
+    def test_scram_verifier_and_editor_sql(self):
+        password = "test-only-unique-secret"
+        verifier = scram_verifier(password, bytes(range(16)))
+        self.assertEqual(verifier, scram_verifier(password, bytes(range(16))))
+        self.assertNotEqual(verifier, scram_verifier(password, bytes(range(1, 17))))
+        statement = editor_sql(verifier)
+        self.assertNotIn(password, statement)
+        self.assertIn("BEGIN;", statement)
+        self.assertIn("COMMIT;", statement)
+        self.assertIn("BYPASSRLS", statement)
+        self.assertIn("BACKUP_ROLE_CREATED", statement)
+        with self.assertRaises(SetupInputError):
+            editor_sql("invalid'; DROP ROLE postgres; --")
+
+    def test_safe_connection_diagnostic(self):
+        message = "password authentication failed for user with private data"
+        self.assertEqual(safe_connection_error(RuntimeError(message)), "AUTENTICACAO_REJEITADA")
+        self.assertEqual(safe_connection_error(RuntimeError("certificate verify failed")), "FALHA_TLS")
+        self.assertEqual(safe_connection_error(RuntimeError("connection timeout")), "FALHA_CONECTIVIDADE")
 
     def test_tls_and_pg_env(self):
         connection = dict(host="db.example.com", port=5432, user=backup.ROLE+".test",
@@ -76,12 +96,13 @@ class BackupTests(unittest.TestCase):
                 f'INSERT INTO public."{table}" VALUES (1,\'synthetic\');'
                 f'ALTER TABLE public."{table}" ENABLE ROW LEVEL SECURITY;'], env=env, check=True,
                 stdout=subprocess.DEVNULL)
-        subprocess.run(["psql","-X","-v","ON_ERROR_STOP=1","-c",
-                        "CREATE ROLE pediatron_backup_reader LOGIN BYPASSRLS PASSWORD 'test-only'; "
-                        "GRANT USAGE ON SCHEMA public TO pediatron_backup_reader; "
-                        "GRANT SELECT ON ALL TABLES IN SCHEMA public TO pediatron_backup_reader; "
-                        "ALTER ROLE pediatron_backup_reader SET default_transaction_read_only=on;"],
-                       env=env, check=True, stdout=subprocess.DEVNULL)
+        statement = editor_sql(scram_verifier("test-only"))
+        subprocess.run(["psql","-X","-v","ON_ERROR_STOP=1"], env=env, input=statement,
+                       text=True, check=True, stdout=subprocess.DEVNULL)
+        identity = subprocess.check_output(["psql","-X","-A","-t","-c",
+                        "SELECT current_user || ':' || current_setting('transaction_read_only')"],
+                       env={**env,"PGUSER":backup.ROLE,"PGPASSWORD":"test-only"},text=True)
+        self.assertEqual(identity.strip(),backup.ROLE+":on")
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/"test.dump"
             sha,size = backup.create_dump(path,{**env,"PGUSER":backup.ROLE,"PGPASSWORD":"test-only"})
