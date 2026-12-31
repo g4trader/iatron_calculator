@@ -156,9 +156,10 @@ def production_policies(project, channel, success):
         "Nenhuma execução bem-sucedida do backup foi encontrada nas últimas 26 horas. "
         "O backup é esperado diariamente às 03:00 (America/Sao_Paulo). "
         "Confira a última execução, a existência do objeto e os registros BACKUP_OK.", "missing")
+    # GCP lookbacks >25h require a zero retest window and >=5-minute evaluation.
     missing["conditions"] = [{"displayName": "Nenhum backup bem-sucedido em 26h",
         "conditionPrometheusQueryLanguage": {"query": count_query(project, success) + " <= 0",
-            "duration": "300s", "evaluationInterval": "60s",
+            "duration": "0s", "evaluationInterval": "300s",
             "labels": {"job_name": JOB, "project_id": project}}}]
     return [failure, missing]
 
@@ -174,7 +175,9 @@ def test_policy(project, channel):
 def subset(expected, observed):
     """Return true if server output contains the intended writable configuration."""
     if isinstance(expected, dict):
-        return isinstance(observed, dict) and all(k in observed and subset(v, observed[k]) for k, v in expected.items())
+        return isinstance(observed, dict) and all(
+            (k in observed and subset(v, observed[k])) or (k == "duration" and v == "0s" and k not in observed)
+            for k, v in expected.items())
     if isinstance(expected, list):
         return isinstance(observed, list) and len(expected) == len(observed) and all(
             subset(a, b) for a, b in zip(expected, observed))

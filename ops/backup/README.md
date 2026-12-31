@@ -57,7 +57,8 @@ a validação de permissões, serviços e conexões na recuperação completa.
 Após o primeiro backup real, execute `python3 ops/backup/setup_monitoring.py PROJECT ACCOUNT EMAIL --test`.
 A instalação usa autenticação local do gcloud, nenhuma senha do banco e nenhum novo job agendado.
 Cria um canal corporativo, um alerta por logs de falhas do job/agendamento e um alerta
-PromQL caso não haja execução bem-sucedida em 26 horas (mais cinco minutos de avaliação).
+PromQL caso não haja execução bem-sucedida em 26 horas, avaliado a cada cinco minutos,
+sem reteste adicional (exigência da API para janelas superiores a 25 horas).
 A condição PromQL é validada contra a métrica real de execução e um controle negativo
 inexistente antes de ser instalada. Se não houver dados suficientes, aguarde a ingestão e reexecute.
 O teste de entrega cria uma política isolada, escreve somente um log sintético identificado

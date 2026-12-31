@@ -15,7 +15,10 @@ class MonitoringTest(unittest.TestCase):
         self.assertIn("BACKUP_FAILED", f)
         self.assertNotIn(m.TEST_LOG, f)
         self.assertNotIn("pediatron-restore-check", f)
-        q = absent["conditions"][0]["conditionPrometheusQueryLanguage"]["query"]
+        condition = absent["conditions"][0]["conditionPrometheusQueryLanguage"]
+        self.assertEqual(condition["duration"], "0s")
+        self.assertEqual(condition["evaluationInterval"], "300s")
+        q = condition["query"]
         self.assertIn('result="succeeded"', q)
         self.assertIn('project_id="' + PROJECT + '"', q)
         self.assertIn("[26h]", q)
@@ -51,6 +54,11 @@ class MonitoringTest(unittest.TestCase):
         api.list.return_value = []
         api.request.return_value = existing
         self.assertEqual(m.ensure_policy(api, desired), existing)
+
+    def test_zero_duration_default_on_api_read(self):
+        self.assertTrue(m.subset({"duration": "0s", "evaluationInterval": "300s"}, {"evaluationInterval": "300s"}))
+        self.assertFalse(m.subset({"duration": "0s"}, {"duration": "300s"}))
+        self.assertFalse(m.subset({"evaluationInterval": "300s"}, {}))
 
     def test_test_policy_isolated(self):
         p = m.test_policy(PROJECT, CHANNEL)
