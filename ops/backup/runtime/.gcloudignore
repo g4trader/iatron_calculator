@@ -2,3 +2,4 @@
 !Dockerfile
 !backup.py
 !.dockerignore
+!restore_check.py
