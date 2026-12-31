@@ -6,8 +6,37 @@ from pathlib import Path
 from unittest.mock import patch
 
 from runtime import backup
+from provision_role import pooler_host, SetupInputError, read_ca
 
 class BackupTests(unittest.TestCase):
+    def test_pooler_host_accepts_dashboard_template(self):
+        ref = "abcdefghijklmnopqrst"
+        host = "aws-0-sa-east-1.pooler.supabase.com"
+        self.assertEqual(pooler_host(host, ref), host)
+        for placeholder in ("[YOUR-PASSWORD]", "[YOUR-DATABASE-PASSWORD]"):
+            self.assertEqual(pooler_host(f"postgresql://postgres.{ref}:{placeholder}@{host}:5432/postgres", ref), host)
+
+    def test_pooler_host_rejects_wrong_connections(self):
+        ref = "abcdefghijklmnopqrst"
+        host = "aws-0-sa-east-1.pooler.supabase.com"
+        inputs = ("", "db.example.com", host + ".example.org",
+                  f"postgresql://postgres.{ref}:[YOUR-PASSWORD]@{host}:6543/postgres",
+                  f"postgresql://postgres.wrong:[YOUR-PASSWORD]@{host}:5432/postgres",
+                  f"postgresql://postgres.{ref}:fake-secret@{host}:5432/postgres")
+        for value in inputs:
+            with self.subTest(value=value):
+                with self.assertRaises(SetupInputError) as error:
+                    pooler_host(value, ref)
+                self.assertNotIn("fake-secret", str(error.exception))
+
+    def test_certificate_path_with_spaces(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "test certificate.cer"
+            path.write_text("-----BEGIN CERTIFICATE-----\nTEST")
+            for value in (str(path), str(path).replace(" ", "\\ "), '"' + str(path) + '"'):
+                with patch("builtins.input", return_value=value):
+                    self.assertEqual(read_ca(), (path.resolve(), path.read_text()))
+
     def test_tls_and_pg_env(self):
         connection = dict(host="db.example.com", port=5432, user=backup.ROLE+".test",
                           password="fake", database="postgres",
